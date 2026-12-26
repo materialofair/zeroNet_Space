@@ -34,55 +34,97 @@ final class DuoAdaptiveUITests: XCTestCase {
         if side.exists && side.isHittable { side.tap() }
         else { app.buttons[name].firstMatch.tap() }
     }
+    @MainActor private func openSource(_ source: String, in app: XCUIApplication) {
+        let shortcut = app.buttons["library.pick\(source)"].firstMatch
+        if shortcut.exists, shortcut.isHittable {
+            shortcut.tap()
+            return
+        }
+        app.buttons["Import Media"].firstMatch.tapWhenStable()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "From " + source)).firstMatch
+        // Landscape and large text may put the Files row below the visible list.
+        if !row.waitForExistence(timeout: 3) || !row.isHittable {
+            for _ in 0..<3 where !row.exists || !row.isHittable { app.swipeUp() }
+        }
+        row.tapWhenStable()
+    }
+
     @MainActor func testPreparePhotoImport() {
         let app = login(); category("Photos", 0, app); capture(app, "photos-empty")
-        if app.buttons["Start Importing"].exists { app.buttons["Start Importing"].tap() }
-        else { app.buttons["plus.circle.fill"].firstMatch.tap() }
-        let photos = app.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", "From Photos")).firstMatch
-        XCTAssertTrue(photos.waitForExistence(timeout: 5), app.debugDescription); photos.tap()
-        let fixtures = app.images.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "PXGGridLayout-Info", "10月21日"))
-        XCTAssertTrue(fixtures.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
-        print(app.debugDescription)
-        XCTAssertGreaterThanOrEqual(fixtures.count, 6)
+        importDemoPhotos(in: app)
+    }
+
+    @MainActor private func importDemoPhotos(in app: XCUIApplication) {
+        openSource("Photos", in: app)
+        // The demo simulator is seeded with six generated cards. Their localized
+        // date labels depend on when Photos indexed them.
+        let fixtures = app.images.matching(identifier: "PXGGridLayout-Info")
+        XCTAssertTrue(fixtures.element(boundBy: 5).waitForExistence(timeout: 15))
         capture(app, "system-photo-picker")
         for image in fixtures.allElementsBoundByIndex.prefix(6) {
             image.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
-        let done = app.navigationBars.buttons["Done"].firstMatch
-        let add = app.navigationBars.buttons["Add"].firstMatch
-        if done.exists && done.isHittable { XCTAssertTrue(done.isEnabled); done.tap() }
-        else { XCTAssertTrue(add.isEnabled && add.isHittable); add.tap() }
+        let confirm = app.buttons.matching(NSPredicate(
+            format: "label IN %@", ["Add", "Done", "添加", "完成"]
+        )).firstMatch
+        confirm.tapWhenStable()
+        XCTAssertTrue(app.staticTexts["import.result"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["import.result"].label.contains("6"))
         XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["import.done"].tap()
         XCTAssertTrue(app.buttons["Select"].waitForExistence(timeout: 10)); capture(app, "photos-imported")
     }
+    @MainActor private func writeEntry(in app: XCUIApplication, title expectedTitle: String, body input: String) {
+        let newNote = app.buttons["diary.new"]
+        XCTAssertTrue(newNote.waitForExistence(timeout: 5))
+        newNote.tap()
+        let title = app.descendants(matching: .any)["diary.title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText(expectedTitle)
+        let body = app.textViews["diary.body"]
+        body.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: body.frame.width * 0.75, dy: title.frame.maxY - body.frame.minY + 32)
+        ).tap()
+        body.typeText(input)
+        XCTAssertEqual(title.value as? String, expectedTitle)
+        XCTAssertTrue((body.value as? String ?? "").contains(input))
+    }
+
     @MainActor func testBrowseDraftAndRotation() {
         let app = login(); category("Photos", 0, app); capture(app, "photos-grid")
         category("Files", 2, app); capture(app, "files")
         category("Media", 1, app); app.segmentedControls.buttons["Audio"].tap()
         XCTAssertTrue(app.buttons["audio.record"].waitForExistence(timeout: 3)); capture(app, "audio")
         category("Notes", 3, app)
-        if app.staticTexts["Fictional Duo Draft"].exists { app.staticTexts["Fictional Duo Draft"].firstMatch.tap() }
-        else if app.buttons["New Note"].exists { app.buttons["New Note"].firstMatch.tap() }
-        else { app.buttons["plus"].firstMatch.tap() }
-        let title = app.textFields.firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 5)); title.tap()
-        if (title.value as? String ?? "") == "Note title" || (title.value as? String ?? "").isEmpty {
-            title.typeText("Fictional Duo Draft")
-        }
-        let expectedTitle = title.value as? String
-        app.textViews.firstMatch.tap(); app.textViews.firstMatch.typeText(" Only synthetic demo content. Keep this unsaved while folding.")
+        let expectedTitle = "Fictional Duo Draft"
+        let input = "Only synthetic demo content. Keep this while rotating."
+        writeEntry(in: app, title: expectedTitle, body: input)
+        let title = app.descendants(matching: .any)["diary.title"].firstMatch
+        let body = app.textViews["diary.body"]
         capture(app, "note-keyboard-before-rotation")
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertEqual(title.value as? String, expectedTitle)
-        XCTAssertTrue((app.textViews.firstMatch.value as? String ?? "").contains("synthetic demo content"))
-        XCTAssertTrue(app.buttons["Save"].isHittable)
-        XCTAssertGreaterThanOrEqual(app.textViews.firstMatch.frame.height, 44, "Editor must remain usable above the keyboard")
+        XCTAssertTrue((body.value as? String ?? "").contains(input))
+        let done = app.buttons["diary.editDone"]
+        // Interface orientation changes before the sidebar and toolbar finish moving.
+        XCTAssertTrue(done.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        XCTAssertGreaterThanOrEqual(body.frame.height, 44, "Editor must remain usable above the keyboard")
         capture(app, "note-keyboard-after-rotation")
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertEqual(title.value as? String, expectedTitle); app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts[expectedTitle ?? "Fictional Duo Draft"].firstMatch.waitForExistence(timeout: 5)); capture(app, "notes-saved-once")
+        XCTAssertEqual(title.value as? String, expectedTitle)
+        done.tapWhenStable()
+        XCTAssertEqual(done.label, "Edit")
+        app.buttons["BackButton"].firstMatch.tap()
+        let saved = app.staticTexts[expectedTitle].firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        capture(app, "notes-saved-once")
+        saved.tap()
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertTrue((body.value as? String ?? "").contains(input))
     }
+
     /// Operate the official Device Hub fold control during this assertion window.
     @MainActor func testInteractiveFoldKeepsDraft() {
         let app = login(); category("Notes", 3, app)
@@ -113,13 +155,12 @@ final class DuoAdaptiveUITests: XCTestCase {
         let app = login(); category("Photos", 0, app)
         let photo = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "vault.photo.")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 5)); photo.tap()
+        XCTAssertTrue(app.images["vault.photo.loaded"].firstMatch.waitForExistence(timeout: 12))
         XCTAssertTrue(app.buttons["trash"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["square.and.arrow.up"].isHittable)
         capture(app, "detail-visible")
         app.buttons["square.and.arrow.up"].tap()
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10), app.debugDescription)
-        print("SHARE_EVIDENCE_READY")
-        sleep(15)
         capture(app, "normal-share-presented")
         XCUIDevice.shared.press(.home)
         sleep(1)
@@ -171,25 +212,9 @@ final class DuoAdaptiveUITests: XCTestCase {
     }
 
     @MainActor func testFictionalFileImportAndPreview() {
-        let app = login(); category("Files", 2, app)
-        let row = app.staticTexts["Demo-Checklist"]
-        if !row.exists {
-            app.buttons["plus.circle.fill"].firstMatch.tap()
-            app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "From Files")).firstMatch.tap()
-            sleep(1)
-            print("FILE_PICKER " + app.debugDescription)
-            let browse = app.buttons["Browse"].firstMatch
-            if browse.exists && browse.isHittable { browse.tap() }
-            let local = app.staticTexts["On My iPhone"].firstMatch
-            if local.waitForExistence(timeout: 3) { local.tap() }
-            print("LOCAL_FILES " + app.debugDescription)
-            let file = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Demo-Checklist")).firstMatch
-            XCTAssertTrue(file.waitForExistence(timeout: 5), app.debugDescription); file.tap()
-            let open = app.buttons["Open"].firstMatch
-            if open.exists && open.isHittable { open.tap() }
-            XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 15), app.debugDescription)
-            app.buttons["import.done"].tap()
-        }
+        let app = login()
+        importFictionalFile("Demo-Checklist", app: app)
+        let row = documentRow("Demo-Checklist", in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 5)); row.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "FICTIONAL TEST FILE")).firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         capture(app, "fictional-file-preview")
@@ -246,19 +271,27 @@ final class DuoAdaptiveUITests: XCTestCase {
         capture(app,"normal-copy-completed")
     }
 
+    @MainActor private func documentRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+    }
+
     @MainActor private func importFictionalFile(_ name: String, app: XCUIApplication) {
         category("Files", 2, app)
-        if app.staticTexts[name].firstMatch.exists { return }
-        app.buttons["plus.circle.fill"].firstMatch.tap()
-        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "From Files")).firstMatch.tap()
+        if documentRow(name, in: app).exists { return }
+        openSource("Files", in: app)
         let browse = app.buttons["Browse"].firstMatch
-        if browse.waitForExistence(timeout: 3) && browse.isHittable { browse.tap() }
-        let local = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["On My iPhone", "On My iPad"])).firstMatch
-        if local.waitForExistence(timeout: 3) { local.tap() }
-        let file = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssertTrue(file.waitForExistence(timeout: 8), app.debugDescription); file.tap()
+        if browse.waitForExistence(timeout: 12), browse.isHittable { browse.tap() }
+        let items = app.descendants(matching: .any)
+        let local = items.matching(NSPredicate(format: "label IN %@", ["On My iPhone", "On My iPad"])).firstMatch
+        if local.waitForExistence(timeout: 4), local.isHittable { local.tap() }
+        let file = items.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 8), app.debugDescription)
+        file.tap()
         let open = app.buttons["Open"].firstMatch
-        if open.exists && open.isHittable { open.tap() }
+        if open.waitForExistence(timeout: 3) {
+            open.tapWhenStable()
+            XCTAssertTrue(open.waitForNonExistence(timeout: 10))
+        }
         XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["import.done"].tap()
     }
@@ -279,7 +312,7 @@ final class DuoAdaptiveUITests: XCTestCase {
     @MainActor func testPDFPreviewShareAndLock() {
         let app = login()
         importFictionalFile("Fictional-Privacy", app: app)
-        let pdf = app.staticTexts["Fictional-Privacy"].firstMatch
+        let pdf = documentRow("Fictional-Privacy", in: app)
         XCTAssertTrue(pdf.waitForExistence(timeout: 5)); pdf.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "FICTIONAL PDF")).firstMatch.waitForExistence(timeout: 8), app.debugDescription)
         capture(app, "pdf-preview-loaded")
@@ -306,7 +339,7 @@ final class DuoAdaptiveUITests: XCTestCase {
         let video = app.buttons.matching(NSPredicate(format: "value CONTAINS %@", "Fictional-Motion")).firstMatch
         XCTAssertTrue(video.waitForExistence(timeout: 8), app.debugDescription); video.tap()
         XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["00:03"].exists, "The actual decrypted video duration must load")
+        XCTAssertTrue(app.staticTexts["00:03"].waitForExistence(timeout: 15), "The actual decrypted video duration must load")
         capture(app, "video-playback-loaded")
         app.buttons["More"].tap()
         app.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", "Share")).firstMatch.tap()
@@ -317,7 +350,7 @@ final class DuoAdaptiveUITests: XCTestCase {
 
     @MainActor func testPDFLoadingRevokedByLock() {
         let app = login(); category("Files", 2, app)
-        let pdf = app.staticTexts["Fictional-Privacy"].firstMatch
+        let pdf = documentRow("Fictional-Privacy", in: app)
         XCTAssertTrue(pdf.waitForExistence(timeout: 5)); pdf.tap()
         assertLockedWithoutPresentation(app, name: "pdf-open-immediate-lock")
         app.secureTextFields["Enter password"].tap()
@@ -340,22 +373,23 @@ final class DuoAdaptiveUITests: XCTestCase {
     }
 
     @MainActor func testPrepareStoreFictionalContent() {
-        var app = login(); category("Photos", 0, app)
+        let app = login(); category("Photos", 0, app)
         if !app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "vault.photo.")).firstMatch.exists {
-            testPreparePhotoImport()
-            app = XCUIApplication()
+            importDemoPhotos(in: app)
         }
         importFictionalFile("Fictional-Privacy", app: app)
+        XCTAssertTrue(documentRow("Fictional-Privacy", in: app).waitForExistence(timeout: 10))
         category("Notes", 3, app)
-        if !app.staticTexts["Weekend checklist"].exists {
-            if app.buttons["New Note"].exists { app.buttons["New Note"].tap() }
-            else { app.buttons["plus"].firstMatch.tap() }
-            XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
-            app.textFields.firstMatch.tap(); app.textFields.firstMatch.typeText("Weekend checklist")
-            app.textViews.firstMatch.tap(); app.textViews.firstMatch.typeText("Pack a notebook. Bring a camera. Take a walk.\nFictional sample for the app preview.")
-            app.buttons["Save"].tap()
-            XCTAssertTrue(app.staticTexts["Weekend checklist"].waitForExistence(timeout: 5))
+        let title = "Weekend checklist"
+        let entry = app.staticTexts[title].firstMatch
+        if !entry.waitForExistence(timeout: 2) {
+            writeEntry(in: app, title: title, body: "Pack a notebook. Bring a camera. Take a walk.\nFictional sample for the app preview.")
+            let done = app.buttons["diary.editDone"]
+            done.tapWhenStable()
+            XCTAssertTrue(done.wait(for: \.label, toEqual: "Edit", timeout: 8))
+            app.buttons["BackButton"].firstMatch.tap()
         }
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
     }
 
     @MainActor func testStoreScreenshotSourcesChinese() {
@@ -369,6 +403,7 @@ final class DuoAdaptiveUITests: XCTestCase {
         XCTAssertTrue(app.buttons["相片"].firstMatch.waitForExistence(timeout: 10))
         for (name, index, marker) in [("相片",0,"PHOTOS"),("文件",2,"FILES"),("笔记",3,"NOTES"),("影音",1,"MEDIA")] {
             category(name, index, app)
+            XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
             sleep(2)
             capture(app, "store-zh-source-" + marker.lowercased())
             print("STORE_ZH_SOURCE_" + marker)
@@ -440,11 +475,15 @@ final class DuoAdaptiveUITests: XCTestCase {
 
     @MainActor func testPDFNestedShareSwitcherProtection() {
         let app = login(); category("Files", 2, app)
-        app.staticTexts["Fictional-Privacy"].firstMatch.tap()
+        documentRow("Fictional-Privacy", in: app).tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "FICTIONAL PDF")).firstMatch.waitForExistence(timeout: 8))
         let pixels = fictionalTealPixels(app.screenshot())
         print("SENSITIVE_VISIBLE_PIXELS pdf \(pixels)"); XCTAssertGreaterThan(pixels, 10000)
-        let share = app.buttons.matching(identifier: "vault.preview.share").allElementsBoundByIndex.first(where: { $0.isHittable })!
+        let actions = app.buttons.matching(identifier: "vault.preview.share")
+        guard let share = actions.allElementsBoundByIndex.first(where: { $0.isHittable }) else {
+            XCTFail("The active PDF must offer sharing")
+            return
+        }
         share.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         verifySwitcherFromNestedShare(app, name: "pdf")
     }
@@ -515,13 +554,7 @@ extension DuoAdaptiveUITests {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
         let app = login()
         category("Photos", 0, app)
-        let entry = app.buttons["library.pickFiles"].firstMatch
-        if entry.exists {
-            entry.tap()
-        } else {
-            app.buttons["Import Media"].firstMatch.tap()
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "From Files")).firstMatch.tap()
-        }
+        openSource("Files", in: app)
         func item(_ name: String) -> XCUIElement {
             app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         }
@@ -540,7 +573,7 @@ extension DuoAdaptiveUITests {
         capture(app, "mixed-file-picker")
         let open = app.buttons["Open"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 5), app.debugDescription)
-        open.tap()
+        open.tapWhenStable()
         let result = app.staticTexts["import.result"]
         XCTAssertTrue(result.waitForExistence(timeout: 25), app.debugDescription)
         XCTAssertTrue(result.label.contains("3"), result.label)
@@ -638,13 +671,7 @@ extension DuoAdaptiveUITests {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
         let app = login()
         category("Photos", 0, app)
-        let entry = app.buttons["library.pickPhotos"].firstMatch
-        if entry.exists {
-            entry.tap()
-        } else {
-            app.buttons["Import Media"].firstMatch.tap()
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "From Photos")).firstMatch.tap()
-        }
+        openSource("Photos", in: app)
         let grid = app.images.matching(identifier: "PXGGridLayout-Info")
         XCTAssertTrue(grid.element(boundBy: 1).waitForExistence(timeout: 15))
         for i in 0..<2 {

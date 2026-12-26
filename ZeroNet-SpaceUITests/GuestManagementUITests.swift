@@ -104,8 +104,7 @@ final class GuestManagementUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
                                "-hasUnlockedUnlimited", "NO", "-DemoModeEnabled", "NO"]
         app.launch()
-        type(owner, into: app.secureTextFields["请输入密码"].firstMatch)
-        tap("解锁")
+        type(owner + "\n", into: app.secureTextFields["请输入密码"].firstMatch)
         XCTAssertTrue(button("相片").waitForExistence(timeout: 12) || button("vault.category.0").exists)
         tab("设置", index: 4)
         tap("spaces.open")
@@ -189,8 +188,7 @@ final class GuestManagementUITests: XCTestCase {
         let field = app.secureTextFields["Enter password"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         XCTAssertFalse(app.secureTextFields["Re-enter password"].exists)
-        type(value, into: field)
-        tap("Unlock")
+        type(value + "\n", into: field)
         if allowed {
             XCTAssertTrue(button("Photos").waitForExistence(timeout: 12) || button("vault.category.0").exists)
         } else {

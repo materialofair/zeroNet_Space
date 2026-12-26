@@ -115,8 +115,7 @@ final class GuestSpacesUITests: XCTestCase {
         let field = app.secureTextFields["Enter password"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         XCTAssertFalse(app.secureTextFields["Re-enter password"].exists, "Prepare the synthetic vault first")
-        enter(password, in: field)
-        tap("Unlock")
+        enter(password + "\n", in: field)
         XCTAssertTrue(button("Photos").waitForExistence(timeout: 12) || button("vault.category.0").exists)
     }
 

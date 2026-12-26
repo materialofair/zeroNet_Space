@@ -344,13 +344,14 @@ final class VaultFolderUITests: XCTestCase {
     private func login(_ app: XCUIApplication, with password: String) {
         let field = app.secureTextFields["Enter password"]
         XCTAssertTrue(field.waitForExistence(timeout: 12), app.debugDescription)
-        field.tap()
-        field.typeText(password)
         let confirm = app.secureTextFields["Re-enter password"]
-        if confirm.exists {
+        let fresh = confirm.exists
+        field.tap()
+        field.typeText(fresh ? password : password + "\n")
+        if fresh {
             confirm.tap()
             confirm.typeText(password + "\n")
-        } else { tap("Unlock", in: app) }
+        }
         XCTAssertTrue(app.buttons["Photos"].firstMatch.waitForExistence(timeout: 12), app.debugDescription)
     }
 

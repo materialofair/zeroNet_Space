@@ -129,8 +129,7 @@ final class VaultSearchUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         XCTAssertFalse(app.secureTextFields["Re-enter password"].exists, "Prepare the synthetic search fixture first")
         field.tap()
-        field.typeText("LookupTest-8613")
-        tap(chinese ? "解锁" : "Unlock", in: app)
+        field.typeText("LookupTest-8613\n")
         XCTAssertTrue(app.buttons[chinese ? "相片" : "Photos"].firstMatch.waitForExistence(timeout: 12))
         return app
     }
