@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BackupView: View {
-    enum Mode { case create, restore }
+    enum Mode: Equatable { case create, restore, share([VaultEntry]) }
     let mode: Mode
 
     @Environment(\.modelContext) private var context
@@ -20,6 +20,7 @@ struct BackupView: View {
     @State private var choosing = false
     @State private var browsing = false
     @State private var saving = false
+    @State private var sharing = false
     @State private var confirmRestore = false
     @State private var saved = false
     @State private var restored: String?
@@ -28,6 +29,31 @@ struct BackupView: View {
     @State private var progress: BackupProgress?
     @State private var request = UUID()
     @FocusState private var field: Int?
+
+    private var sharedItems: [VaultEntry]? {
+        if case .share(let entries) = mode { return entries }
+        return nil
+    }
+
+    private var delivery: String {
+        String(format: String(localized: "packet.delivery"), String(localized: "backup.open"))
+    }
+
+    private var savedMessage: String {
+        sharedItems == nil ? String(localized: "backup.saved") : String(localized: "packet.saved")
+    }
+
+    private var passwordLabel: String {
+        sharedItems == nil ? String(localized: "backup.password") : String(localized: "packet.password")
+    }
+
+    private var title: String {
+        switch mode {
+        case .create: String(localized: "backup.create")
+        case .restore: String(localized: "backup.open")
+        case .share: String(localized: "packet.title")
+        }
+    }
 
     private var foldersOnly: Bool {
         guard let availability else { return false }
@@ -47,11 +73,39 @@ struct BackupView: View {
                 activity
             } else if let preview {
                 verifiedSummary(preview)
-                if mode == .create {
+                if mode != .restore {
                     Section {
-                        primaryButton(String(localized: "backup.save"), icon: "square.and.arrow.down",
-                                      id: "backup.save") { saving = true }
-                    } footer: { Text(String(localized: "backup.notSaved")) }
+                        if sharedItems != nil {
+                            primaryButton(String(localized: "packet.send"), icon: "square.and.arrow.up",
+                                          id: "packet.send") { sharing = true }
+                        }
+                        if sharedItems == nil {
+                            primaryButton(String(localized: "backup.save"), icon: "square.and.arrow.down",
+                                          id: "backup.save") { saving = true }
+                        } else {
+                            Button { saving = true } label: {
+                                Label(String(localized: "backup.save"), systemImage: "square.and.arrow.down")
+                                    .frame(maxWidth: .infinity, minHeight: 36)
+                            }
+                            .buttonStyle(.bordered)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                            .accessibilityIdentifier("backup.save")
+                        }
+                    } footer: {
+                        Text(sharedItems != nil ? delivery : String(localized: "backup.notSaved"))
+                    }
+                    if sharedItems != nil {
+                        Section {
+                            ForEach(preview.manifest.entries) { item in
+                                let module = FolderModule(rawValue: item.kind) ?? .document
+                                let name = preview.diaryTitles[item.id] ?? item.filename
+                                Label(name.isEmpty ? String(localized: "secretNote.defaultTitle") : name,
+                                      systemImage: module.protectionIcon)
+                                    .lineLimit(3)
+                            }
+                        } header: { Text(String(format: String(localized: "protection.selected"), preview.manifest.entries.count)) }
+                    }
                 } else if let availability {
                     review(preview, availability: availability, results: results)
                 }
@@ -70,7 +124,7 @@ struct BackupView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(mode == .create ? String(localized: "backup.create") : String(localized: "backup.open"))
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .alert(String(localized: "common.error"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } }
@@ -102,6 +156,11 @@ struct BackupView: View {
                 BackupBrowser(backup: preview, input: input, password: password)
             }
         }
+        .sheet(isPresented: $sharing) {
+            if let output, sharedItems != nil, auth.isAuthenticated, GuestModeManager.shared.isOwnerMode {
+                ShareSheet(items: [output])
+            }
+        }
         .sheet(isPresented: $saving) {
             if let output {
                 FilesExportPicker(urls: [output]) { success in
@@ -116,13 +175,14 @@ struct BackupView: View {
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
             clear()
             browsing = false
+            sharing = false
             choosing = false
             saving = false
             confirmRestore = false
             error = nil
         }
         .onDisappear {
-            if !saving && !choosing && !browsing { clear() }
+            if !saving && !choosing && !browsing && !sharing { clear() }
         }
     }
 
@@ -140,6 +200,13 @@ struct BackupView: View {
             } footer: {
                 Text(String(localized: "backup.preflight"))
             }
+        } else if let sharedItems {
+            Section {
+                Label(String(format: String(localized: "packet.count"), sharedItems.count), systemImage: "lock.doc")
+                    .font(.headline).accessibilityIdentifier("packet.count")
+                ModuleCounts(counts: sharedItems.reduce(into: [:]) { $0[$1.kind, default: 0] += 1 })
+                Text(String(localized: "packet.contents")).font(.callout)
+            } footer: { Text(delivery) }
         } else {
             Section {
                 Label(String(localized: "backup.scope"), systemImage: "lock.shield")
@@ -148,16 +215,16 @@ struct BackupView: View {
                 Text(String(localized: "backup.excludes"))
             }
         }
-        if mode == .create || input != nil {
+        if mode != .restore || input != nil {
             Section {
-                SecureField(String(localized: "backup.password"), text: $password)
+                SecureField(passwordLabel, text: $password)
                     .accessibilityIdentifier("backup.password")
                     .focused($field, equals: 1)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .submitLabel(mode == .create ? .next : .done)
-                    .onSubmit { field = mode == .create ? 2 : nil }
-                if mode == .create {
+                    .submitLabel(mode != .restore ? .next : .done)
+                    .onSubmit { field = mode != .restore ? 2 : nil }
+                if mode != .restore {
                     SecureField(String(localized: "backup.repeat"), text: $confirmation)
                         .accessibilityIdentifier("backup.repeat")
                         .textInputAutocapitalization(.never)
@@ -171,15 +238,21 @@ struct BackupView: View {
                         Text(String(localized: "backup.separate")).font(.caption).foregroundStyle(.red)
                     }
                 }
-            } header: { Text(String(localized: "backup.password")) }
+            } header: { Text(passwordLabel) }
             footer: {
-                Text(mode == .create ? String(localized: "backup.passwordHelp") : String(localized: "backup.separate"))
+                if sharedItems != nil {
+                    Text(String(localized: "packet.help"))
+                } else {
+                    Text(mode != .restore ? String(localized: "backup.passwordHelp") : String(localized: "backup.separate"))
+                }
             }
             Section {
-                if mode == .create {
-                    primaryButton(String(localized: "backup.build"), icon: "lock.doc", id: "backup.build", action: create)
+                if mode != .restore {
+                    primaryButton(sharedItems == nil ? String(localized: "backup.build") : String(localized: "packet.build"),
+                                  icon: "lock.doc", id: "backup.build", action: create)
                         .disabled(!OwnerLibrary.validBackupPassword(password) ||
-                                  !password.utf8.elementsEqual(confirmation.utf8) || password == auth.sessionLoginPassword)
+                                  !password.utf8.elementsEqual(confirmation.utf8) || password == auth.sessionLoginPassword ||
+                                  auth.sessionLoginPassword == nil)
                 } else {
                     primaryButton(String(localized: "backup.verify"), icon: "checkmark.shield",
                                   id: "backup.verify", action: verify)
@@ -191,12 +264,13 @@ struct BackupView: View {
 
     private var completion: some View {
         Section {
-            Label(saved ? String(localized: "backup.saved") : restored ?? "",
+            Label(saved ? savedMessage : restored ?? "",
                   systemImage: "checkmark.circle.fill")
                 .font(.headline).foregroundStyle(Color.vaultAccent)
                 .accessibilityIdentifier("backup.completed")
             if saved {
-                Text(String(localized: "backup.verifyCopy")).font(.callout).foregroundStyle(.secondary)
+                Text(sharedItems == nil ? String(localized: "backup.verifyCopy") : delivery)
+                    .font(.callout).foregroundStyle(.secondary)
                 NavigationLink {
                     BackupView(mode: .restore)
                 } label: {
@@ -231,7 +305,8 @@ struct BackupView: View {
 
     private func verifiedSummary(_ backup: VerifiedBackup) -> some View {
         Section {
-            Label(String(localized: "backup.verified"), systemImage: "checkmark.shield.fill")
+            Label(sharedItems == nil ? String(localized: "backup.verified") : String(localized: "packet.verified"),
+                  systemImage: "checkmark.shield.fill")
                 .foregroundStyle(Color.vaultAccent).font(.headline)
                 .accessibilityIdentifier("backup.verified")
             Text(backup.manifest.created, format: .dateTime.year().month().day().hour().minute())
@@ -239,7 +314,7 @@ struct BackupView: View {
             ModuleCounts(counts: backup.manifest.entries.reduce(into: [:]) { $0[$1.kind, default: 0] += 1 })
                 .padding(.vertical, 6)
             LabeledContent(String(localized: "backup.folders"), value: "\(backup.manifest.folders.count)")
-            LabeledContent(String(localized: "backup.size"),
+            LabeledContent(sharedItems == nil ? String(localized: "backup.size") : String(localized: "packet.size"),
                            value: ByteCountFormatter.string(fromByteCount: backup.fileSize, countStyle: .file))
             if backup.omittedThumbnails > 0 {
                 Label(String(format: String(localized: "backup.omittedPreviews"), backup.omittedThumbnails),
@@ -419,9 +494,10 @@ struct BackupView: View {
     }
 
     private func create() {
-        let secret = password
+        guard let login = auth.sessionLoginPassword, login != password else { return }
+        let secret = password, items = sharedItems
         run { library, token in
-            let (url, result) = try await library.makeBackup(password: secret) { update($0, token) }
+            let (url, result) = try await library.makeBackup(password: secret, sharing: items) { update($0, token) }
             guard request == token, !Task.isCancelled else { BackupStorage.discard(url); return }
             output = url
             preview = result

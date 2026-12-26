@@ -139,8 +139,13 @@ actor BackupWriter {
         }
     }
 
-    func appendDiary(_ source: DiarySource, storage: DiaryStorage, key: String) throws {
-        let doc = try source.read(using: storage, key: key)
+    func appendDiary(_ source: DiarySource, storage: DiaryStorage, key: String, sharing: Bool = false) throws {
+        var doc = try source.read(using: storage, key: key)
+        if sharing {
+            doc.recoveryID = UUID()
+            doc.baseModifiedAt = nil
+            doc.initialFolderID = nil
+        }
         let data = try JSONEncoder().encode(doc)
         guard data.count <= BackupManifest.maximumDiary else { throw BackupProblem.unavailable }
         try frames.write(.diarySize, withUnsafeBytes(of: UInt32(data.count).bigEndian) { Data($0) })

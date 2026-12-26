@@ -7,7 +7,7 @@ extension MediaItem {
 }
 
 extension VaultEntry {
-    var isLivePhoto: Bool { kind == "photo" && ext == LivePhotoPair.marker }
+    nonisolated var isLivePhoto: Bool { kind == "photo" && ext == LivePhotoPair.marker }
 }
 
 /// One vault row and one encrypted stream, so quota, guest copies, undo and backup

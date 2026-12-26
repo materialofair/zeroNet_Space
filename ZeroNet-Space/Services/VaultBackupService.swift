@@ -7,9 +7,17 @@ struct VaultInventory: Equatable {
     let paths: [UUID: String]
     let estimatedBytes: Int64
 
-    init(_ context: ModelContext, created: Date = Date(), measurePayloads: Bool = false) throws {
-        let folders = try context.fetch(FetchDescriptor<VaultFolder>()).map(BackupFolder.init)
-            .sorted { $0.id.uuidString < $1.id.uuidString }
+    init(_ context: ModelContext, created: Date = Date(), measurePayloads: Bool = false,
+         sharing selection: [VaultEntry]? = nil) throws {
+        let requested = selection.map { entries in
+            Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+        if let selection {
+            guard !selection.isEmpty else { throw BackupProblem.empty }
+            guard requested?.count == selection.count else { throw BackupProblem.changed }
+        }
+        let folders = try selection == nil ? context.fetch(FetchDescriptor<VaultFolder>()).map(BackupFolder.init)
+            .sorted { $0.id.uuidString < $1.id.uuidString } : []
         var entries = [VaultEntry]()
         var paths = [UUID: String]()
         var bytes: Int64 = 0
@@ -20,6 +28,7 @@ struct VaultInventory: Equatable {
                                        \.encryptedPath, \.createdAt, \.modifiedAt, \.width, \.height, \.duration]
         }
         try context.enumerate(media, batchSize: 64) { item in
+            if let requested, requested[item.id] == nil { return }
             guard item.fileSize >= 0, item.fileSize <= 1 << 44, bytes <= (1 << 48) - item.fileSize else {
                 throw BackupProblem.unavailable
             }
@@ -32,10 +41,16 @@ struct VaultInventory: Equatable {
             }
         }
         try context.enumerate(FetchDescriptor<SecretNote>(), batchSize: 4) { note in
+            if let requested, requested[note.id] == nil { return }
             entries.append(VaultEntry(note))
             if measurePayloads {
                 bytes += Int64(note.encryptedDiary?.count ?? (note.title.utf8.count + note.content.utf8.count))
             }
+        }
+        if let requested {
+            guard entries.count == requested.count, entries.allSatisfy({ requested[$0.id] == $0 })
+            else { throw BackupProblem.changed }
+            entries = entries.map(\.sharedCopy)
         }
         self.paths = paths
         self.estimatedBytes = bytes
@@ -72,13 +87,14 @@ extension OwnerLibrary {
 
     /// A result is eligible for the document picker only after a full second,
     /// independent read of the completed archive. Never report a partial export.
-    func makeBackup(password: String, edition: FolderEdition? = nil,
+    func makeBackup(password: String, edition: FolderEdition? = nil, sharing selection: [VaultEntry]? = nil,
                     progress: Progress = { _ in }) async throws -> (URL, VerifiedBackup) {
         let key = try key()
         guard Self.validBackupPassword(password) else { throw BackupProblem.weakPassword }
-        let source = try VaultInventory(writer(), measurePayloads: true)
+        guard edition == nil || selection == nil else { throw BackupProblem.invalid }
+        let source = try VaultInventory(writer(), measurePayloads: true, sharing: selection)
         try source.manifest.validate()
-        let url = try BackupStorage.newFile()
+        let url = try BackupStorage.newFile(sharing: selection != nil)
         try BackupStorage.requireSpace(source.estimatedBytes, at: url.deletingLastPathComponent())
         var draft = source.manifest
         draft.edition = edition
@@ -92,7 +108,8 @@ extension OwnerLibrary {
             _ = try self.key()
             do {
                 if entry.isDiary {
-                    try await encoder.appendDiary(diarySource(entry.id), storage: resources.diary, key: key)
+                    try await encoder.appendDiary(diarySource(entry.id), storage: resources.diary, key: key,
+                                                  sharing: selection != nil)
                 } else if let path = source.paths[entry.id] {
                     try await encoder.appendMedia(resources.files.getFileURL(for: path), size: entry.size,
                                                   thumbnail: thumbnail(entry.id), key: key)
@@ -107,7 +124,7 @@ extension OwnerLibrary {
         }
         let fingerprint = try await encoder.finish()
         let verified = try await verifyBackup(url, password: password, progress: progress)
-        let current = try VaultInventory(writer(), created: manifest.created)
+        let current = try VaultInventory(writer(), created: manifest.created, sharing: selection)
         guard fingerprint == verified.fingerprint, verified.manifest == manifest,
               current.manifest.entries == manifest.entries, current.manifest.folders == manifest.folders,
               current.paths == source.paths else { throw BackupProblem.changed }

@@ -10,10 +10,14 @@ struct BackupFilter {
     var active: Bool { module != nil || !query.isEmpty }
 
     func matches(in backup: VerifiedBackup, eligible: Set<UUID>) -> [VaultEntry] {
+        matches(in: backup.manifest, titles: backup.diaryTitles, eligible: eligible)
+    }
+
+    func matches(in manifest: BackupManifest, titles: [UUID: String], eligible: Set<UUID>) -> [VaultEntry] {
         let query = query
         var folders = Set<UUID>()
         if !query.isEmpty {
-            let all = backup.manifest.folders
+            let all = manifest.folders
             let children = Dictionary(grouping: all, by: \.parentID)
             var stack = all.filter { $0.name.localizedStandardContains(query) }
             while let folder = stack.popLast() {
@@ -22,10 +26,10 @@ struct BackupFilter {
                 }
             }
         }
-        return backup.manifest.entries.filter { entry in
+        return manifest.entries.filter { entry in
             guard eligible.contains(entry.id), module == nil || entry.kind == module?.rawValue else { return false }
             return query.isEmpty || entry.folderID.map(folders.contains) == true ||
-                (backup.diaryTitles[entry.id] ?? entry.filename).localizedStandardContains(query)
+                (titles[entry.id] ?? entry.filename).localizedStandardContains(query)
         }
     }
 }

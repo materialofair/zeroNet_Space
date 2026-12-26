@@ -29,7 +29,7 @@ final class VaultTrashItem {
 nonisolated struct VaultEntry: Codable, Equatable, Identifiable, Sendable {
     let id: UUID
     let kind: String
-    let folderID: UUID?
+    private(set) var folderID: UUID?
     let createdAt: Date
     let modifiedAt: Date
     let name: String
@@ -38,8 +38,18 @@ nonisolated struct VaultEntry: Codable, Equatable, Identifiable, Sendable {
     let width: Int?
     let height: Int?
     let duration: Double?
-    let pinned: Bool
-    let tags: [String]
+    private(set) var pinned: Bool
+    private(set) var tags: [String]
+
+    /// A portable selection keeps stable IDs for duplicate detection, without
+    /// disclosing local organization or memberships to the receiving vault.
+    var sharedCopy: Self {
+        var copy = self
+        copy.folderID = nil
+        copy.pinned = false
+        copy.tags = []
+        return copy
+    }
 
     var isDiary: Bool { kind == "note" }
     var filename: String { isLivePhoto ? name : name + ext }

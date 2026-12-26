@@ -916,6 +916,231 @@
         "id": {"stringUnit": {"state": "translated", "value": "Salinan bisa dibuka tanpa kata sandi. Catatan diekspor sebagai teks dan foto terpisah. Brankas dan cadangan tidak berubah."}}
       }
     },
+    "packet.build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Encrypt and verify selection"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密并核验所选资料"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "加密並驗證所選資料"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択した項目を暗号化して検証"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auswahl verschlüsseln und prüfen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Chiffrer et vérifier la sélection"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cifrar y verificar la selección"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Criptografar e verificar a seleção"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zaszyfruj i zweryfikuj wybór"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Enkripsi dan verifikasi pilihan"}}
+      }
+    },
+    "packet.contents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Originals keep names, dates and any embedded locations. Entries include text and photos. Folders, tags and favorites stay private."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "原件保留名称、日期及可能包含的定位信息。日记包含正文和插图。不会带出文件夹、标签或收藏标记。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原件保留名稱、日期及可能內含的位置資訊。日記包含內文和插圖。不包含資料夾、標籤或收藏標記。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "原本には名前、日付、埋め込まれた位置情報が残ります。日記は本文と写真を含みます。フォルダ、タグ、お気に入りは共有されません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Originale behalten Namen, Datum und ggf. Ortsdaten. Einträge enthalten Text und Fotos. Ordner, Tags und Favoriten bleiben privat."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les originaux gardent noms, dates et lieux intégrés. Le journal inclut texte et photos. Dossiers, étiquettes et favoris restent privés."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Los originales conservan nombres, fechas y ubicaciones incrustadas. El diario incluye texto y fotos. Las carpetas, etiquetas y favoritos quedan privados."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Os originais mantêm nomes, datas e locais incorporados. O diário inclui texto e fotos. Pastas, etiquetas e favoritos ficam em sigilo."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Oryginały zachowują nazwy, daty i zapisane lokalizacje. Wpisy zawierają tekst i zdjęcia. Foldery, tagi i ulubione zostają prywatne."}},
+        "id": {"stringUnit": {"state": "translated", "value": "File asli menyimpan nama, tanggal, dan lokasi yang disematkan. Catatan menyertakan teks dan foto. Folder, tag, dan favorit tetap pribadi."}}
+      }
+    },
+    "packet.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Encrypted copy · %d selected"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密副本 · 已选 %d 项"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "加密副本 · 已選 %d 項"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化コピー · 選択中の項目 %d 件"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselte Kopie · %d ausgewählt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copie chiffrée · %d sélectionnés"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copia cifrada · %d seleccionados"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópia criptografada · %d selecionados"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zaszyfrowana kopia · wybrano %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan terenkripsi · %d dipilih"}}
+      }
+    },
+    "packet.delivery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Send the password separately. The recipient can open the file in SealedPocket 2.0 under %@ and keep a copy. You cannot revoke it."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请通过另一种方式告知密码。接收人可在 SealedPocket 2.0 的「%@」中查看并保留副本。发出后无法撤回。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請透過另一種方式告知密碼。收件人可在 SealedPocket 2.0 的「%@」中查看並保留副本。送出後無法撤回。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "パスワードは別の手段で伝えてください。受信者は SealedPocket 2.0 の「%@」で閲覧し、コピーを保存できます。送信後は取り消せません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Passwort separat mitteilen. Empfänger können die Datei in SealedPocket 2.0 über „%@“ ansehen und behalten. Ein Widerruf ist nicht möglich."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Transmettez le mot de passe séparément. Le destinataire peut consulter et garder une copie via « %@ » dans SealedPocket 2.0. Vous ne pouvez pas la révoquer."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Envía la contraseña por separado. El destinatario puede ver y guardar una copia en «%@» de SealedPocket 2.0. No se puede revocar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Envie a senha separadamente. A pessoa pode ver e manter uma cópia em “%@” no SealedPocket 2.0. Não é possível revogar o acesso."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przekaż hasło osobno. Odbiorca może otworzyć plik w sekcji „%@” w SealedPocket 2.0 i zachować kopię. Nie można jej cofnąć."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kirim kata sandi secara terpisah. Penerima dapat melihat dan menyimpan salinan melalui %@ di SealedPocket 2.0. Salinan tidak dapat ditarik kembali."}}
+      }
+    },
+    "packet.excluded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Some entries could not be read and are excluded. Check the library before sharing."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已排除无法读取的日记，请在分享前检查资料库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已排除無法讀取的日記，請在分享前檢查資料庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "読み取れない日記を除外しました。共有前にライブラリをご確認ください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nicht lesbare Einträge wurden ausgeschlossen. Prüfe die Mediathek vor dem Teilen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les entrées illisibles ont été exclues. Vérifiez la bibliothèque avant de partager."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se excluyeron las entradas ilegibles. Revisa la biblioteca antes de compartir."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Anotações ilegíveis foram excluídas. Confira a biblioteca antes de compartilhar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pominięto nieczytelne wpisy. Przed udostępnieniem sprawdź bibliotekę."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Entri yang tidak terbaca dikecualikan. Periksa pustaka sebelum berbagi."}}
+      }
+    },
+    "packet.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Use a unique password of 12 or more characters. Do not share your vault password."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请为这个文件另设至少 12 个字符的密码，不要分享主人登录密码。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請為此檔案另設至少 12 個字元的密碼，請勿分享主人登入密碼。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "12文字以上の専用パスワードを作成し、保管庫のパスワードは共有しないでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verwende ein eigenes Passwort mit mindestens 12 Zeichen. Teile niemals dein Tresorpasswort."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Choisissez un mot de passe distinct d’au moins 12 caractères. Ne partagez pas celui du coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usa una contraseña única de 12 caracteres o más. No compartas la de tu bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Crie uma senha exclusiva de pelo menos 12 caracteres. Não compartilhe a senha do cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Użyj osobnego hasła o długości co najmniej 12 znaków. Nie udostępniaj hasła do sejfu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunakan kata sandi unik minimal 12 karakter. Jangan bagikan kata sandi brankas."}}
+      }
+    },
+    "packet.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Send only the items you choose in one password-protected file."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "只把你选中的资料装进一个独立加密的文件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "只把你選取的資料放進一個獨立加密的檔案。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択した項目だけを、パスワードで保護した1つのファイルにまとめます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nur ausgewählte Inhalte als eine passwortgeschützte Datei senden."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Envoyez uniquement les éléments choisis dans un fichier protégé par mot de passe."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Envía solo lo elegido en un archivo protegido con contraseña."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Envie apenas os itens escolhidos em um arquivo protegido por senha."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyślij tylko wybrane elementy w jednym pliku chronionym hasłem."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kirim hanya item pilihan dalam satu file yang dilindungi kata sandi."}}
+      }
+    },
+    "packet.only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show selected items only"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "只看已选"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "只顯示已選項目"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択した項目のみ表示"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nur Auswahl anzeigen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Afficher seulement la sélection"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Mostrar solo la selección"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Mostrar apenas a seleção"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pokaż tylko wybrane"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hanya tampilkan pilihan"}}
+      }
+    },
+    "packet.password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "File password"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "文件密码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "檔案密碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイルのパスワード"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dateipasswort"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Mot de passe du fichier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Contraseña del archivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Senha do arquivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Hasło do pliku"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kata sandi file"}}
+      }
+    },
+    "packet.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Set password for %d items"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "为 %d 项设置密码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "為 %d 項設定密碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "%d 件にパスワードを設定"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Passwort für %d Elemente festlegen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Définir le mot de passe de %d éléments"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Crear contraseña para %d elementos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Definir senha para %d itens"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ustaw hasło dla %d elementów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Atur kata sandi untuk %d item"}}
+      }
+    },
+    "packet.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Encrypted file saved"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密文件已保存"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已儲存加密檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化ファイルを保存しました"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselte Datei gesichert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Fichier chiffré enregistré"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Archivo cifrado guardado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Arquivo criptografado salvo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisano zaszyfrowany plik"}},
+        "id": {"stringUnit": {"state": "translated", "value": "File terenkripsi disimpan"}}
+      }
+    },
+    "packet.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Share encrypted file"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "分享加密文件"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "分享加密檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化ファイルを共有"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselte Datei teilen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Partager le fichier chiffré"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Compartir el archivo cifrado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Compartilhar arquivo criptografado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Udostępnij zaszyfrowany plik"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bagikan file terenkripsi"}}
+      }
+    },
+    "packet.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "File size"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "文件大小"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "檔案大小"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイルサイズ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dateigröße"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Taille du fichier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Tamaño del archivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Tamanho do arquivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rozmiar pliku"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ukuran file"}}
+      }
+    },
+    "packet.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Encrypted sharing"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密分享"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "加密分享"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化して共有"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselt teilen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Partage chiffré"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Compartir con cifrado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Compartilhar com criptografia"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Szyfrowane udostępnianie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Berbagi terenkripsi"}}
+      }
+    },
+    "packet.verified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Encrypted file verified"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密文件核验通过"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已驗證加密檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化ファイルを検証しました"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselte Datei geprüft"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Fichier chiffré vérifié"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Archivo cifrado verificado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Arquivo criptografado verificado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zweryfikowano zaszyfrowany plik"}},
+        "id": {"stringUnit": {"state": "translated", "value": "File terenkripsi terverifikasi"}}
+      }
+    },
     "privacy.allowed": {
       "extractionState": "manual",
       "localizations": {

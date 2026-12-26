@@ -84,6 +84,15 @@ private struct VaultProtectionView: View {
                     .accessibilityIdentifier("auto.open")
 
                     NavigationLink {
+                        ShareSelectionView()
+                    } label: {
+                        ProtectionLabel(title: String(localized: "packet.title"),
+                                        subtitle: String(localized: "packet.hint"), icon: "lock.doc")
+                    }
+                    .accessibilityIdentifier("packet.open")
+                    .disabled(snapshot.total == 0)
+
+                    NavigationLink {
                         VaultCheckView()
                     } label: {
                         ProtectionLabel(title: String(localized: "check.title"),

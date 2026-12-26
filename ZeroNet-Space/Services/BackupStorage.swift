@@ -8,13 +8,14 @@ nonisolated enum BackupStorage {
     private static let root = URL.temporaryDirectory.appendingPathComponent("SealedPocket-Backups", isDirectory: true)
     private static let session = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
-    static func newFile() throws -> URL {
+    static func newFile(sharing: Bool = false) throws -> URL {
         try FileManager.default.createDirectory(at: session, withIntermediateDirectories: true,
                                                 attributes: [.protectionKey: FileProtectionType.complete])
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        let name = "SealedPocket-\(formatter.string(from: Date()))-\(UUID().uuidString.prefix(8))"
+        let prefix = sharing ? "SealedPocket-Selection" : "SealedPocket"
+        let name = "\(prefix)-\(formatter.string(from: Date()))-\(UUID().uuidString.prefix(8))"
         return session.appendingPathComponent(name).appendingPathExtension(fileExtension)
     }
 

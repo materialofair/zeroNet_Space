@@ -16,7 +16,8 @@ final class VaultProtectionUITests: XCTestCase {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
         if name.contains("testWriteAfterRestoringAndReopening") {
             try XCTSkipUnless(shortcut)
-        } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull") {
+        } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull")
+                    || name.contains("testOpenEncryptedSelectionAtLimit") {
             try XCTSkipUnless(nearlyFull)
         } else if name.contains("testRestoreOnAnotherDevice") {
             try XCTSkipUnless(receiver && !nearlyFull)
@@ -176,6 +177,88 @@ final class VaultProtectionUITests: XCTestCase {
         capture(chinese ? "backup-verified-zh" : "backup-verified")
     }
 
+    func testBatchExportEncryptedOptionRequiresOwnerAndCannotExpandSelection() {
+        launch(stayInLibrary: true)
+        tap("Files")
+        tap("files.export")
+        XCTAssertTrue(app.buttons["batchExport.item.document"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["batchExport.encrypted"].exists)
+        tap("batchExport.item.document")
+        XCTAssertTrue(app.buttons["batchExport.confirm"].isEnabled)
+        tap("batchExport.encrypted")
+        let gate = app.secureTextFields["spaces.ownerPassword"].firstMatch
+        XCTAssertTrue(gate.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(app.buttons["packet.review"].exists)
+        gate.tap()
+        gate.typeText(owner + "\n")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packet.item.'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertTrue(rows.firstMatch.label.contains("Itinerary.pdf"))
+        XCTAssertTrue(app.buttons["packet.review"].label.contains("1"))
+        tap("packet.all")
+        XCTAssertFalse(app.buttons["packet.review"].isEnabled)
+        tap("packet.all")
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertTrue(app.buttons["packet.review"].isEnabled)
+        capture("packet-bounded")
+    }
+
+    func testEncryptedSelectionSharesOnlyTwoReviewedItemsAndSurvivesCancel() {
+        open(chinese: true)
+        tap("packet.open")
+        let review = app.buttons["packet.review"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(review.isEnabled)
+        let items = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packet.item.'"))
+        let itinerary = items.matching(NSPredicate(format: "label CONTAINS 'Itinerary'")).firstMatch
+        let diary = items.matching(NSPredicate(format: "label CONTAINS 'Mountain journal'")).firstMatch
+        XCTAssertTrue(itinerary.waitForExistence(timeout: 5), app.debugDescription)
+        if !itinerary.isHittable { app.swipeUp() }
+        itinerary.tap()
+        XCTAssertTrue(diary.waitForExistence(timeout: 5), app.debugDescription)
+        if !diary.isHittable { app.swipeUp() }
+        diary.tap()
+        XCTAssertTrue(review.label.contains("2"))
+        capture("packet-choice")
+        review.tap()
+        let secret = app.secureTextFields["backup.password"].firstMatch
+        XCTAssertTrue(secret.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(element("packet.count").label.contains("2"))
+        capture("packet-privacy")
+        secret.tap()
+        secret.typeText(backup)
+        let confirmation = app.secureTextFields["backup.repeat"].firstMatch
+        confirmation.tap()
+        confirmation.typeText(backup + "\n")
+        XCTAssertTrue(app.buttons["backup.build"].wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        tap("backup.build")
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(element("backup.completed").exists)
+        XCTAssertFalse(app.staticTexts["Rail ticket"].exists)
+        capture("packet-verified")
+        tap("packet.send")
+        let sheet = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 12), app.debugDescription)
+        let close = sheet.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 8), app.debugDescription)
+        let caption = sheet.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH 'SealedPocket-Selection-'"
+        )).firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: 8))
+        capture("packet-system")
+        close.tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(element("backup.verified").exists)
+        XCTAssertFalse(element("backup.completed").exists)
+        tap("backup.save")
+        let save = app.buttons.matching(NSPredicate(format: "label IN %@", ["Save", "存储", "保存"])).firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
+        save.tap()
+        XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20), app.debugDescription)
+        capture("packet-saved")
+    }
+
     func testChineseBackupCancelDoesNotClaimFileWasSaved() {
         createBackup(chinese: true)
         tap("backup.save")
@@ -285,6 +368,36 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
+    // Copy only the synthetic SealedPocket-Selection file to Files on the full device first.
+    func testOpenEncryptedSelectionAtLimit() {
+        open()
+        tap("backup.open")
+        chooseAndVerify(prefix: "SealedPocket-Selection-")
+        let quota = element("backup.quota")
+        XCTAssertTrue(quota.waitForExistence(timeout: 15))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        tap("originals.browse")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'originals.preview.'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows.matching(NSPredicate(format: "label CONTAINS 'Itinerary.pdf'")).count, 1)
+        XCTAssertEqual(rows.matching(NSPredicate(format: "label CONTAINS 'Mountain journal'")).count, 1)
+        tap("originals.selectAll")
+        capture("packet-full")
+        tap("originals.save")
+        tapAlert("Save")
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
+        capture("packet-files")
+        save.tap()
+        XCTAssertTrue(element("originals.saved").waitForExistence(timeout: 20), app.debugDescription)
+        tap("originals.close")
+        XCTAssertTrue(quota.waitForExistence(timeout: 6))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+    }
+
     func testCreateSaveAndReadBackUsingFiles() {
         createBackup()
         tap("backup.save")
@@ -363,9 +476,9 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(element("check.savings").waitForExistence(timeout: 20))
     }
 
-    private func chooseAndVerify() {
+    private func chooseAndVerify(prefix: String = "SealedPocket-2") {
         tap("backup.choose")
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'SealedPocket-2'")).firstMatch
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
         if !file.waitForExistence(timeout: 4) && receiver {
             let browse = app.buttons["Browse"].firstMatch
             if browse.exists { browse.tap() }

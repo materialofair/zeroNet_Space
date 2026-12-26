@@ -134,6 +134,20 @@ struct BatchExportView: View {
             .padding()
             .background(Color(.systemGroupedBackground))
 
+            if guest.isOwnerMode, !selectedItems.isEmpty {
+                NavigationLink {
+                    GuestOwnerGate(hint: String(localized: "protection.verify")) { _ in
+                        ShareSelectionView(allowed: selectedItems)
+                    }
+                    .navigationTitle(String(localized: "packet.title"))
+                } label: {
+                    Label(String(localized: "packet.title"), systemImage: "lock.doc")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .accessibilityIdentifier("batchExport.encrypted")
+            }
+
             Divider()
 
             // 文件列表
