@@ -69,6 +69,14 @@ private struct VaultProtectionView: View {
                     .accessibilityIdentifier("backup.open")
 
                     NavigationLink {
+                        FolderBackupView()
+                    } label: {
+                        ProtectionLabel(title: String(localized: "auto.title"),
+                                        subtitle: String(localized: "auto.subtitle"), icon: "folder.badge.gearshape")
+                    }
+                    .accessibilityIdentifier("auto.open")
+
+                    NavigationLink {
                         VaultCheckView()
                     } label: {
                         ProtectionLabel(title: String(localized: "check.title"),
@@ -89,7 +97,7 @@ private struct VaultProtectionView: View {
                     }
                     .accessibilityIdentifier("trash.open")
                 } footer: {
-                    Text(String(localized: "backup.local"))
+                    Text(String(localized: "auto.advice"))
                 }
             } else if failed {
                 Text(String(localized: "protection.error"))

@@ -1,6 +1,321 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "auto.advice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Keep a copy off this device and open it before erasing the old phone. Cloud folders may use the network."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请在其他设备或外部存储保留一份，换机前先验证。云端目录可能使用网络。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請在其他裝置或外部儲存空間保留一份，換機前先驗證。雲端目錄可能使用網路。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "別の端末や外部に保存し、旧端末の消去前に確認してください。クラウドは通信を伴います。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopie extern speichern und vor dem Löschen auf dem alten Gerät prüfen. Cloud-Ordner können Daten übertragen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Gardez une copie externe et vérifiez-la avant d’effacer l’ancien appareil. Le cloud peut utiliser le réseau."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guarda una copia externa y compruébala antes de borrar el móvil anterior. La nube puede usar la red."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Mantenha uma cópia externa e confira antes de apagar o aparelho antigo. A nuvem pode usar a rede."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zachowaj kopię poza urządzeniem i sprawdź ją przed wymazaniem starego telefonu. Chmura może używać sieci."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan salinan di luar perangkat dan periksa sebelum menghapus ponsel lama. Cloud dapat memakai jaringan."}}
+      }
+    },
+    "auto.checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Last folder check"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "上次检查目录"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "上次檢查目錄"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "前回のフォルダ確認"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Letzte Ordnerprüfung"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Dernier contrôle du dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Última revisión de carpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Última verificação da pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ostatnia kontrola folderu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pemeriksaan folder terakhir"}}
+      }
+    },
+    "auto.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Choose a folder in Files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在“文件”中选择目录"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在「檔案」選擇目錄"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "“ファイル”でフォルダを選択"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner in „Dateien“ wählen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Choisir un dossier dans Fichiers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elegir carpeta en Archivos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escolher pasta em Arquivos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybierz folder w Plikach"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih folder di File"}}
+      }
+    },
+    "auto.credential": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Stored encrypted on this device for automatic backups."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "为自动备份，密码会加密保存在本机。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "為自動備份，密碼會加密儲存在本機。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "自動保存用にパスワードをこの端末で暗号化して保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Für automatische Backups wird das Passwort auf diesem Gerät verschlüsselt gespeichert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le mot de passe est chiffré sur cet appareil pour les sauvegardes automatiques."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La contraseña se guarda cifrada en este dispositivo para las copias automáticas."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A senha fica criptografada no aparelho para backups automáticos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Hasło do automatycznych kopii jest szyfrowane na tym urządzeniu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kata sandi disimpan terenkripsi di perangkat ini untuk pencadangan otomatis."}}
+      }
+    },
+    "auto.deferred": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "%d waiting for space. You can still take originals below for free."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "还有 %d 项等待名额，可在下方免费取回原件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "還有 %d 項等待名額，可在下方免費取回原件。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "%d件は空き待ちです。下から原本を無料で保存できます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "%d warten auf Platz. Originale unten kostenlos sichern."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "%d en attente de place. Récupérez les originaux gratuitement ci-dessous."}},
+        "es": {"stringUnit": {"state": "translated", "value": "%d pendientes de espacio. Recupera originales gratis abajo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "%d aguardam espaço. Recupere originais abaixo grátis."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Czeka na miejsce · %d. Oryginały odbierzesz bezpłatnie poniżej."}},
+        "id": {"stringUnit": {"state": "translated", "value": "%d menunggu ruang. Ambil berkas asli gratis di bawah."}}
+      }
+    },
+    "auto.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Check the folder, available space and backup password. Try again or choose the folder again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请检查目录权限、可用空间和备份密码，再重试或重新选择目录。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請檢查目錄權限、可用空間和備份密碼，再重試或重新選擇目錄。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダの権限、空き容量、パスワードを確認し、再試行または再選択してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordnerzugriff, Speicher und Backup-Passwort prüfen. Erneut versuchen oder Ordner neu wählen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifiez le dossier, l’espace et le mot de passe de sauvegarde. Réessayez ou choisissez de nouveau le dossier."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Revisa la carpeta, el espacio y la contraseña. Inténtalo de nuevo o vuelve a elegir la carpeta."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Confira a pasta, o espaço e a senha de backup. Tente novamente ou escolha a pasta de novo."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź folder, wolne miejsce i hasło kopii. Spróbuj ponownie lub wybierz folder jeszcze raz."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa folder, ruang, dan kata sandi. Coba lagi atau pilih ulang folder."}}
+      }
+    },
+    "auto.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "While the owner vault is open in the foreground, changes create an encrypted backup. Keep the last 3 copies from this setup."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "主人解锁并在前台使用时，资料变更会触发加密备份。保留本次设置生成的最近 3 份。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "主人解鎖並在前景使用時，資料變更會觸發加密備份。保留本次設定產生的最近 3 份。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "所有者の保管庫を手前で開いている間、変更時に暗号化して保存します。今回の設定で最新3件を保持します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bei geöffnetem Besitzertresor im Vordergrund lösen Änderungen ein verschlüsseltes Backup aus. Die letzten 3 dieser Einrichtung bleiben erhalten."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Quand le coffre du propriétaire est ouvert au premier plan, les changements déclenchent une sauvegarde chiffrée. Les 3 dernières de cette configuration sont conservées."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Con la bóveda del propietario abierta en primer plano, los cambios generan una copia cifrada. Se guardan las 3 últimas de esta configuración."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Com o cofre do dono aberto em primeiro plano, alterações geram backups criptografados. São mantidos os 3 mais recentes desta configuração."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zmiany w otwartym na pierwszym planie sejfie właściciela tworzą szyfrowaną kopię. Zachowujemy 3 ostatnie z tej konfiguracji."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Saat brankas pemilik terbuka di latar depan, perubahan membuat cadangan terenkripsi. Tiga cadangan terbaru dari pengaturan ini disimpan."}}
+      }
+    },
+    "auto.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Verified copies from this device"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "本机已核验的副本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "本機已核驗的副本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "この端末で確認済みのコピー"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Geprüfte Kopien dieses Geräts"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copies vérifiées de cet appareil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copias verificadas de este dispositivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópias verificadas deste aparelho"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdzone kopie z tego urządzenia"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan terverifikasi dari perangkat ini"}}
+      }
+    },
+    "auto.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turning off stops syncing here and removes the saved password and folder access. Existing copies stay in Files."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "关闭后，本机停止同步并移除保存的密码和目录授权。已有备份仍保留在“文件”中。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "關閉後，本機停止同步並移除儲存的密碼和目錄授權。已有備份仍保留在「檔案」中。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "オフにすると、この端末の同期を停止して保存したパスワードとアクセスを削除します。既存のコピーは「ファイル」に残ります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Der Abgleich stoppt hier. Gespeichertes Passwort und Ordnerzugriff werden entfernt. Kopien bleiben in „Dateien“."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La désactivation arrête la synchronisation ici et supprime le mot de passe enregistré et l’accès au dossier. Les copies restent dans Fichiers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se detiene la sincronización aquí y se quitan la contraseña guardada y el acceso a la carpeta. Las copias se conservan en Archivos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A sincronização para aqui e a senha salva e o acesso à pasta são removidos. As cópias ficam em Arquivos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyłączenie zatrzyma synchronizację i usunie zapisane hasło oraz dostęp do folderu. Kopie pozostaną w Plikach."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sinkronisasi berhenti di sini. Kata sandi tersimpan dan akses folder dihapus. Salinan tetap ada di File."}}
+      }
+    },
+    "auto.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No verified copy yet"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "还没有核验成功的副本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "還沒有核驗成功的副本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "確認済みのコピーはまだありません"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Noch keine geprüfte Kopie"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucune copie vérifiée"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Aún no hay copias verificadas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nenhuma cópia verificada"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak sprawdzonych kopii"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Belum ada salinan terverifikasi"}}
+      }
+    },
+    "auto.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Check and back up now"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "立即检查并备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "立即檢查並備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "今すぐ確認して保存"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Jetzt prüfen und sichern"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifier et sauvegarder"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comprobar y guardar ahora"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Verificar e salvar agora"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź i utwórz kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa dan cadangkan sekarang"}}
+      }
+    },
+    "auto.provider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Choose a private folder. Cloud providers may transfer encrypted files. Check upload status in Files. A local folder cannot protect against device loss."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请用私人目录。云盘可能联网传输加密文件，请在“文件”中确认上传进度。仅存本机无法防止设备遗失。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請用私人目錄。雲端硬碟可能連網傳輸加密檔案，請在「檔案」確認上傳進度。只存本機無法防止裝置遺失。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "個人用フォルダを選択。クラウドは暗号化ファイルを転送します。アップロードは「ファイル」で確認してください。端末内だけでは紛失時に復元できません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Privaten Ordner wählen. Die Cloud kann verschlüsselte Dateien übertragen. Upload in „Dateien“ prüfen. Lokale Kopien helfen bei Geräteverlust nicht."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Choisissez un dossier privé. Le cloud peut transférer les fichiers chiffrés. Vérifiez l’envoi dans Fichiers. Une copie locale ne suffit pas en cas de perte."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elige una carpeta privada. La nube puede transferir archivos cifrados. Comprueba la carga en Archivos. Una copia local no cubre la pérdida del dispositivo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escolha uma pasta privada. A nuvem pode transferir arquivos criptografados. Confira o envio em Arquivos. Uma cópia local não cobre a perda do aparelho."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybierz prywatny folder. Chmura może przesyłać zaszyfrowane pliki. Sprawdź wysyłanie w Plikach. Kopia lokalna nie chroni przed utratą urządzenia."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih folder pribadi. Cloud dapat mentransfer berkas terenkripsi. Cek unggahan di File. Salinan lokal tidak melindungi jika perangkat hilang."}}
+      }
+    },
+    "auto.received": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "New items received · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已接收新增资料 · %d 项"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已接收新增資料 · %d 項"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "新規受信 · %d件"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Neu empfangen · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ajouts reçus · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Nuevos recibidos · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Novos recebidos · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nowe elementy · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Item diterima · %d"}}
+      }
+    },
+    "auto.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn on automatic backup"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "开启自动备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟自動備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "自動バックアップを有効にする"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Automatisches Backup aktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activer la sauvegarde automatique"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activar copia automática"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativar backup automático"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz automatyczną kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktifkan cadangan otomatis"}}
+      }
+    },
+    "auto.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn off automatic backup"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "关闭自动备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "關閉自動備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "自動バックアップをオフにする"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Automatisches Backup ausschalten"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désactiver la sauvegarde automatique"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desactivar copia automática"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desativar backup automático"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyłącz automatyczną kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Matikan cadangan otomatis"}}
+      }
+    },
+    "auto.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Choose a folder and optionally sync new items"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "自选目录，可同步其他设备的新增资料"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "自選目錄，可同步其他裝置的新增資料"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダを選び、新しい項目を同期"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner wählen und neue Objekte abgleichen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Choisir un dossier et synchroniser les ajouts"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elige una carpeta y sincroniza lo nuevo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escolha uma pasta e sincronize novos itens"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybierz folder i synchronizuj nowe elementy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih folder dan sinkronkan item baru"}}
+      }
+    },
+    "auto.sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Sync new items between devices"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "跨设备同步新增资料"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "跨裝置同步新增資料"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "端末間で追加項目を同期"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Neue Objekte geräteübergreifend abgleichen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Synchroniser les ajouts entre appareils"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Sincronizar nuevos elementos entre dispositivos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Sincronizar novos itens entre aparelhos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Synchronizuj nowe elementy między urządzeniami"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sinkronkan item baru antarperangkat"}}
+      }
+    },
+    "auto.syncHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "On each device use the same private cloud folder and backup password. New items import automatically up to your limit. Edits and deletions stay local."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在每台设备选择同一私人云端目录，使用相同的备份密码。自动导入新增资料，直至名额用完。修改和删除只在本机生效。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在每部裝置選擇同一私人雲端目錄，使用相同的備份密碼。自動匯入新增資料，直至名額用完。修改和刪除只在本機生效。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "各端末で同じ個人用クラウドフォルダとバックアップ用パスワードを指定。上限まで新規項目を自動で取り込みます。編集と削除は同期されません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auf allen Geräten denselben privaten Cloud-Ordner und dasselbe Backup-Passwort verwenden. Neue Objekte werden bis zum Limit importiert. Änderungen und Löschungen bleiben lokal."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sur chaque appareil, utilisez le même dossier cloud privé et le même mot de passe de sauvegarde. Les ajouts sont importés jusqu’à la limite. Modifications et suppressions restent locales."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usa la misma carpeta privada en la nube y contraseña de copia en cada dispositivo. Se importa lo nuevo hasta el límite. Los cambios y eliminaciones son locales."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Use a mesma pasta privada na nuvem e senha de backup em cada aparelho. Novos itens são importados até o limite. Edições e exclusões ficam locais."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Na każdym urządzeniu użyj tego samego prywatnego folderu w chmurze i hasła kopii. Nowe elementy są importowane do limitu. Zmiany i usuwanie są lokalne."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunakan folder cloud pribadi dan kata sandi cadangan yang sama di setiap perangkat. Item baru diimpor otomatis hingga batas. Edit dan penghapusan tetap lokal."}}
+      }
+    },
+    "auto.syncStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn on backup and sync"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "开启备份与同步"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟備份與同步"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップと同期を有効にする"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup und Abgleich aktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activer sauvegarde et synchronisation"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activar copia y sincronización"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativar backup e sincronização"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz kopię i synchronizację"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktifkan cadangan dan sinkronisasi"}}
+      }
+    },
+    "auto.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Automatic backup"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "自动备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "自動備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "自動バックアップ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Automatisches Backup"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sauvegarde automatique"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copia automática"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Backup automático"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Automatyczna kopia"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cadangan otomatis"}}
+      }
+    },
+    "auto.warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Some copies could not be checked or rotated. Check Files and retry."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "部分备份无法核验或轮换。请检查“文件”后重试。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "部分備份無法核驗或輪替。請檢查「檔案」後重試。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "一部のコピーを確認または整理できません。「ファイル」を確認して再試行してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Einige Kopien konnten nicht geprüft oder bereinigt werden. „Dateien“ prüfen und erneut versuchen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Certaines copies n’ont pas pu être vérifiées ou remplacées. Vérifiez Fichiers et réessayez."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se pudieron verificar o rotar algunas copias. Revisa Archivos e inténtalo de nuevo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Algumas cópias não puderam ser verificadas ou alternadas. Confira Arquivos e tente de novo."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie udało się sprawdzić lub zastąpić części kopii. Sprawdź Pliki i spróbuj ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sebagian salinan gagal diperiksa atau digilir. Periksa File dan coba lagi."}}
+      }
+    },
     "bio.calculator": {
       "extractionState": "manual",
       "localizations": {
@@ -254,6 +569,231 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "As cópias abrem sem senha. As notas serão salvas em texto com fotos separadas. O cofre e o backup não mudam."}},
         "pl": {"stringUnit": {"state": "translated", "value": "Kopie otworzysz bez hasła. Notatki zostaną zapisane jako tekst i osobne zdjęcia. Sejf i kopia zapasowa pozostaną bez zmian."}},
         "id": {"stringUnit": {"state": "translated", "value": "Salinan bisa dibuka tanpa kata sandi. Catatan diekspor sebagai teks dan foto terpisah. Brankas dan cadangan tidak berubah."}}
+      }
+    },
+    "privacy.allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Allowed"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已允许"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已允許"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "許可"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Erlaubt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Autorisé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Permitido"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Permitido"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Dozwolono"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Diizinkan"}}
+      }
+    },
+    "privacy.camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Take a photo or video directly into your vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "直接拍摄照片或视频，加密保存到保险库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "直接拍攝照片或影片，加密儲存到保險庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写真やビデオを撮影して保管庫に保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Fotos und Videos direkt für den Tresor aufnehmen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Prendre des photos ou vidéos directement pour le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Haz fotos o vídeos directamente para la bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Capture fotos ou vídeos diretamente no cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rób zdjęcia i nagrywaj filmy bezpośrednio do sejfu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ambil foto atau video langsung ke brankas."}}
+      }
+    },
+    "privacy.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Not allowed"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未允许"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "未允許"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "許可なし"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nicht erlaubt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Refusé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No permitido"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não permitido"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak dostępu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tidak diizinkan"}}
+      }
+    },
+    "privacy.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Original files are encrypted on this device. Names and folders are stored in the local database."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "原件在本机加密。文件名和目录信息保存在本地数据库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原件在本機加密。檔名和目錄資訊儲存在本機資料庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "原本は端末で暗号化し、名前とフォルダはローカルデータベースに保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Originale sind hier verschlüsselt. Namen und Ordner stehen in der lokalen Datenbank."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les originaux sont chiffrés ici. Noms et dossiers sont stockés dans la base locale."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Los originales se cifran aquí. Los nombres y carpetas se guardan en la base local."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Originais são criptografados aqui. Nomes e pastas ficam no banco de dados local."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Oryginały są szyfrowane na urządzeniu. Nazwy i foldery są w lokalnej bazie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Berkas asli dienkripsi di perangkat. Nama dan folder disimpan di basis data lokal."}}
+      }
+    },
+    "privacy.limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Selected photos"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "仅所选照片"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "僅所選照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択した写真"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ausgewählte Fotos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Photos sélectionnées"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Fotos elegidas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Fotos selecionadas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybrane zdjęcia"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Foto terpilih"}}
+      }
+    },
+    "privacy.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Local by default"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "默认本地保存"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "預設儲存在本機"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "標準は端末内保存"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Standardmäßig lokal"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Local par défaut"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Local por defecto"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Local por padrão"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Domyślnie lokalnie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Lokal secara bawaan"}}
+      }
+    },
+    "privacy.mic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Record voice memos and sound for videos saved to your vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "录制语音备忘录或拍摄视频时的声音，加密保存到保险库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "錄製語音備忘錄或影片聲音，加密儲存到保險庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保管庫に保存するボイスメモやビデオの音声を録音します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Sprachmemos und Videoton für den Tresor aufnehmen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrer des mémos vocaux et le son des vidéos pour le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Graba notas de voz y sonido de vídeos para la bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Grave notas de voz e o áudio dos vídeos para o cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nagrywaj notatki głosowe i dźwięk filmów do sejfu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Rekam memo suara dan audio video untuk brankas."}}
+      }
+    },
+    "privacy.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unlock and view your vault offline. Purchases and cloud folders may need a connection."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "可离线解锁和查看资料。购买和云端目录可能需要联网。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "可離線解鎖和查看資料。購買和雲端目錄可能需要網路。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "オフラインで解錠・閲覧できます。購入やクラウドは通信が必要な場合があります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Offline entsperren und ansehen. Käufe und Cloud-Ordner können eine Verbindung benötigen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déverrouillage et consultation hors ligne. Les achats et le cloud peuvent nécessiter une connexion."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Abre y consulta sin conexión. Las compras y la nube pueden necesitar red."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desbloqueie e veja offline. Compras e pastas na nuvem podem exigir conexão."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Otwieraj i przeglądaj offline. Zakupy i chmura mogą wymagać sieci."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buka dan lihat secara offline. Pembelian dan folder cloud dapat memerlukan koneksi."}}
+      }
+    },
+    "privacy.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Optional"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "可选"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "選用"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "任意"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Optional"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Facultatif"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Opcional"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Opcional"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Opcjonalnie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Opsional"}}
+      }
+    },
+    "privacy.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Not requested"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未申请"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "未申請"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "未要求"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nicht angefragt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Non demandé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Sin solicitar"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não solicitado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Bez zapytania"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Belum diminta"}}
+      }
+    },
+    "privacy.permission": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Only when requested"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用功能时按需申请"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用功能時按需申請"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "機能の利用時のみ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nur bei Bedarf"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Uniquement si nécessaire"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Solo al usar la función"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Apenas ao usar o recurso"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Tylko gdy potrzebne"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hanya jika diperlukan"}}
+      }
+    },
+    "privacy.photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Import the photos and videos you select and encrypt them in your vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "导入你选择的照片和视频，并加密保存到保险库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "匯入你選擇的照片和影片，並加密儲存到保險庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択した写真とビデオを取り込み、保管庫で暗号化して保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ausgewählte Fotos und Videos in den Tresor importieren und verschlüsseln."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Importer les photos et vidéos choisies et les chiffrer dans le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Importa las fotos y vídeos elegidos y cífralos en la bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Importe as fotos e os vídeos escolhidos e criptografe-os no cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Importuj wybrane zdjęcia i nagrania i zaszyfruj je w sejfie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Impor foto dan video pilihan dan enkripsi di brankas."}}
+      }
+    },
+    "privacy.system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Open system settings"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "打开系统设置"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟系統設定"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "設定を開く"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Systemeinstellungen öffnen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ouvrir les réglages"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Abrir ajustes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Abrir ajustes"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Otwórz ustawienia"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buka pengaturan"}}
+      }
+    },
+    "privacy.temp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Opening or sharing a file may create a temporary decrypted copy. Exported originals are outside the vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "查看或分享时可能生成临时解密副本。导出的原件不再受保险库保护。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "查看或分享時可能產生暫時解密副本。匯出的原件不再受保險庫保護。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "閲覧や共有時に一時的な復号コピーが作成されることがあります。書き出した原本は保管庫の保護外です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Öffnen oder Teilen kann eine temporäre entschlüsselte Kopie erzeugen. Exportierte Originale sind außerhalb des Tresors."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "L’ouverture ou le partage peut créer une copie temporaire déchiffrée. Les originaux exportés sont hors du coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Al abrir o compartir se puede crear una copia temporal descifrada. Los originales exportados quedan fuera de la bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Abrir ou compartilhar pode gerar uma cópia temporária descriptografada. Originais exportados ficam fora do cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Otwarcie lub udostępnienie może utworzyć tymczasową odszyfrowaną kopię. Oryginały po eksporcie są poza sejfem."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Membuka atau berbagi dapat membuat salinan sementara yang didekripsi. Berkas asli yang diekspor di luar brankas."}}
+      }
+    },
+    "privacy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Privacy & data use"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "隐私与数据使用"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "隱私與資料使用"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "プライバシーとデータ使用"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Datenschutz und Datennutzung"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Confidentialité et données"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Privacidad y datos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Privacidade e dados"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Prywatność i dane"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Privasi dan data"}}
       }
     },
     "backup.build": {

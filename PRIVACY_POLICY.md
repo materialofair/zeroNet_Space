@@ -1,5 +1,25 @@
 # 零网络空间 隐私政策 / ZeroNet Space Privacy Policy
 
+## SealedPocket 2.0 开发版数据处理说明
+
+下文 2025 年的政策是旧版记录。2.0 开发版默认使用本机资料库。首次使用无需创建应用账号。开发版的可选功能有以下数据流向，供上架前核对。
+
+- **本机资料**　原件在设备端加密，文件名、时间和目录等部分信息存在本机数据库。打开和分享资料时可能生成临时解密文件。导出到库外的原件由所选位置或接收者管理。
+- **可选目录备份**　仅主人可以开启。应用用独立备份密码加密原件、目录和已保存日记。目录授权和自动备份密码在本机加密保存。所选文件服务商能看到文件大小、时间和随机生成的设备代号等信息，也可能联网传输加密副本。访客空间、回收站、未保存草稿和购买权益不参与备份。
+- **同步新增资料**　另行开启后，使用同一私人目录和备份密码的设备可以自动导入对方的新资料。删除和编辑只在当前库生效。关闭后本机停止此项任务并移除所保存的目录授权和备份密码。需要在“文件”或服务商处另行管理已有副本。
+- **解锁与权限**　系统生物识别由用户选择开启。应用通过系统认证获取本机钥匙串中的受保护凭据，不接收系统录入的面容或指纹模板。照片选择、录音和 Apple 购买功能按使用场景调用系统服务。云端文件和购买可能需要联网。
+
+## SealedPocket 2.0 development build
+
+The 2025 policy below is a historical record. The development build uses a local vault by default and requires no app account. These implementation notes are for review before distribution.
+
+- Originals are encrypted on the device. Some metadata such as file and folder names and dates lives in the local database. Viewing or sharing may require temporary decrypted files. Exported originals are managed by the chosen destination or recipient.
+- Only the owner can enable automatic folder backups. Archives use a separate password and include originals, folders and saved journals. The app encrypts the saved password and folder grant on this device. File providers may transfer encrypted archives over the network and see sizes, timestamps and random installation identifiers. Guest spaces, trash, unsaved drafts and purchases are excluded.
+- Optional sync imports additions from devices using the same private folder and backup password. Edits and deletions stay local. Switching the feature off stops the job here and removes the saved folder grant and backup password. Manage existing copies separately in Files or with the provider.
+- Optional biometric unlock uses a protected device keychain credential following system authentication. The app does not receive enrolled face or fingerprint templates. Photo selection, audio recording and Apple purchases use system services as needed. Cloud files and purchases may require internet access.
+
+## 历史版本 / Previous version
+
 **最后更新日期 / Last Updated**: 2025年11月18日 / November 18, 2025
 
 ---

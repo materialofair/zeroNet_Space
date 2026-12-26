@@ -37,6 +37,7 @@ struct ContentView: View {
             MainTabView()
                 .environmentObject(authViewModel)
         }
+        .modifier(FolderBackupLifecycle())
         .task(id: scenePhase) {
             guard scenePhase == .active, guest.hasLibraryAccess else { return }
             if guest.isOwnerMode {

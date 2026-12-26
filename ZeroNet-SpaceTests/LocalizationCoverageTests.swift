@@ -22,6 +22,35 @@ final class LocalizationCoverageTests: XCTestCase {
                         "lookup.loading", "lookup.partial", "lookup.found", "lookup.hint", "lookup.scopePhoto", "lookup.scopePDF",
                         "lookup.scopeDiary"]
 
+    func testNewFeaturesInEveryCompiledLanguage() throws {
+        let keys = [
+            "auto.advice", "auto.checked", "auto.choose", "auto.credential", "auto.deferred", "auto.failed",
+            "auto.hint", "auto.history", "auto.keep", "auto.none", "auto.now", "auto.provider",
+            "auto.received", "auto.start", "auto.stop", "auto.subtitle", "auto.sync", "auto.syncHint",
+            "auto.syncStart", "auto.title", "auto.warning", "bio.calculator", "bio.disable", "bio.enable",
+            "bio.enabled", "bio.failed", "bio.hint", "bio.reason", "bio.reset", "bio.title", "bio.unlock",
+            "originals.batch", "originals.browse", "originals.hint", "originals.save", "originals.saved",
+            "originals.title", "originals.warning", "privacy.allowed", "privacy.camera", "privacy.denied",
+            "privacy.files", "privacy.limited", "privacy.local", "privacy.mic", "privacy.offline",
+            "privacy.optional", "privacy.pending", "privacy.permission", "privacy.photos", "privacy.system",
+            "privacy.temp", "privacy.title",
+        ]
+        for language in languages {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let url = URL(fileURLWithPath: path).appendingPathComponent("Localizable.strings")
+            let data = try Data(contentsOf: url)
+            let strings = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
+            for key in keys {
+                let value = try XCTUnwrap(strings[key], "\(language) missing \(key)")
+                XCTAssertFalse(value.isEmpty || value == key, "\(language) missing \(key)")
+                let expected = Bundle.main.localizedString(forKey: key, value: nil, table: "Localizable")
+                XCTAssertEqual(value.components(separatedBy: "%").dropFirst().compactMap(\.first),
+                               expected.components(separatedBy: "%").dropFirst().compactMap(\.first),
+                               "\(language) \(key)")
+            }
+        }
+    }
+
     func testCompiledProtectionResourcesAndPlaceholders() throws {
         let protectionKeys = [
             "backup.search", "backup.type", "backup.onlyMatches", "backup.clearFilter", "backup.omittedPreviews",

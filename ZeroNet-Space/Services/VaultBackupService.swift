@@ -72,14 +72,17 @@ extension OwnerLibrary {
 
     /// A result is eligible for the document picker only after a full second,
     /// independent read of the completed archive. Never report a partial export.
-    func makeBackup(password: String, progress: Progress = { _ in }) async throws -> (URL, VerifiedBackup) {
+    func makeBackup(password: String, edition: FolderEdition? = nil,
+                    progress: Progress = { _ in }) async throws -> (URL, VerifiedBackup) {
         let key = try key()
         guard Self.validBackupPassword(password) else { throw BackupProblem.weakPassword }
         let source = try VaultInventory(writer(), measurePayloads: true)
         try source.manifest.validate()
         let url = try BackupStorage.newFile()
         try BackupStorage.requireSpace(source.estimatedBytes, at: url.deletingLastPathComponent())
-        let manifest = source.manifest
+        var draft = source.manifest
+        draft.edition = edition
+        let manifest = draft
         let total = manifest.entries.count
         var keep = false
         defer { if !keep { BackupStorage.discard(url) } }

@@ -99,10 +99,18 @@ struct BackupBrowser: View {
                 if matches.isEmpty {
                     Text(String(localized: "library.noMatches")).foregroundStyle(.secondary)
                 } else {
-                    Button(selected.count == matches.count ? String(localized: "export.deselectAll") :
-                            String(localized: "export.selectAll")) {
+                    Button {
                         selected = selected.count == matches.count ? [] : Set(matches.map(\.id))
+                    } label: {
+                        HStack {
+                            Text(selected.count == matches.count ? String(localized: "export.deselectAll") :
+                                    String(localized: "export.selectAll"))
+                            Spacer()
+                            Text(matches.count, format: .number)
+                                .monospacedDigit().foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
                     }
+                    .accessibilityValue(Text(matches.count, format: .number))
                     .accessibilityIdentifier("originals.selectAll")
                 }
                 ForEach(matches) { item in row(item) }

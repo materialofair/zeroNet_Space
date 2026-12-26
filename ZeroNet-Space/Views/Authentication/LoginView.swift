@@ -118,7 +118,7 @@ struct VaultAuthenticationScreen<Fields: View>: View {
                             .accessibilityIdentifier("bio.unlock")
                         }
                         if !setup { warning }
-                        Text(String(localized: "auth.vaultOffline"))
+                        Text(String(localized: "privacy.offline"))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

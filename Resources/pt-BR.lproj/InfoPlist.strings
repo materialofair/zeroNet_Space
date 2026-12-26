@@ -1,6 +1,6 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
 "NSMicrophoneUsageDescription" = "Grave notas de áudio e armazene-as criptografadas neste dispositivo.";
-"NSPhotoLibraryUsageDescription" = "Acesse sua fototeca para criptografar fotos e vídeos no espaço privado deste dispositivo. Seu conteúdo permanece no dispositivo, sem uploads ou rastreamento.";
+"NSPhotoLibraryUsageDescription" = "Importe as fotos e os vídeos escolhidos e criptografe-os no cofre.";
 
 "NSFaceIDUsageDescription" = "Confirme sua identidade para abrir o cofre principal.";

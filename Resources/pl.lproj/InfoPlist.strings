@@ -1,6 +1,6 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
 "NSMicrophoneUsageDescription" = "Nagrywaj notatki głosowe i przechowuj je zaszyfrowane na tym urządzeniu.";
-"NSPhotoLibraryUsageDescription" = "Dostęp do biblioteki zdjęć pozwala szyfrować zdjęcia i filmy w prywatnej przestrzeni na tym urządzeniu. Twoje treści pozostają na urządzeniu, bez przesyłania i śledzenia.";
+"NSPhotoLibraryUsageDescription" = "Importuj wybrane zdjęcia i nagrania i zaszyfruj je w sejfie.";
 
 "NSFaceIDUsageDescription" = "Potwierdź tożsamość, aby otworzyć sejf właściciela.";

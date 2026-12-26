@@ -14,6 +14,6 @@
 
 "NSMicrophoneUsageDescription" = "Record audio memos and store them encrypted on this device.";
 
-"NSPhotoLibraryUsageDescription" = "Access your photo library to encrypt photos and videos in your private space on this device. Your content stays on your device, with no uploads or tracking.";
+"NSPhotoLibraryUsageDescription" = "Import the photos and videos you select and encrypt them in your vault.";
 
 "NSFaceIDUsageDescription" = "Verify your identity to access the owner vault.";

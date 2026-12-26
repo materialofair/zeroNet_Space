@@ -411,11 +411,11 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
             }
 
-            // 离线验证
+            // 隐私与权限
             NavigationLink {
                 NetworkVerificationView()
             } label: {
-                Label(String(localized: "network.verification.title"), systemImage: "network.slash")
+                Label(String(localized: "privacy.title"), systemImage: "network.slash")
             }
 
         } header: {
@@ -715,7 +715,7 @@ struct AboutView: View {
 
                     // 核心Slogan
                     VStack(spacing: 8) {
-                        Text(String(localized: "settings.tagline"))
+                        Text(String(localized: "privacy.local"))
                             .font(.headline)
                             .foregroundColor(.blue)
 
@@ -730,13 +730,13 @@ struct AboutView: View {
                         FeatureRow(
                             icon: "network.slash",
                             title: String(localized: "settings.feature.offline.title"),
-                            description: String(localized: "settings.feature.offline.desc")
+                            description: String(localized: "privacy.offline")
                         )
 
                         FeatureRow(
                             icon: "lock.shield.fill",
                             title: String(localized: "settings.feature.encryption.title"),
-                            description: String(localized: "settings.feature.encryption.desc")
+                            description: String(localized: "privacy.files")
                         )
 
                         FeatureRow(

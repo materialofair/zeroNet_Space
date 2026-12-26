@@ -36,6 +36,9 @@ nonisolated struct BackupManifest: Codable, Equatable, Sendable {
     let folders: [BackupFolder]
     let entries: [VaultEntry]
     let expectedThumbnails: Int?
+    // Remains nil on manual and earlier SPBK v1 archives. Only an authenticated
+    // edition can participate in folder sync, regardless of the filename.
+    var edition: FolderEdition? = nil
 
     static let maximumManifest = 16 * 1_024 * 1_024
     static let maximumThumbnail = 4 * 1_024 * 1_024
@@ -44,6 +47,7 @@ nonisolated struct BackupManifest: Codable, Equatable, Sendable {
     /// Validate before creating any record. The wire format cannot specify a disk path.
     func validate() throws {
         guard !entries.isEmpty || !folders.isEmpty else { throw BackupProblem.empty }
+        if let edition, edition.sequence == 0 { throw BackupProblem.invalid }
         guard folders.count <= 50_000, entries.count <= 100_000,
               created.timeIntervalSinceReferenceDate.isFinite else { throw BackupProblem.invalid }
         if let expectedThumbnails {
