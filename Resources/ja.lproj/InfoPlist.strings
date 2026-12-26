@@ -1,6 +1,8 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
-"NSMicrophoneUsageDescription" = "音声メモを録音し、このデバイスに暗号化して保存します。";
+"NSMicrophoneUsageDescription" = "保管庫に保存するボイスメモやビデオの音声を録音します。";
 "NSPhotoLibraryUsageDescription" = "選択した写真とビデオを取り込み、保管庫で暗号化して保存します。";
 
 "NSFaceIDUsageDescription" = "所有者の保管庫にアクセスするために本人確認を行います。";
+
+"NSCameraUsageDescription" = "写真やビデオを撮影して保管庫に保存します。";

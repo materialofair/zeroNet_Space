@@ -12,8 +12,10 @@
 /* App name in Settings and other system locations */
 "CFBundleName" = "SealedPocket";
 
-"NSMicrophoneUsageDescription" = "Record audio memos and store them encrypted on this device.";
+"NSMicrophoneUsageDescription" = "Record voice memos and sound for videos saved to your vault.";
 
 "NSPhotoLibraryUsageDescription" = "Import the photos and videos you select and encrypt them in your vault.";
 
 "NSFaceIDUsageDescription" = "Verify your identity to access the owner vault.";
+
+"NSCameraUsageDescription" = "Take a photo or video directly into your vault.";

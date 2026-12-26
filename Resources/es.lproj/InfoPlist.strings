@@ -1,6 +1,8 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
-"NSMicrophoneUsageDescription" = "Graba notas de audio y guárdalas cifradas en este dispositivo.";
+"NSMicrophoneUsageDescription" = "Graba notas de voz y sonido de vídeos para la bóveda.";
 "NSPhotoLibraryUsageDescription" = "Importa las fotos y vídeos elegidos y cífralos en la bóveda.";
 
 "NSFaceIDUsageDescription" = "Confirma tu identidad para abrir la bóveda principal.";
+
+"NSCameraUsageDescription" = "Haz fotos o vídeos directamente para la bóveda.";

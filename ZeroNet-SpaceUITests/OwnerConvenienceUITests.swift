@@ -142,4 +142,43 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertTrue(consent.waitForExistence(timeout: 8))
         XCTAssertEqual(consent.value as? String, "0")
     }
+
+    func testCameraDenialOrUnavailableHardwareLeavesQuotaUntouched() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Camera")
+        launch(true)
+        tap("library.camera")
+        let alert = app.alerts.firstMatch
+        let offersCapture = app.sheets.buttons["拍照"].firstMatch.waitForExistence(timeout: 3)
+        if offersCapture {
+            XCTAssertTrue(app.sheets.buttons["录制视频"].firstMatch.exists)
+            capture("camera-mode")
+            app.sheets.buttons["拍照"].firstMatch.tap()
+            let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let deny = system.alerts.buttons.matching(NSPredicate(
+                format: "label IN %@", ["Don’t Allow", "Don't Allow", "不允许", "不允許"]
+            )).firstMatch
+            if deny.waitForExistence(timeout: 5) { deny.tap() }
+        }
+        XCTAssertTrue(alert.waitForExistence(timeout: 8), app.debugDescription)
+        let error = offersCapture ? "请在系统设置中允许访问相机" : "当前设备无法使用相机"
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", error)).firstMatch.exists)
+        capture("camera-denied")
+        alert.buttons["确定"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["camera.open"].firstMatch.waitForExistence(timeout: 8))
+        capture("camera-source")
+        tap("camera.open")
+        if offersCapture {
+            XCTAssertTrue(app.sheets.buttons["录制视频"].firstMatch.waitForExistence(timeout: 4))
+            app.sheets.buttons["录制视频"].firstMatch.tap()
+        }
+        XCTAssertTrue(alert.waitForExistence(timeout: 6))
+        alert.buttons["确定"].firstMatch.tap()
+        XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "0 / 75")
+        tap("取消")
+        tap("设置")
+        tap("隐私与数据使用")
+        XCTAssertTrue(app.staticTexts["打开系统设置"].exists || app.buttons["打开系统设置"].exists)
+        capture("camera-permissions")
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
 }

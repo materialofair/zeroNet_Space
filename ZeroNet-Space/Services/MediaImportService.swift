@@ -170,7 +170,7 @@ class MediaImportService {
 
     private static let importRoot = FileManager.default.temporaryDirectory
         .appendingPathComponent("SealedPocket-Import", isDirectory: true)
-    private static let importSession = importRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    static let importSession = importRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
     static func removePreviousImportSessions() {
         let files = FileManager.default

@@ -466,6 +466,96 @@
         "id": {"stringUnit": {"state": "translated", "value": "Buka dengan biometrik"}}
       }
     },
+    "camera.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Allow camera access in Settings. Video recording also needs microphone access."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请在系统设置中允许访问相机。录制视频还需麦克风权限。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請在系統設定中允許使用相機。錄製影片還需麥克風權限。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "設定でカメラを許可してください。ビデオにはマイクも必要です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kamera in den Einstellungen erlauben. Videos benötigen auch das Mikrofon."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Autorisez la caméra dans Réglages. La vidéo exige aussi le micro."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Permite la cámara en Ajustes. El vídeo también necesita micrófono."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Permita a câmera em Ajustes. Vídeos também precisam do microfone."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz aparat w Ustawieniach. Film wymaga też mikrofonu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Izinkan kamera di Pengaturan. Video juga memerlukan mikrofon."}}
+      }
+    },
+    "camera.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Capture a photo or video without saving it to Photos."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "直接拍照或录像，不写入系统相册。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "直接拍照或錄影，不寫入系統相簿。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写真アプリに残さず撮影します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Fotos und Videos ohne Kopie in „Fotos“ aufnehmen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Prenez une photo ou vidéo sans copie dans Photos."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Haz fotos o vídeos sin guardarlos en Fotos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Tire fotos ou grave vídeos sem salvar no app Fotos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rób zdjęcia i filmy bez zapisywania w Zdjęciach."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ambil foto atau video tanpa menyimpan ke Foto."}}
+      }
+    },
+    "camera.photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Take a photo"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "拍照"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "拍照"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写真を撮る"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Foto aufnehmen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Prendre une photo"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Hacer foto"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Tirar foto"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zrób zdjęcie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ambil foto"}}
+      }
+    },
+    "camera.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Vault camera"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "保险库相机"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "保險庫相機"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保管庫カメラ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Tresorkamera"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Appareil photo du coffre"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cámara privada"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Câmera do cofre"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Aparat sejfu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kamera brankas"}}
+      }
+    },
+    "camera.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Camera unavailable on this device. You can still import from Photos or Files."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "当前设备无法使用相机。仍可从“照片”或“文件”导入。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "目前裝置無法使用相機。仍可從「照片」或「檔案」匯入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "カメラを使用できません。「写真」または「ファイル」から取り込めます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Keine Kamera verfügbar. Import aus „Fotos“ oder „Dateien“ ist möglich."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Appareil photo indisponible. Importez depuis Photos ou Fichiers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cámara no disponible. Puedes importar desde Fotos o Archivos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Câmera indisponível. Importe de Fotos ou Arquivos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Aparat niedostępny. Możesz importować ze Zdjęć lub Plików."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kamera tidak tersedia. Impor dari Foto atau File."}}
+      }
+    },
+    "camera.video": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Record a video"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "录制视频"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "錄製影片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ビデオを撮る"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Video aufnehmen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Filmer"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Grabar vídeo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Gravar vídeo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nagraj film"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Rekam video"}}
+      }
+    },
     "originals.batch": {
       "extractionState": "manual",
       "localizations": {

@@ -1,6 +1,8 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
-"NSMicrophoneUsageDescription" = "Nimm Sprachmemos auf und speichere sie verschlüsselt auf diesem Gerät.";
+"NSMicrophoneUsageDescription" = "Sprachmemos und Videoton für den Tresor aufnehmen.";
 "NSPhotoLibraryUsageDescription" = "Ausgewählte Fotos und Videos in den Tresor importieren und verschlüsseln.";
 
 "NSFaceIDUsageDescription" = "Identität für den Zugriff auf den Haupttresor bestätigen.";
+
+"NSCameraUsageDescription" = "Fotos und Videos direkt für den Tresor aufnehmen.";

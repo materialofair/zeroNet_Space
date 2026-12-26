@@ -116,6 +116,12 @@ struct MediaImportChoices: View {
                     .frame(maxWidth: .infinity, minHeight: 24)
             }
             .accessibilityIdentifier("library.pickPhotos")
+            Button { request = .init(source: .camera) } label: {
+                Label(String(localized: "camera.title"), systemImage: "camera")
+                    .frame(maxWidth: .infinity, minHeight: 24)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("library.camera")
             pickFiles.buttonStyle(.bordered)
         } else {
             pickFiles

@@ -12,7 +12,7 @@ struct ImportButtonsView: View {
     @EnvironmentObject private var guest: GuestModeManager
     @Query private var folders: [VaultFolder]
 
-    enum Source { case photos, files }
+    enum Source { case photos, files, camera }
     @Environment(\.importedLocation) private var destination
     @State private var started = false
     var folderID: UUID? = nil
@@ -24,6 +24,12 @@ struct ImportButtonsView: View {
     @State private var audio = false
     @State private var showVIP = false
     @State private var resume = false
+    @State private var choosingCamera = false
+    @State private var camera: VaultCameraMode?
+    @State private var capture: CameraDraft?
+    @State private var cameraError: String?
+    @State private var access: Task<Void, Never>?
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -81,7 +87,40 @@ struct ImportButtonsView: View {
             model.configure(context: context, auth: auth, folderID: folderID, onComplete: onImportComplete)
             photos = initialSource == .photos
             files = initialSource == .files
+            if initialSource == .camera { chooseCamera() }
         }
+        .confirmationDialog(String(localized: "camera.title"), isPresented: $choosingCamera, titleVisibility: .visible) {
+            Button(String(localized: "camera.photo")) { startCamera(.photo) }
+            Button(String(localized: "camera.video")) { startCamera(.video) }
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+        }
+        .alert(String(localized: "camera.title"), isPresented: Binding(
+            get: { cameraError != nil }, set: { if !$0 { cameraError = nil } }
+        )) {
+            if cameraError == String(localized: "camera.denied") {
+                Button(String(localized: "privacy.system")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
+            Button(String(localized: "common.ok"), role: .cancel) {}
+        } message: { Text(cameraError ?? "") }
+        .fullScreenCover(item: $camera) { mode in
+            if guest.canImport, auth.isAuthenticated {
+                VaultCamera(mode: mode) { result in
+                    guard camera == mode, auth.isAuthenticated, guest.canImport else { return }
+                    camera = nil
+                    switch result {
+                    case .success(let draft?):
+                        capture = draft
+                        model.receive(.files([draft.file]))
+                    case .success(nil): break
+                    case .failure: cameraError = String(localized: "importError.originalUnavailable")
+                    }
+                }
+                .ignoresSafeArea()
+            }
+        }
+        .onChange(of: model.batch?.count) { _, count in if count == nil { capture = nil } }
         .sheet(isPresented: $photos) {
             if guest.canImport { PhotoPickerRepresentable(isPresented: $photos) { model.receive(.photos($0)) } }
         }
@@ -110,8 +149,38 @@ struct ImportButtonsView: View {
 
     private func close() {
         resume = false
+        access?.cancel()
+        choosingCamera = false
+        camera = nil
+        capture = nil
         model.invalidate()
         dismiss()
+    }
+
+    private func chooseCamera() {
+        guard auth.isAuthenticated, guest.canImport, !model.isImporting else { return }
+        model.refresh()
+        guard settings.isVIP || (model.quota?.remaining ?? 0) > 0 else {
+            cameraError = String(format: String(localized: "import.slotsLeft"), 0)
+            return
+        }
+        guard VaultCameraMode.photo.available || VaultCameraMode.video.available else {
+            cameraError = String(localized: "camera.unavailable")
+            return
+        }
+        choosingCamera = true
+    }
+
+    private func startCamera(_ mode: VaultCameraMode) {
+        guard mode.available else { cameraError = String(localized: "camera.unavailable"); return }
+        let generation = auth.presentationGeneration
+        access?.cancel()
+        access = Task { @MainActor in
+            let allowed = await mode.authorize()
+            guard !Task.isCancelled, auth.canPresentSensitiveResult(generation),
+                  guest.canImport, !model.isImporting else { return }
+            if allowed { camera = mode } else { cameraError = String(localized: "camera.denied") }
+        }
     }
 
     private var inventory: some View {
@@ -146,6 +215,9 @@ struct ImportButtonsView: View {
         Section {
             source("photo.on.rectangle.angled", String(localized: "import.fromPhotos.title"),
                    String(localized: "import.fromPhotos.subtitle")) { photos = true }
+            source("camera", String(localized: "camera.title"),
+                   String(localized: "camera.hint"), action: chooseCamera)
+                .accessibilityIdentifier("camera.open")
             source("folder", String(localized: "import.fromFiles.title"),
                    String(localized: "import.fromFiles.subtitle")) { files = true }
             source("waveform", String(localized: "import.fromAudio.title"),
