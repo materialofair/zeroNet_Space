@@ -72,7 +72,6 @@ class PurchaseManager: ObservableObject {
         // 🎭 检查演示模式
         if AppConstants.isDemoModeEnabled {
             hasUnlockedUnlimited = true
-            print("🎭 PurchaseManager初始化 - 检测到演示模式，自动解锁")
         }
     }
 
@@ -127,24 +126,14 @@ class PurchaseManager: ObservableObject {
             await loadProducts()
         }
 
-        print("🛒 [IAP Debug] 开始购买流程")
-        print("   当前已加载产品数量: \(products.count)")
-        print("   已加载的产品 IDs: \(products.map { $0.id })")
-        print("   寻找产品 ID: \(PurchaseProduct.unlimitedImport.rawValue)")
-
         guard
             let product = products.first(where: {
                 $0.id == PurchaseProduct.unlimitedImport.rawValue
             })
         else {
-            print("❌ [IAP Debug] 未找到产品！")
-            print("   可能原因：loadProducts() 未成功加载产品")
-            print("   建议：先调用 loadProducts() 再调用 purchase()")
             purchaseError = String(localized: "iap.error.productNotFound")
             return false
         }
-
-        print("✅ [IAP Debug] 找到产品: \(product.displayName)")
 
         isLoading = true
         purchaseError = nil
@@ -165,33 +154,27 @@ class PurchaseManager: ObservableObject {
                 // 完成交易
                 await transaction.finish()
 
-                print("✅ 购买成功")
                 isLoading = false
                 return hasUnlockedUnlimited
 
             case .userCancelled:
-                print("ℹ️ 用户取消购买")
                 purchaseError = String(localized: "iap.error.cancelled")
                 isLoading = false
                 return false
 
             case .pending:
-                print("⏳ 购买等待中（需要家长批准等）")
                 awaitingApproval = true
                 purchaseError = String(localized: "iap.error.pending")
                 isLoading = false
                 return false
 
             @unknown default:
-                print("❌ 未知购买结果")
                 purchaseError = String(localized: "iap.error.unknown")
                 isLoading = false
                 return false
             }
 
         } catch {
-            print("❌ 购买失败: \(error)")
-
             // Check if it's a network-related error
             let nsError = error as NSError
             if nsError.domain == NSURLErrorDomain {
@@ -221,14 +204,10 @@ class PurchaseManager: ObservableObject {
             await refreshEntitlements(afterSync: true)
             guard purchaseError == nil, !Task.isCancelled else { isLoading = false; return }
 
-            if hasUnlockedUnlimited {
-                print("✅ 成功恢复购买")
-            } else {
-                print("ℹ️ 没有可恢复的购买")
+            if !hasUnlockedUnlimited {
                 purchaseError = String(localized: "iap.error.noPurchaseToRestore")
             }
         } catch {
-            print("❌ 恢复购买失败: \(error)")
             purchaseError = String(localized: "iap.error.restoreFailed")
         }
 
@@ -255,7 +234,7 @@ class PurchaseManager: ObservableObject {
                     // 完成交易
                     await transaction.finish()
                 } catch {
-                    print("❌ 交易验证失败: \(error)")
+                    NSLog("Unable to verify transaction (%d)", (error as NSError).code)
                 }
             }
         }

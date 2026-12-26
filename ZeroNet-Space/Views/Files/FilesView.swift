@@ -113,9 +113,7 @@ struct FilesView: View {
                     .environmentObject(authViewModel)
             }
             .sheet(item: $importRequest) { request in
-                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { items in
-                    print("✅ 导入完成: \(items.count) 个文件")
-                })
+                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }

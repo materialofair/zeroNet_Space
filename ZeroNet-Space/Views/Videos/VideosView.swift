@@ -86,9 +86,7 @@ struct VideosView: View {
             BatchExportView(visibleItemIDs: scope.ids)
         }
         .sheet(item: $importRequest) { request in
-            ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { items in
-                print("✅ 导入完成: \(items.count) 个视频")
-            })
+            ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(authViewModel)
         }

@@ -83,8 +83,6 @@ class FileReencryptionService: ObservableObject {
                 return 0
             }
 
-            print("📦 开始重新加密 \(totalCount) 个文件...")
-
             // 2. 分批处理文件
             var successCount = 0
             let batches = stride(from: 0, to: allItems.count, by: batchSize).map {
@@ -92,8 +90,6 @@ class FileReencryptionService: ObservableObject {
             }
 
             for (batchIndex, batch) in batches.enumerated() {
-                print("🔄 处理批次 \(batchIndex + 1)/\(batches.count)")
-
                 // 处理批次中的每个文件
                 for item in batch {
                     do {
@@ -106,7 +102,6 @@ class FileReencryptionService: ObservableObject {
                         processedCount = successCount
                         progress = Double(successCount) / Double(totalCount)
                     } catch {
-                        print("❌ 文件重新加密失败: \(item.fileName) - \(error)")
                         throw ReencryptionError.fileReencryptionFailed(
                             fileName: item.fileName,
                             error: error
@@ -120,7 +115,6 @@ class FileReencryptionService: ObservableObject {
                 }
             }
 
-            print("✅ 重新加密完成: \(successCount)/\(totalCount) 个文件")
             isReencrypting = false
 
             return successCount
@@ -179,8 +173,6 @@ class FileReencryptionService: ObservableObject {
 
         item.thumbnailData = thumbnail
         item.thumbnailProtected = true
-
-        print("✅ 重新加密成功: \(item.fileName)")
     }
 
     /// 重置状态

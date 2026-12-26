@@ -107,7 +107,6 @@ nonisolated final class MediaLoaderService: @unchecked Sendable {
 
     @objc private func handleMemoryWarning() {
         imageCache.clear()
-        print("⚠️ 内存警告，已清空图片缓存")
     }
 }
 

@@ -73,9 +73,7 @@ struct GalleryView: View {
                 }
             }
             .sheet(isPresented: $viewModel.showImportView) {
-                ImportButtonsView { items in
-                    print("✅ 导入完成: \(items.count) 个文件")
-                }
+                ImportButtonsView { _ in }
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
@@ -208,31 +206,9 @@ struct GalleryView: View {
                         NavigationLink(
                             destination: MediaDetailView(mediaItem: item)
                                 .environmentObject(authViewModel)
-                                .onAppear {
-                                    print(
-                                        "🚀 NavigationLink destination appeared for: \(item.fullFileName)"
-                                    )
-                                    print("🚀 传递的MediaItem数据:")
-                                    print("   - ID: \(item.id)")
-                                    print("   - 文件名: \(item.fullFileName)")
-                                    print("   - 加密路径: \(item.encryptedPath)")
-                                    print("   - 尺寸: \(item.width ?? 0)×\(item.height ?? 0)")
-                                    print("   - 时长: \(item.duration ?? 0)秒")
-                                    print(
-                                        "   - 缩略图: \(item.thumbnailData != nil ? "有(\(item.thumbnailData!.count) bytes)" : "无")"
-                                    )
-                                }
                         ) {
                             GridItemView(mediaItem: item)
-                                .onTapGesture {
-                                    print("👆 GridItemView tapped: \(item.fullFileName)")
-                                }
                         }
-                        .simultaneousGesture(
-                            TapGesture().onEnded {
-                                print("🔗 NavigationLink tapped: \(item.fullFileName)")
-                            }
-                        )
                         .contextMenu {
                             Button(role: .destructive) {
                                 viewModel.deleteMediaItem(item)

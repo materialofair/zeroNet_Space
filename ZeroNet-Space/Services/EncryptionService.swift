@@ -137,11 +137,9 @@ nonisolated class EncryptionService: @unchecked Sendable {
             encryptedData.append(tag)
             encryptedData.append(ciphertext)
 
-            print("🔐 数据加密成功：\(data.count) bytes → \(encryptedData.count) bytes")
             return encryptedData
 
         } catch {
-            print("❌ 加密失败: \(error.localizedDescription)")
             throw EncryptionError.encryptionFailed(underlying: error)
         }
     }
@@ -184,15 +182,12 @@ nonisolated class EncryptionService: @unchecked Sendable {
 
             let decryptedData = try AES.GCM.open(sealedBox, using: key)
 
-            print("🔓 数据解密成功：\(encryptedData.count) bytes → \(decryptedData.count) bytes")
             return decryptedData
 
         } catch CryptoKitError.authenticationFailure {
             // 认证失败 - 密码错误或数据被篡改
-            print("❌ 解密失败：认证失败（密码错误或数据被篡改）")
             throw EncryptionError.dataCorrupted
         } catch {
-            print("❌ 解密失败: \(error.localizedDescription)")
             throw EncryptionError.decryptionFailed(underlying: error)
         }
     }

@@ -7,6 +7,71 @@ import UIKit
 struct PrivacyShieldTests {
     private let start = Date(timeIntervalSince1970: 1_000)
 
+    @Test func captureSurvivesForegroundAndDoesNotAffectOtherWindowsOrTimeout() {
+        var state = PrivacyLifecycleState()
+        state.register("projected", phase: .active)
+        state.register("private", phase: .active)
+        let prior = state.generation(for: "projected")
+        let sibling = state.generation(for: "private")
+        state.setCaptured("projected", true)
+        let hidden = state.generation(for: "projected")
+        #expect(prior != hidden)
+        #expect(!state.canReveal("projected", generation: prior))
+        #expect(!state.canReveal("projected", generation: hidden))
+        #expect(state.canReveal("private", generation: sibling))
+        state.setCaptured("projected", true)
+        #expect(state.generation(for: "projected") == hidden)
+        state.enterBackground("projected", now: start)
+        #expect(state.backgroundedAt == nil)
+        state.enterBackground("private", now: start)
+        let lock = state.activate("projected", now: start.addingTimeInterval(80), timeout: .oneMinute,
+                                  authenticated: true, recording: false)
+        #expect(lock)
+        #expect(!state.canReveal("projected", generation: state.generation(for: "projected")))
+        state.setCaptured("projected", false)
+        #expect(state.canReveal("projected", generation: state.generation(for: "projected")))
+        #expect(!state.canReveal("projected", generation: prior))
+    }
+
+    @Test func stoppingCaptureInBackgroundOrAfterDisconnectionCannotRevealAnything() {
+        var state = PrivacyLifecycleState()
+        state.register("one", phase: .active)
+        state.setCaptured("one", true)
+        state.deactivate("one")
+        state.setCaptured("one", false)
+        #expect(!state.canReveal("one", generation: state.generation(for: "one")))
+        state.setCaptured("one", true)
+        state.disconnect("one")
+        state.setCaptured("one", true)
+        #expect(state.captured.isEmpty)
+        #expect(state.generation(for: "one") == -1)
+    }
+
+    @Test func flipRequiresANewTransitionAndProtectsUnfinishedRecordings() {
+        for orientation in [UIDeviceOrientation.portrait, .portraitUpsideDown, .faceUp, .landscapeLeft, .landscapeRight] {
+            var gesture = FaceDownGesture()
+            let events: [UIDeviceOrientation] = [.unknown, .faceDown, orientation, .faceDown, .faceDown,
+                                                orientation, .unknown, .faceDown, .faceDown, orientation, .faceDown]
+            let locks = events.enumerated().map { index, orientation in
+                gesture.shouldLock(orientation, recording: index == 7)
+            }
+            #expect(locks == [false, false, false, true, false, false, false, false, false, false, true])
+        }
+    }
+
+    @Test func capturedWindowGivesInstructionsAndHidesThemAfterwards() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 640))
+        let cover = PrivacyWindowCover(window: window)
+        cover.show(duringCapture: true)
+        #expect(cover.view.accessibilityLabel == String(localized: "shield.resume"))
+        #expect(cover.view.isOpaque && cover.view.accessibilityViewIsModal)
+        cover.show()
+        #expect(cover.view.accessibilityLabel == "SealedPocket")
+        #expect(window.subviews.count == 1)
+        cover.hide()
+        #expect(cover.view.superview == nil)
+    }
+
     @Test func inactiveInterruptionDoesNotStartLockTimer() {
         var state = PrivacyLifecycleState()
         state.register("one", phase: .active)

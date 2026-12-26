@@ -26,7 +26,7 @@ extension AVAudioSession {
             }
             playbackActivationCount += 1
         } catch {
-            print("⚠️ 音频会话激活失败: \(error)")
+            NSLog("Unable to activate audio session (%d)", (error as NSError).code)
         }
     }
 

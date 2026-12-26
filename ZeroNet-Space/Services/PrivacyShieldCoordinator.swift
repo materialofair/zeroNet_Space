@@ -9,6 +9,7 @@ extension Notification.Name {
 struct PrivacyLifecycleState {
     enum Phase { case active, inactive, background }
     private(set) var phases: [String: Phase] = [:]
+    private(set) var captured = Set<String>()
     private(set) var backgroundedAt: Date?
     private var generations: [String: Int] = [:]
     private var serial = 0
@@ -59,6 +60,7 @@ struct PrivacyLifecycleState {
     }
 
     mutating func disconnect(_ id: String, now: Date = Date()) {
+        captured.remove(id)
         phases.removeValue(forKey: id)
         generations.removeValue(forKey: id)
         // Scene lifetimes are shorter than the shared authentication session. Keep
@@ -73,8 +75,35 @@ struct PrivacyLifecycleState {
 
     func generation(for id: String) -> Int { generations[id] ?? -1 }
 
+    /// A queued foreground reveal must never bypass a subsequent capture.
+    @discardableResult
+    mutating func setCaptured(_ id: String, _ value: Bool) -> Bool {
+        guard phases[id] != nil, captured.contains(id) != value else { return false }
+        if value { captured.insert(id) } else { captured.remove(id) }
+        invalidate(id)
+        return true
+    }
+
     func canReveal(_ id: String, generation: Int) -> Bool {
-        phases[id] == .active && generations[id] == generation
+        phases[id] == .active && !captured.contains(id) && generations[id] == generation
+    }
+}
+
+/// Ignore a phone that is already lying face down at activation. Starting a
+/// recording never arms a delayed logout when the user stops it.
+struct FaceDownGesture {
+    private var armed = false
+
+    mutating func shouldLock(_ orientation: UIDeviceOrientation, recording: Bool) -> Bool {
+        switch orientation {
+        case .portrait, .portraitUpsideDown, .landscapeLeft, .landscapeRight, .faceUp:
+            armed = true
+        case .faceDown:
+            defer { armed = false }
+            return armed && !recording
+        default: break
+        }
+        return false
     }
 }
 
@@ -84,6 +113,7 @@ struct PrivacyLifecycleState {
 final class PrivacyWindowCover {
     weak var window: UIWindow?
     let view = UIView()
+    private let label = UILabel()
 
     init(window: UIWindow) {
         self.window = window
@@ -95,8 +125,9 @@ final class PrivacyWindowCover {
         view.accessibilityIdentifier = "privacy-shield"
         view.accessibilityLabel = "SealedPocket"
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        let label = UILabel()
         label.text = "SealedPocket"
+        label.numberOfLines = 0
+        label.textAlignment = .center
         label.font = .systemFont(ofSize: 28, weight: .semibold)
         label.textColor = .label
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -104,12 +135,16 @@ final class PrivacyWindowCover {
         NSLayoutConstraint.activate([
             label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.8),
         ])
     }
 
-    func show() {
+    func show(duringCapture: Bool = false) {
         guard let window else { return }
         UIView.performWithoutAnimation {
+            let text = duringCapture ? String(localized: "shield.resume") : "SealedPocket"
+            label.text = text
+            view.accessibilityLabel = text
             view.frame = window.bounds
             if view.superview !== window { window.addSubview(view) }
             window.bringSubviewToFront(view)
@@ -133,6 +168,8 @@ final class PrivacyShieldCoordinator: NSObject {
     private weak var authentication: AuthenticationViewModel?
     private var scenes: [String: SceneEntry] = [:]
     private var state = PrivacyLifecycleState()
+    private var faceDownEnabled = false
+    private var gesture: FaceDownGesture?
 
     override init() {
         super.init()
@@ -150,14 +187,28 @@ final class PrivacyShieldCoordinator: NSObject {
 
     deinit { NotificationCenter.default.removeObserver(self) }
 
-    func attach(_ scene: UIWindowScene, authentication: AuthenticationViewModel) {
+    func attach(_ scene: UIWindowScene, authentication: AuthenticationViewModel,
+                captured: Bool, faceDownEnabled: Bool) {
         self.authentication = authentication
+        self.faceDownEnabled = faceDownEnabled
         let id = scene.session.persistentIdentifier
-        guard scenes[id] == nil else { return }
+        defer { updateOrientationMonitoring() }
+        if scenes[id] != nil {
+            if state.setCaptured(id, captured) {
+                if captured {
+                    cover(id)
+                    scene.windows.forEach { $0.endEditing(true) }
+                } else if state.phases[id] == .active {
+                    revealAfterLayout(id)
+                }
+            }
+            return
+        }
         scenes[id] = SceneEntry(scene)
         let phase: PrivacyLifecycleState.Phase = scene.activationState == .foregroundActive
             ? .active : (scene.activationState == .background ? .background : .inactive)
         state.register(id, phase: phase)
+        state.setCaptured(id, captured)
         cover(id)
         // A SwiftUI window can attach after its activation notification. Bootstrap
         // under the shield, including a newly restored scene after a long background.
@@ -182,8 +233,34 @@ final class PrivacyShieldCoordinator: NSObject {
             let key = ObjectIdentifier(window)
             let shield = entry.covers[key] ?? PrivacyWindowCover(window: window)
             entry.covers[key] = shield
-            shield.show()
+            shield.show(duringCapture: state.captured.contains(id))
         }
+    }
+
+    private func updateOrientationMonitoring(stopping: Bool = false) {
+        let enabled = !stopping && faceDownEnabled && authentication?.isAuthenticated == true
+            && state.phases.values.contains(.active)
+        guard enabled != (gesture != nil) else { return }
+        let device = UIDevice.current
+        let event = UIDevice.orientationDidChangeNotification
+        if enabled {
+            gesture = FaceDownGesture()
+            NotificationCenter.default.addObserver(self, selector: #selector(orientationChanged),
+                                                   name: event, object: device)
+            device.beginGeneratingDeviceOrientationNotifications()
+            orientationChanged()
+        } else {
+            gesture = nil
+            NotificationCenter.default.removeObserver(self, name: event, object: device)
+            device.endGeneratingDeviceOrientationNotifications()
+        }
+    }
+
+    @objc private func orientationChanged() {
+        guard authentication?.isAuthenticated == true, state.phases.values.contains(.active),
+              gesture?.shouldLock(UIDevice.current.orientation,
+                                  recording: AudioSessionController.shared.hasRecording) == true else { return }
+        authentication?.logout()
     }
 
     /// Wait for the SwiftUI authentication transaction/layout, never a timed fade.
@@ -204,6 +281,7 @@ final class PrivacyShieldCoordinator: NSObject {
     @objc private func willDeactivate(_ notification: Notification) {
         guard let id = sceneID(notification) else { return }
         state.deactivate(id)
+        updateOrientationMonitoring()
         cover(id)
     }
 
@@ -212,11 +290,13 @@ final class PrivacyShieldCoordinator: NSObject {
             state.deactivate(id)
             cover(id)
         }
+        updateOrientationMonitoring()
     }
 
     @objc private func didEnterBackground(_ notification: Notification) {
         guard let id = sceneID(notification) else { return }
         state.enterBackground(id, now: Date())
+        updateOrientationMonitoring()
         authentication?.cancelBiometricRequest()
         cover(id)
         // Immediately revokes the session behind the shield, before a return animation.
@@ -242,12 +322,14 @@ final class PrivacyShieldCoordinator: NSObject {
                                   authenticated: authentication?.isAuthenticated == true,
                                   recording: AudioSessionController.shared.hasRecording)
         if lock { authentication?.logout() }
+        updateOrientationMonitoring()
         revealAfterLayout(id)
     }
 
     @objc private func willLock(_ notification: Notification) {
         guard let source = notification.object as? AuthenticationViewModel,
               source === authentication else { return }
+        updateOrientationMonitoring(stopping: true)
         // Raise covers BEFORE the authentication flag/caches change. Presented UIKit
         // controllers are dismissed without animation while their pixels are covered.
         for (id, entry) in scenes {
@@ -265,13 +347,14 @@ final class PrivacyShieldCoordinator: NSObject {
               let id = window.windowScene?.session.persistentIdentifier,
               let entry = scenes[id] else { return }
         let alreadyCovered = entry.covers.values.contains { $0.view.superview != nil }
-        if state.phases[id] != .active || alreadyCovered { cover(id) }
+        if state.phases[id] != .active || state.captured.contains(id) || alreadyCovered { cover(id) }
     }
 
     @objc private func didDisconnect(_ notification: Notification) {
         guard let id = sceneID(notification) else { return }
         scenes.removeValue(forKey: id)?.covers.values.forEach { $0.hide() }
         state.disconnect(id)
+        updateOrientationMonitoring()
         if AppSettings.shared.autoLockTimeout == .immediately,
            state.shouldLock(now: Date(), timeout: .immediately,
                             authenticated: authentication?.isAuthenticated == true,
@@ -282,29 +365,54 @@ final class PrivacyShieldCoordinator: NSObject {
 }
 
 struct PrivacySceneObserver: UIViewRepresentable {
-    let authentication: AuthenticationViewModel
+    @ObservedObject var authentication: AuthenticationViewModel
+    @AppStorage(AppConstants.UserDefaultsKeys.coverCapturedScreen) private var coverCapture = false
+    @AppStorage(AppConstants.UserDefaultsKeys.lockFaceDown) private var lockFaceDown = false
 
     final class Probe: UIView {
-        var authentication: AuthenticationViewModel?
+        private let shield: PrivacyShieldCoordinator
+        weak var authentication: AuthenticationViewModel?
+        var coverCapture = false
+        var lockFaceDown = false
+
+        init(shield: PrivacyShieldCoordinator) {
+            self.shield = shield
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+            registerForTraitChanges([UITraitSceneCaptureState.self]) { (probe: Probe, _: UITraitCollection) in
+                probe.refresh()
+            }
+        }
+
+        required init?(coder: NSCoder) { nil }
+
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if let scene = window?.windowScene, let authentication {
-                PrivacyShieldCoordinator.shared.attach(scene, authentication: authentication)
-            }
+            refresh()
+        }
+
+        func refresh() {
+            guard let scene = window?.windowScene, let authentication else { return }
+            shield.attach(
+                scene, authentication: authentication,
+                captured: coverCapture && traitCollection.sceneCaptureState == .active,
+                faceDownEnabled: lockFaceDown
+            )
         }
     }
 
     func makeUIView(context: Context) -> Probe {
-        let view = Probe()
-        view.isUserInteractionEnabled = false
+        let view = Probe(shield: .shared)
         view.authentication = authentication
+        view.coverCapture = coverCapture
+        view.lockFaceDown = lockFaceDown
         return view
     }
 
     func updateUIView(_ view: Probe, context: Context) {
         view.authentication = authentication
-        if let scene = view.window?.windowScene {
-            PrivacyShieldCoordinator.shared.attach(scene, authentication: authentication)
-        }
+        view.coverCapture = coverCapture
+        view.lockFaceDown = lockFaceDown
+        view.refresh()
     }
 }

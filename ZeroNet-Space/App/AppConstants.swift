@@ -55,13 +55,11 @@ nonisolated enum AppConstants {
     /// 启用演示模式
     static func enableDemoMode() {
         UserDefaults.standard.set(true, forKey: demoModeKey)
-        print("🎭 演示模式已启用 - 所有高级功能已解锁")
     }
 
     /// 禁用演示模式
     static func disableDemoMode() {
         UserDefaults.standard.set(false, forKey: demoModeKey)
-        print("🎭 演示模式已禁用")
     }
 
     // MARK: - Security
@@ -181,6 +179,8 @@ extension AppConstants {
 
         /// 离开后自动锁定时长（秒）
         static let autoLockTimeout = "autoLockTimeout"
+        static let coverCapturedScreen = "coverCapturedScreen"
+        static let lockFaceDown = "lockFaceDown"
 
         /// 应用已完成初始化（用于检测卸载重装）
         static let appInitialized = "appInitialized"

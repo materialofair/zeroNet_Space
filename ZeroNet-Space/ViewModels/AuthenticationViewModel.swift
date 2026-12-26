@@ -129,21 +129,18 @@ final class AuthenticationViewModel: ObservableObject {
 
         // 如果应用未初始化但Keychain有密码 → 说明是卸载重装 → 清空Keychain
         if !isAppInitialized && hasKeychainPassword {
-            print("🔄 检测到卸载重装，清空旧的Keychain数据")
             keychainService.clearAllKeychainData()
         }
 
         // 如果是全新安装，设置初始化标记
         if !isAppInitialized {
             defaults.set(true, forKey: AppConstants.UserDefaultsKeys.appInitialized)
-            print("✅ 应用初始化标记已设置")
         }
     }
 
     /// 检查密码设置状态
     func checkPasswordStatus() {
         isPasswordSet = keychainService.isPasswordSet()
-        print("📱 密码状态检查: \(isPasswordSet ? "已设置" : "未设置")")
     }
 
     /// 设置密码（首次）
@@ -187,17 +184,13 @@ final class AuthenticationViewModel: ObservableObject {
                 if isDemoPassword {
                     AppConstants.enableDemoMode()
                     AppSettings.shared.hasUnlockedUnlimited = true
-                    print("🎭 检测到演示密码 - 已自动启用演示模式并解锁所有功能")
                 }
 
                 clearFields()
-
-                print("✅ 密码设置成功，已自动登录")
             } catch {
                 errorMessage = String(
                     format: String(localized: "auth.error.savePasswordFailed"),
                     error.localizedDescription)
-                print("❌ 密码设置失败: \(error)")
             }
 
             isProcessing = false
@@ -298,7 +291,6 @@ final class AuthenticationViewModel: ObservableObject {
         GuestWorkspace.close()
 
         clearFields()
-        print("👋 用户已登出，密码内存已安全清理")
     }
 
     /// 切换密码可见性

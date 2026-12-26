@@ -172,15 +172,12 @@ struct DisguiseSettingsView: View {
                 if keychainService.biometry.enabled { try keychainService.biometry.disable() }
                 try keychainService.saveDisguisePassword(sessionPassword)
                 hasDisguisePassword = true
-                print("✅ 主密码符合计算器登录模式要求，已自动设置")
             } catch {
-                print("❌ 保存计算器登录密码失败: \(error)")
                 disguiseModeEnabled = false
             }
         } else {
             // 主密码不符合要求，提示用户修改
             showPasswordChangeRequired = true
-            print("⚠️ 主密码包含非数字字符，需要修改")
         }
     }
 

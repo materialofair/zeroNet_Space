@@ -87,16 +87,7 @@ struct MediaDetailView: View {
         }
         .task {
             guard !mediaItem.isPDFDocument, !mediaItem.isLivePhoto else { return }
-            print("⚡️ MediaDetailView.task 开始执行")
-            print("⚡️ Task执行环境 - MediaItem ID: \(mediaItem.id)")
-            print("⚡️ Task执行环境 - 文件路径: \(mediaItem.encryptedPath)")
             await loadAndDecryptMedia()
-            print("⚡️ MediaDetailView.task 执行完成")
-        }
-        .onAppear {
-            print("👀 MediaDetailView appeared - 媒体类型: \(mediaItem.type.rawValue)")
-            print("👀 MediaDetailView appeared - 文件名: \(mediaItem.fullFileName)")
-            print("👀 MediaDetailView appeared - 加密路径: \(mediaItem.encryptedPath)")
         }
         .fullScreenCover(isPresented: $showFullScreenVideoPlayer) {
             VideoPlayerView(video: mediaItem)
@@ -465,34 +456,17 @@ struct MediaDetailView: View {
     private func loadAndDecryptMedia() async {
         let generation = authViewModel.presentationGeneration
         guard authViewModel.canPresentSensitiveResult(generation) else { return }
-        print("🔓 开始加载和解密媒体...")
-        print("📁 文件类型: \(mediaItem.type.rawValue)")
-        print("📄 文件名: \(mediaItem.fullFileName)")
-        print("📊 媒体元数据:")
-        print("   - 尺寸: \(mediaItem.width ?? 0)×\(mediaItem.height ?? 0)")
-        print("   - 时长: \(mediaItem.duration ?? 0)秒")
-        print("   - 文件大小: \(mediaItem.formattedFileSize)")
-        print(
-            "   - 缩略图: \(mediaItem.thumbnailData != nil ? "有(\(mediaItem.thumbnailData!.count) bytes)" : "无")"
-        )
 
         do {
             // 获取用户密码（临时方案）
             guard let password = getSessionPassword() else {
-                print("❌ 无法获取密码")
                 errorMessage = String(localized: "media.error.noPassword")
                 isLoading = false
                 return
             }
 
-            print("✅ 密码已获取")
-
-            // 读取加密文件
-            print("📂 正在读取加密文件: \(mediaItem.encryptedPath)")
-
             // 检查文件是否存在（使用FileStorageService的方法，会自动处理相对路径）
             let fileExists = storageService.fileExists(path: mediaItem.encryptedPath)
-            print("📁 文件存在性检查: \(fileExists ? "存在" : "不存在")")
 
             if !fileExists {
                 throw NSError(
@@ -516,7 +490,6 @@ struct MediaDetailView: View {
                     }
                     self.isLoading = false
                     self.setupVideoPlayer(url: tempURL)
-                    print("🎬 视频临时文件已就绪: \(tempURL.lastPathComponent)")
                 }
                 return
             }
@@ -545,7 +518,6 @@ struct MediaDetailView: View {
                     self.decryptedImage = image
                     self.decryptedData = data
                     self.isLoading = false
-                    print("✅ 图片已降采样解码: \(Int(image.size.width * image.scale))x\(Int(image.size.height * image.scale))")
                 }
                 return
             }
@@ -554,7 +526,6 @@ struct MediaDetailView: View {
                 guard !Task.isCancelled, authViewModel.canPresentSensitiveResult(generation) else { return }
                 self.decryptedData = data
                 self.isLoading = false
-                print("✅ 媒体数据已加载到视图")
             }
 
         } catch {
@@ -563,8 +534,6 @@ struct MediaDetailView: View {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
             }
-            print("❌ 媒体加载失败: \(error)")
-            print("❌ 错误详情: \(error.localizedDescription)")
         }
     }
 
@@ -606,7 +575,6 @@ struct MediaDetailView: View {
         videoPlayer = AVPlayer(url: url)
         // 激活音频会话，保证静音开关打开时内嵌预览也有声音
         AVAudioSession.activateForVideoPlayback()
-        print("▶️ 视频播放器已创建")
     }
 
     /// 清理视频播放器资源
@@ -620,7 +588,6 @@ struct MediaDetailView: View {
         // 删除临时文件
         if let tempURL = videoTempURL {
             try? FileManager.default.removeItem(at: tempURL)
-            print("🧹 临时视频文件已清理: \(tempURL.lastPathComponent)")
             videoTempURL = nil
         }
     }
@@ -629,7 +596,6 @@ struct MediaDetailView: View {
     private func cleanupDocumentTempFile() {
         if let tempURL = documentTempURL {
             try? FileManager.default.removeItem(at: tempURL)
-            print("🧹 临时文档文件已清理: \(tempURL.lastPathComponent)")
             documentTempURL = nil
         }
     }
@@ -657,9 +623,8 @@ struct MediaDetailView: View {
                 }
                 documentTempURL = tempURL
             }
-            print("📄 文档临时文件已创建: \(tempURL.lastPathComponent)")
         } catch {
-            print("❌ 文档临时文件创建失败: \(error)")
+            NSLog("Could not prepare document preview (%d)", (error as NSError).code)
         }
     }
 

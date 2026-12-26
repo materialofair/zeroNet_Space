@@ -39,7 +39,6 @@ class StorageService {
             }
             return total
         } catch {
-            print("❌ 计算存储空间失败: \(error)")
             return 0
         }
     }
@@ -87,7 +86,7 @@ class StorageService {
                     totalSize += Int64(resourceValues.fileSize ?? 0)
                 }
             } catch {
-                print("计算文件大小失败: \(fileURL.lastPathComponent) - \(error)")
+                continue
             }
         }
 
@@ -136,7 +135,6 @@ class StorageService {
             try? fileManager.removeItem(at: fileURL)
         }
 
-        print("🗑️ 清理缓存成功: \(formatBytes(cacheSize))")
         return cacheSize
     }
 
@@ -160,7 +158,6 @@ class StorageService {
             try? fileManager.removeItem(at: fileURL)
         }
 
-        print("🗑️ 清理临时文件成功: \(formatBytes(tempSize))")
         return tempSize
     }
 
@@ -199,7 +196,6 @@ class StorageService {
             ])
             return Int64(values.volumeAvailableCapacityForImportantUsage ?? 0)
         } catch {
-            print("获取可用空间失败: \(error)")
             return 0
         }
     }

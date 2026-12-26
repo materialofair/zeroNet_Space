@@ -107,9 +107,6 @@ struct Private_AlbumApp: App {
                 .onAppear {
                     // 应用启动时检查密码状态
                     authViewModel.checkPasswordStatus()
-                    print("🚀 零网络空间启动 - 离线加密私密空间")
-                    print("📱 认证状态: \(authViewModel.isAuthenticated ? "已认证" : "未认证")")
-                    print("🔐 密码状态: \(authViewModel.isPasswordSet ? "已设置" : "未设置")")
                 }
 
                 // 启动页

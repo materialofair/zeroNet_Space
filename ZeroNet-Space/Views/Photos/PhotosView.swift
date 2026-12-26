@@ -134,9 +134,7 @@ struct PhotosView: View {
                 }
             }
             .sheet(item: $importRequest) { request in
-                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { items in
-                    print("✅ 导入完成: \(items.count) 张相片")
-                })
+                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }

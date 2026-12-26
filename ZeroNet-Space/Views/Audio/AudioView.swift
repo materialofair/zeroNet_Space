@@ -119,9 +119,7 @@ struct AudioView: View {
             BatchExportView(visibleItemIDs: scope.ids)
         }
         .sheet(isPresented: $showImportView) {
-            ImportButtonsView(folderID: folders.importFolderID, onImportComplete: { items in
-                print("✅ 导入完成: \(items.count) 个项目")
-            })
+            ImportButtonsView(folderID: folders.importFolderID, onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(auth)
         }

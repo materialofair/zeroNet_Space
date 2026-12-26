@@ -369,6 +369,71 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(element("backup.verified").exists)
     }
 
+    func testBackupCodeNeedsACompleteMatchBeforeCreatingAnArchive() throws {
+        open(chinese: true)
+        tap("backup.create")
+        let build = app.buttons["backup.build"].firstMatch
+        tap("code.generate")
+        // Synthetic data only. Do not attach the generated code to the report.
+        var digits = ""
+        for index in 0..<6 {
+            let block = app.staticTexts["code.group.\(index)"].firstMatch
+            XCTAssertTrue(block.waitForExistence(timeout: 8))
+            digits += block.label.filter(\.isNumber)
+        }
+        XCTAssertEqual(digits.count, 36)
+        let next = app.buttons["code.next"].firstMatch
+        XCTAssertTrue(next.wait(for: \.isHittable, toEqual: true, timeout: 8))
+        next.tap()
+        let field = app.secureTextFields["code.input"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        let different = String(digits.dropLast()) + (digits.last == "0" ? "1" : "0")
+        field.typeText(different)
+        let use = app.buttons["code.use"].firstMatch
+        XCTAssertTrue(app.staticTexts["code.mismatch"].waitForExistence(timeout: 8))
+        XCTAssertFalse(use.isEnabled)
+        let review = app.buttons["code.review"].firstMatch
+        if !review.isHittable { app.swipeUp() }
+        review.tap()
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        next.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap()
+        field.typeText(digits)
+        digits = ""
+        XCTAssertTrue(use.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+        if !use.isHittable { app.swipeUp() }
+        use.tap()
+        XCTAssertTrue(use.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(build.wait(for: \.isEnabled, toEqual: true, timeout: 10))
+        if !build.isHittable { app.swipeUp() }
+        build.tap()
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 50))
+        XCTAssertFalse(element("backup.completed").exists)
+    }
+
+    func testCancelAndBackgroundDiscardTheGeneratedCode() {
+        open()
+        tap("backup.create")
+        tap("code.generate")
+        let cancel = app.buttons["code.cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["backup.build"].isEnabled)
+        tap("code.generate")
+        let first = app.staticTexts["code.group.0"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 8))
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 12) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 14))
+        XCTAssertFalse(first.exists)
+        XCTAssertFalse(cancel.exists)
+        XCTAssertFalse(app.buttons["backup.build"].exists)
+    }
+
     func testLargeTypeAndSeparatePasswordRequired() {
         launch(chinese: true, large: true)
         tap("protection.open")
@@ -692,6 +757,37 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(element("backup.open").exists)
         XCTAssertFalse(element("trash.open").exists)
         XCTAssertFalse(element("check.open").exists)
+        XCTAssertFalse(element("shield.capture").exists)
+        XCTAssertFalse(element("shield.flip").exists)
+    }
+
+    func testScreenPrivacyIsOptionalPersistsAndIsOnlyManagedByOwner() {
+        func settings() -> [XCUIElement] {
+            let toggles = ["shield.capture", "shield.flip"].map { app.switches[$0].firstMatch }
+            for _ in 0..<5 {
+                if toggles.allSatisfy({ $0.exists && $0.isHittable }) { break }
+                app.swipeUp()
+            }
+            return toggles
+        }
+        func change(_ toggle: XCUIElement, from before: String, to after: String) {
+            XCTAssertTrue(toggle.isHittable, app.debugDescription)
+            XCTAssertEqual(toggle.value as? String, before)
+            toggle.coordinate(withNormalizedOffset: .init(dx: 0.92, dy: 0.5)).tap()
+            XCTAssertEqual(toggle.value as? String, after)
+        }
+
+        launch(chinese: true)
+        for toggle in settings() { change(toggle, from: "0", to: "1") }
+        capture("screen-privacy")
+        app.terminate()
+        launch(guest: true)
+        app.swipeUp()
+        XCTAssertFalse(element("shield.capture").exists)
+        XCTAssertFalse(element("shield.flip").exists)
+        app.terminate()
+        launch()
+        for toggle in settings() { change(toggle, from: "1", to: "0") }
     }
 
     /// Run after verification on the synthetic Welcome device. This edits the

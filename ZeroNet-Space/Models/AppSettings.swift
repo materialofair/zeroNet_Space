@@ -56,7 +56,6 @@ class AppSettings: ObservableObject {
     @Published var sortOrder: MediaItem.SortOrder {
         didSet {
             defaults.set(sortOrder.rawValue, forKey: displayPrefix + AppConstants.UserDefaultsKeys.sortOrder)
-            print("📝 排序方式已更新: \(sortOrder.rawValue)")
         }
     }
 
@@ -71,7 +70,6 @@ class AppSettings: ObservableObject {
                 gridColumns = validColumns
             }
             defaults.set(gridColumns, forKey: displayPrefix + AppConstants.UserDefaultsKeys.gridColumns)
-            print("📝 网格列数已更新: \(gridColumns)")
         }
     }
 
@@ -94,7 +92,6 @@ class AppSettings: ObservableObject {
         didSet {
             defaults.set(
                 hasUnlockedUnlimited, forKey: AppConstants.UserDefaultsKeys.hasUnlockedUnlimited)
-            print("📝 无限导入状态已更新: \(hasUnlockedUnlimited ? "已解锁" : "未解锁")")
         }
     }
 
@@ -108,7 +105,6 @@ class AppSettings: ObservableObject {
     @Published var guestModeEnabled: Bool {
         didSet {
             defaults.set(guestModeEnabled, forKey: AppConstants.UserDefaultsKeys.guestModeEnabled)
-            print("📝 访客模式状态已更新: \(guestModeEnabled ? "已启用" : "未启用")")
         }
     }
 
@@ -166,16 +162,7 @@ class AppSettings: ObservableObject {
         // 🎭 检查演示模式状态，如果已启用则自动解锁功能
         if AppConstants.isDemoModeEnabled {
             self.hasUnlockedUnlimited = true
-            print("🎭 检测到演示模式已启用 - 自动解锁所有功能")
         }
-
-        print("⚙️ 应用设置已加载")
-        print("   - 排序: \(sortOrder.rawValue)")
-        print("   - 网格列数: \(gridColumns)")
-        print("   - 首次启动: \(isFirstLaunch)")
-        print("   - 无限导入: \(hasUnlockedUnlimited ? "已解锁" : "未解锁")")
-        print("   - 访客模式: \(guestModeEnabled ? "已启用" : "未启用")")
-        print("   - 演示模式: \(AppConstants.isDemoModeEnabled ? "已启用" : "未启用")")
     }
 
     // MARK: - Public Methods
@@ -186,8 +173,6 @@ class AppSettings: ObservableObject {
         gridColumns = AppConstants.defaultGridColumns
         isFirstLaunch = false
         lastAccessTime = Date()
-
-        print("🔄 应用设置已重置为默认值")
     }
 
     /// 更新最后访问时间
@@ -198,7 +183,6 @@ class AppSettings: ObservableObject {
     /// 标记已完成首次启动
     func completeFirstLaunch() {
         isFirstLaunch = false
-        print("✅ 首次启动已完成")
     }
 
     // MARK: - Grid Settings

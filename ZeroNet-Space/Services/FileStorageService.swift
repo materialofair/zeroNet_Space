@@ -99,13 +99,9 @@ nonisolated class FileStorageService: @unchecked Sendable {
         // 保存文件
         do {
             try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
-            print(
-                "💾 文件已保存: \(fileName) (\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)))"
-            )
             // 返回相对路径（仅文件名），而不是绝对路径
             return fileName
         } catch {
-            print("❌ 文件保存失败: \(error)")
             throw FileStorageError.fileSaveFailed
         }
     }
@@ -150,19 +146,14 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
         // 检查文件是否存在
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            print("❌ 文件不存在: \(fileURL.path)")
             throw FileStorageError.fileNotFound
         }
 
         // 读取文件
         do {
             let data = try Data(contentsOf: fileURL)
-            print(
-                "📂 文件已读取: \(fileURL.lastPathComponent) (\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)))"
-            )
             return data
         } catch {
-            print("❌ 文件读取失败: \(error)")
             throw FileStorageError.fileNotFound
         }
     }
@@ -175,7 +166,6 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
         // 检查文件是否存在
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            print("⚠️ 文件不存在，无需删除: \(fileURL.path)")
             return
         }
 
@@ -184,9 +174,7 @@ nonisolated class FileStorageService: @unchecked Sendable {
             let info = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
             guard info.isRegularFile == true, info.isSymbolicLink != true else { throw FileStorageError.fileDeleteFailed }
             try fileManager.removeItem(at: fileURL)
-            print("🗑️ 文件已删除: \(fileURL.lastPathComponent)")
         } catch {
-            print("❌ 文件删除失败: \(error)")
             throw FileStorageError.fileDeleteFailed
         }
     }
@@ -238,7 +226,7 @@ nonisolated class FileStorageService: @unchecked Sendable {
                 }
             }
         } catch {
-            print("❌ 计算存储大小失败: \(error)")
+            NSLog("Unable to calculate storage usage (%d)", (error as NSError).code)
         }
 
         return totalSize
@@ -262,7 +250,6 @@ nonisolated class FileStorageService: @unchecked Sendable {
                 }
                 .map { $0.lastPathComponent }
         } catch {
-            print("❌ 获取文件列表失败: \(error)")
             return []
         }
     }
@@ -275,8 +262,6 @@ nonisolated class FileStorageService: @unchecked Sendable {
         for filePath in files {
             try deleteFile(path: filePath)
         }
-
-        print("🗑️ 已清空所有加密文件 (\(files.count)个)")
     }
 
     // MARK: - Private Methods
@@ -290,9 +275,8 @@ nonisolated class FileStorageService: @unchecked Sendable {
                     withIntermediateDirectories: true,
                     attributes: [.protectionKey: FileProtectionType.complete]
                 )
-                print("📁 存储目录已创建: \(storageDirectory.path)")
             } catch {
-                print("❌ 存储目录创建失败: \(error)")
+                NSLog("Unable to prepare app storage (%d)", (error as NSError).code)
             }
         }
     }
@@ -362,7 +346,7 @@ nonisolated extension FileStorageService {
                 forPath: storageDirectory.path)
             availableSpace = systemAttributes[.systemFreeSize] as? Int64 ?? 0
         } catch {
-            print("❌ 获取可用空间失败: \(error)")
+            NSLog("Could not check available storage (%d)", (error as NSError).code)
         }
 
         return StorageStatistics(

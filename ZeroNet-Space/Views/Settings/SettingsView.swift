@@ -58,6 +58,9 @@ struct SettingsView: View {
 
                 // 安全设置
                 securitySection
+                if guestModeManager.isOwnerMode {
+                    ScreenPrivacySettings()
+                }
 
                 // 关于
                 aboutSection
@@ -351,8 +354,10 @@ struct SettingsView: View {
                 if settings.isVIP {
                     guestModeRow
                 } else if KeychainService.shared.isGuestPasswordSet() {
-                    Button(String(localized: "guestMode.disable.action")) {
+                    Button {
                         showGuestModeDisableConfirmation = true
+                    } label: {
+                        Label(String(localized: "guestMode.disable.title"), systemImage: "person.badge.minus")
                     }
                 }
 
@@ -441,13 +446,12 @@ struct SettingsView: View {
         Task {
             guard guestModeManager.isOwnerMode, authViewModel.canPresentSensitiveResult(generation) else { return }
             do {
-                let clearedSize = try StorageService.shared.clearCache()
-                print("✅ 清理缓存成功: \(StorageService.shared.formatBytes(clearedSize))")
+                _ = try StorageService.shared.clearCache()
 
                 // 重新加载存储信息
                 await loadStorageInfo()
             } catch {
-                print("❌ 清理缓存失败: \(error)")
+                NSLog("Could not clear cache (%d)", (error as NSError).code)
             }
         }
     }
@@ -515,9 +519,8 @@ struct SettingsView: View {
             do {
                 try KeychainService.shared.deleteGuestPassword()
                 settings.guestModeEnabled = false
-                print("✅ 访客模式已禁用")
             } catch {
-                print("❌ 禁用访客模式失败: \(error)")
+                NSLog("Could not update access settings (%d)", (error as NSError).code)
             }
         }
     }
@@ -663,8 +666,6 @@ struct ChangePasswordView: View {
                     isChanging = false
                     dismiss()
                 }
-
-                print("✅ 密码修改成功")
             } catch {
                 await MainActor.run {
                     isChanging = false
@@ -673,7 +674,6 @@ struct ChangePasswordView: View {
                         error.localizedDescription
                     )
                 }
-                print("❌ 密码修改失败: \(error)")
             }
         }
     }
