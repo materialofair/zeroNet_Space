@@ -37,8 +37,7 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         XCTAssertEqual(app.secureTextFields.count, 1, "Run the synthetic fixture first")
         field.tap()
-        field.typeText(guest ? "47209513" : owner)
-        tap(chinese ? "解锁" : "Unlock")
+        field.typeText((guest ? "47209513" : owner) + "\n")
         let sidebar = app.buttons["vault.category.4"].firstMatch
         let tab = app.buttons[chinese ? "设置" : "Settings"].firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 12) || sidebar.exists)
@@ -398,6 +397,23 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
+    func testSaveOfflineReader() {
+        open()
+        tap("reader.save")
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15), app.debugDescription)
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 12))
+        XCTAssertFalse(element("reader.saved").exists)
+        tap("reader.save")
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
+        capture("reader-destination")
+        save.tap()
+        XCTAssertTrue(element("reader.saved").waitForExistence(timeout: 20), app.debugDescription)
+        capture("reader-saved")
+    }
+
     func testCreateSaveAndReadBackUsingFiles() {
         createBackup()
         tap("backup.save")
@@ -407,6 +423,7 @@ final class VaultProtectionUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20), app.debugDescription)
         capture("backup-saved")
+        XCTAssertTrue(app.buttons["reader.save"].firstMatch.waitForExistence(timeout: 6))
         tap("backup.verifyCopy")
         chooseAndVerify()
         XCTAssertTrue(element("backup.upToDate").waitForExistence(timeout: 20), app.debugDescription)
@@ -434,13 +451,20 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertFalse(element("backup.skipped").exists)
         capture("backup-available")
+        // The sticky Restore bar can partially cover a row that XCTest
+        // still marks as hittable. Expose the controls before tapping.
+        let searchField = app.textFields["backup.search"].firstMatch
+        let toggle = app.buttons["backup.selectAll"].firstMatch
+        let restore = app.buttons["backup.restore"].firstMatch
+        if !toggle.exists || toggle.frame.maxY >= restore.frame.minY - 44 {
+            app.swipeUp()
+        }
         tap("backup.selectAll")
-        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        XCTAssertTrue(restore.wait(for: \.isEnabled, toEqual: false, timeout: 8), app.debugDescription)
         if shortcut {
-            let search = app.textFields["backup.search"].firstMatch
-            XCTAssertTrue(search.waitForExistence(timeout: 6))
-            search.tap()
-            search.typeText("winter\n")
+            XCTAssertTrue(searchField.waitForExistence(timeout: 6))
+            searchField.tap()
+            searchField.typeText("winter\n")
             let only = app.buttons["backup.onlyMatches"].firstMatch
             XCTAssertTrue(only.waitForExistence(timeout: 5))
             XCTAssertTrue(only.label.contains("1"))
@@ -481,9 +505,9 @@ final class VaultProtectionUITests: XCTestCase {
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
         if !file.waitForExistence(timeout: 4) && receiver {
             let browse = app.buttons["Browse"].firstMatch
-            if browse.exists { browse.tap() }
+            if browse.waitForExistence(timeout: 8), browse.isHittable { browse.tap() }
             let local = app.staticTexts["On My iPhone"].firstMatch
-            if local.waitForExistence(timeout: 4) { local.tap() }
+            if !file.exists, local.waitForExistence(timeout: 8), local.isHittable { local.tap() }
         } else if !file.exists {
             let recents = app.buttons["Recents"].firstMatch
             if recents.exists { recents.tap() }

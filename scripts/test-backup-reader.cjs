@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Requires Node 22+ and the synthetic attachments from BackupReaderTests.
+// xcrun xcresulttool export attachments --path tests.xcresult --output-path attachments
+// node scripts/test-backup-reader.cjs attachments
+const assert = require("node:assert/strict")
+const { createHash, webcrypto } = require("node:crypto")
+const { readFileSync } = require("node:fs")
+const { join } = require("node:path")
+const { runInNewContext } = require("node:vm")
+const { crc32 } = require("node:zlib")
+
+const directory = process.argv[2]
+assert(directory, "Supply a directory of exported XCTest attachments")
+const records = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
+const record = records.find(item => item.testIdentifier === "BackupReaderTests/testPortableReaderFixture()")
+assert(record, "Run BackupReaderTests/testPortableReaderFixture first")
+function fixture(name) {
+    const item = record.attachments.find(file => file.suggestedHumanReadableName.startsWith(name + "_"))
+    assert(item && /^[A-F0-9-]+(?:\.\w+)?$/i.test(item.exportedFileName), "Missing fixture " + name)
+    return readFileSync(join(directory, item.exportedFileName))
+}
+
+const project = join(__dirname, "..")
+const html = readFileSync(join(project, "ZeroNet-Space/Resources/SealedPocket-Reader.html"), "utf8")
+const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+for (const type of ["script", "style"]) {
+    const bodies = Array.from(html.matchAll(new RegExp("<" + type + "(?: [^>]*)?>([\\s\\S]*?)</" + type + ">", "g")))
+    const hashes = bodies.map(match => "'sha256-" + createHash("sha256").update(match[1]).digest("base64") + "'")
+    assert.equal(hashes.length, type === "script" ? 3 : 1)
+    assert.equal(policy.match(new RegExp(type + "-src ([^;]+)"))[1], hashes.join(" "))
+}
+assert.match(policy, /connect-src 'none'/)
+assert.doesNotMatch(html, /unsafe-inline|unsafe-eval|\.innerHTML|document\.write|<iframe|<script[^>]+src=/i)
+
+// Run the trusted, checked-in code that ships in the HTML. No fixture or
+// user-provided content is executed. Standard Web Crypto performs all reads.
+const sources = Array.from(html.matchAll(/<script id="(?:archive|export)-code">([\s\S]*?)<\/script>/g))
+assert.equal(sources.length, 2)
+const { archive, output } = runInNewContext(
+    sources.map(part => part[1]).join("\n;\n") + "\n;({archive: PocketArchive, output: PocketExport})",
+    { crypto: webcrypto, TextEncoder, TextDecoder, Blob, atob, DOMException },
+    { filename: "SealedPocket-Reader.html", contextCodeGeneration: { strings: false, wasm: false } }
+)
+
+// Independent verification of each local ZIP header and stored original.
+function unpack(data) {
+    const files = new Map()
+    let offset = 0
+    while (data.readUInt32LE(offset) === 0x04034b50) {
+        assert.equal(data.readUInt16LE(offset + 6), 0x800)
+        assert.equal(data.readUInt16LE(offset + 8), 0)
+        const size = data.readUInt32LE(offset + 18)
+        const length = data.readUInt16LE(offset + 26)
+        const file = data.toString("utf8", offset + 30, offset + 30 + length)
+        assert(!files.has(file) && !/[\/\\]/.test(file))
+        const start = offset + 30 + length + data.readUInt16LE(offset + 28)
+        const original = data.subarray(start, start + size)
+        assert.equal(crc32(original), data.readUInt32LE(offset + 14))
+        files.set(file, original)
+        offset = start + size
+    }
+    assert.equal(data.readUInt32LE(offset), 0x02014b50)
+    assert.equal(data.readUInt32LE(data.length - 22), 0x06054b50)
+    assert.equal(data.readUInt16LE(data.length - 12), files.size)
+    assert.equal(data.readUInt32LE(data.length - 6), offset)
+    return files
+}
+
+function destination(fail = false) {
+    const missing = () => { throw new DOMException("Missing", "NotFoundError") }
+    const saved = new Map()
+    const root = {
+        getFileHandle(name, options) {
+            if (!options?.create) return missing()
+            assert(!saved.has(name))
+            const buffers = []
+            return {
+                createWritable: () => ({
+                    write(bytes) {
+                        if (fail) throw new Error("Full")
+                        buffers.push(Buffer.from(bytes))
+                    },
+                    close() { saved.set(name, Buffer.concat(buffers)) },
+                    abort() { root.cancelled = true }
+                })
+            }
+        }
+    }
+    return { root, saved, getDirectoryHandle: (_, options) => options?.create ? root : missing() }
+}
+
+async function check() {
+    const password = "SyntheticReader-海岸-2042"
+    const { signal } = new AbortController()
+    const bytes = fixture("ReaderFixture")
+    const file = new Blob([bytes])
+    const image = fixture("ReaderAmber")
+    const movie = readFileSync(join(project, "ZeroNet-SpaceTests/Fixtures/folder-sample.mp4"))
+    const changed = Buffer.from(bytes)
+    changed[changed.length - 1] ^= 1
+    for (const [input, key] of [[file, "Wrong fixture password"], [file.slice(0, -1), password],
+        [new Blob([file, Uint8Array.of(7)]), password], [new Blob([changed]), password]]) {
+        await assert.rejects(archive.open(input, key, signal))
+    }
+    const abort = new AbortController()
+    await assert.rejects(archive.open(file, password, abort.signal, () => abort.abort()), { name: "AbortError" })
+    const vault = await archive.open(file, password, signal)
+    const items = vault.entries
+    assert.equal(vault.folderCount, 2)
+    assert.equal(items.length, 5)
+    const live = items.find(item => item.live)
+    assert.equal(live.folder, "Coast / Sunday")
+    const pair = await vault.extract(live)
+    assert.deepEqual(Buffer.from(pair[0].bytes), image)
+    assert.deepEqual(Buffer.from(pair[1].bytes), movie)
+    await assert.rejects(vault.extract({ ...live }))
+    await assert.rejects(vault.extract(live, abort.signal), { name: "AbortError" })
+    const download = await output.downloadable(vault, items, signal, () => {})
+    const files = unpack(Buffer.from(await download.blob.arrayBuffer()))
+    assert.equal(files.size, 7)
+    assert.deepEqual(files.get("Route.bin"), Buffer.alloc(1024 * 1024 + 57, 0x4c))
+    assert.deepEqual(files.get("Amber.png"), image)
+    assert.deepEqual(files.get("Amber (2).png"), image)
+    assert.deepEqual(files.get("Sea _postcard_-01.png"), image)
+    assert.equal(files.get("Sea _postcard_.txt").toString(), "Sea <postcard>\n\nKeep the original.")
+    assert.deepEqual(files.get(files.has("Amber.mov") ? "Amber.mov" : "Amber (2).mov"), movie)
+    assert(files.has("_b_Label_b_.html.bin"))
+    const folder = destination()
+    let written = 0
+    await output.folder(vault, items, folder, signal, count => { written = count })
+    assert.deepEqual(folder.saved, files)
+    assert.equal(written, 7)
+    const full = destination(true)
+    await assert.rejects(output.folder(vault, items, full, signal, () => assert.fail()), /Full/)
+    assert(full.root.cancelled && full.saved.size === 0)
+    await assert.rejects(output.folder(vault, items, { getDirectoryHandle: () => ({}) }, signal, () => assert.fail()), /Occupied/)
+    assert(output.large([{ size: 256 * 1024 * 1024 + 1 }]))
+    assert(output.large(Array(2001).fill({ size: 1 })))
+    vault.close()
+    await assert.rejects(vault.extract(live))
+    console.log("PASS  Reader CSP, Swift interoperability, rejection, lock, ZIP and folder exports (7 originals)")
+}
+check().catch(error => { console.error(error.message); process.exitCode = 1 })

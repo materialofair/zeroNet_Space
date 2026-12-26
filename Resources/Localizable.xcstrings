@@ -1366,6 +1366,81 @@
         "id": {"stringUnit": {"state": "translated", "value": "Privasi dan data"}}
       }
     },
+    "reader.desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Open a backup on your computer"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在电脑上打开备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在電腦上打開備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "パソコンでバックアップを開く"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup am Computer öffnen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ouvrir une sauvegarde sur ordinateur"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Abrir una copia en el ordenador"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Abrir um backup no computador"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Otwórz kopię na komputerze"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buka cadangan di komputer"}}
+      }
+    },
+    "reader.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The HTML reader contains no personal data or passwords. Open this trusted copy locally in a desktop browser, choose a backup or a shared file and enter its separate password. Never enter the password on a website."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "HTML 读取器不含个人资料和密码。用电脑浏览器直接打开这份可信副本，选择备份或分享文件，输入单独设置的文件密码。不要在网站上输入密码。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "HTML 讀取器不含個人資料和密碼。用電腦瀏覽器直接開啟這份可信的副本，選擇備份或分享檔案，輸入另外設定的檔案密碼。請勿在網站上輸入密碼。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "HTML リーダーには個人データやパスワードは含まれません。この信頼できるコピーをパソコンのブラウザで直接開き、バックアップまたは共有ファイルを選んで専用のパスワードを入力します。ウェブサイトには入力しないでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Der HTML-Leser enthält keine persönlichen Daten oder Passwörter. Öffne diese vertrauenswürdige Kopie lokal im Desktop-Browser, wähle ein Backup oder eine geteilte Datei und gib das separate Dateipasswort ein. Gib es nie auf einer Website ein."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le lecteur HTML ne contient ni données personnelles ni mots de passe. Ouvrez cette copie fiable en local dans votre navigateur sur ordinateur, choisissez une sauvegarde ou un fichier partagé et entrez le mot de passe du fichier. Ne le saisissez jamais sur un site web."}},
+        "es": {"stringUnit": {"state": "translated", "value": "El lector HTML no contiene datos personales ni contraseñas. Abre esta copia de confianza directamente en el navegador del ordenador, elige la copia de seguridad o el archivo compartido e introduce su contraseña independiente. Nunca la escribas en un sitio web."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O leitor HTML não contém dados pessoais nem senhas. Abra esta cópia confiável localmente no navegador do computador, escolha o backup ou arquivo compartilhado e insira a senha própria do arquivo. Nunca digite a senha em um site."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Czytnik HTML nie zawiera danych osobowych ani haseł. Otwórz tę zaufaną kopię lokalnie w przeglądarce na komputerze, wybierz kopię zapasową lub udostępniony plik i wprowadź osobne hasło do pliku. Nigdy nie wpisuj hasła w witrynie internetowej."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pembaca HTML tidak berisi data pribadi atau kata sandi. Buka salinan tepercaya ini secara lokal di browser komputer, pilih cadangan atau berkas yang dibagikan, lalu masukkan kata sandi khusus berkas. Jangan pernah memasukkannya di situs web."}}
+      }
+    },
+    "reader.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "This copy of the app is missing its offline reader."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "此版本缺少离线读取器。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "此版本缺少離線讀取器。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このバージョンにはオフラインリーダーが含まれていません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "In dieser App-Version fehlt der Offline-Leser."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le lecteur hors ligne est absent de cette version de l’app."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Falta el lector sin conexión en esta versión."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O leitor offline não está nesta versão."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "W tej wersji aplikacji brakuje czytnika offline."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Versi aplikasi ini tidak menyertakan pembaca luring."}}
+      }
+    },
+    "reader.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save Offline Reader"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "保存离线读取器"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存離線讀取器"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "オフラインリーダーを保存"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Offline-Leser sichern"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrer le lecteur hors ligne"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guardar lector sin conexión"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvar leitor offline"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisz czytnik offline"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan pembaca luring"}}
+      }
+    },
+    "reader.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Reader saved. Keep the encrypted file separately."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "读取器已保存。请另行保存加密文件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "讀取器已儲存。請另行儲存加密檔案。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "リーダーを保存しました。暗号化ファイルは別に保存してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Leser gesichert. Die verschlüsselte Datei bitte separat sichern."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Lecteur enregistré. Enregistrez aussi le fichier chiffré séparément."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Lector guardado. Guarda el archivo cifrado por separado."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Leitor salvo. Salve o arquivo criptografado separadamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisano czytnik. Zapisz zaszyfrowany plik osobno."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pembaca disimpan. Simpan berkas terenkripsi secara terpisah."}}
+      }
+    },
     "scan.denied": {
       "extractionState": "manual",
       "localizations": {

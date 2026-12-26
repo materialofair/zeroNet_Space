@@ -115,6 +115,7 @@ private struct VaultProtectionView: View {
                 } footer: {
                     Text(String(localized: "auto.advice"))
                 }
+                BackupReaderExport()
             } else if failed {
                 Text(String(localized: "protection.error"))
                 Button(String(localized: "common.retry"), action: refresh)

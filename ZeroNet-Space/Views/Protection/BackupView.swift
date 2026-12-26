@@ -69,6 +69,7 @@ struct BackupView: View {
         Form {
             if saved || restored != nil {
                 completion
+                if saved { BackupReaderExport() }
             } else if work != nil {
                 activity
             } else if let preview {
