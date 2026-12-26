@@ -260,6 +260,11 @@ struct BackupView: View {
                         Text(String(localized: "backup.separate")).font(.caption).foregroundStyle(.red)
                     }
                 }
+                BackupCodeButton(generating: mode != .restore) { digits in
+                    field = nil
+                    password = digits
+                    if mode != .restore { confirmation = digits }
+                }
             } header: { Text(passwordLabel) }
             footer: {
                 if sharedItems != nil {

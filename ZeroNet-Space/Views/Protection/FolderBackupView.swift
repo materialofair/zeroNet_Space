@@ -126,6 +126,11 @@ struct FolderBackupView: View {
             if !password.isEmpty && password == auth.sessionLoginPassword {
                 Text(String(localized: "backup.separate")).font(.caption).foregroundStyle(.red)
             }
+            BackupCodeButton(generating: true) { digits in
+                field = nil
+                password = digits
+                confirmation = digits
+            }
         } footer: {
             Text(String(localized: "backup.passwordHelp") + " " + String(localized: "auto.credential"))
         }
