@@ -1,22 +1,30 @@
-# 零网络空间 隐私政策 / ZeroNet Space Privacy Policy
+# SealedPocket 隐私与数据处理 / Privacy and data handling
 
-## SealedPocket 2.0 开发版数据处理说明
+## 2.0 开发版
 
-下文 2025 年的政策是旧版记录。2.0 开发版默认使用本机资料库。首次使用无需创建应用账号。开发版的可选功能有以下数据流向，供上架前核对。
+2026 年 12 月 26 日更新，供开发版和上架前核对。使用本机资料库无需注册应用账号。下方另行保留 2025 年的历史文本。
 
-- **本机资料**　原件在设备端加密，文件名、时间和目录等部分信息存在本机数据库。打开和分享资料时可能生成临时解密文件。导出到库外的原件由所选位置或接收者管理。
-- **可选目录备份**　仅主人可以开启。应用用独立备份密码加密原件、目录和已保存日记。目录授权和自动备份密码在本机加密保存。所选文件服务商能看到文件大小、时间和随机生成的设备代号等信息，也可能联网传输加密副本。访客空间、回收站、未保存草稿和购买权益不参与备份。
-- **同步新增资料**　另行开启后，使用同一私人目录和备份密码的设备可以自动导入对方的新资料。删除和编辑只在当前库生效。关闭后本机停止此项任务并移除所保存的目录授权和备份密码。需要在“文件”或服务商处另行管理已有副本。
-- **解锁与权限**　系统生物识别由用户选择开启。应用通过系统认证获取本机钥匙串中的受保护凭据，不接收系统录入的面容或指纹模板。照片选择、录音和 Apple 购买功能按使用场景调用系统服务。云端文件和购买可能需要联网。
+- **本机资料**　媒体原件加密保存。新缩略图加密，旧版缩略图在解锁后分批迁移。文件和目录名称、类型、时间、大小等部分元数据留在本机数据库。旧版内容可能沿用原有存储格式。打开、导出和分享可能生成临时明文。应用会清理自己管理的临时文件，已交给系统或其他应用的副本由接收方管理。
+- **授权和屏幕**　选择系统照片、拍摄、扫描、保存回相册、录音和生物识别分别使用系统能力。可选的生物识别解锁用本机钥匙串中的受保护凭据，应用不接收面容或指纹模板。主人可选择在系统报告屏幕被录制或镜像时遮住应用窗口，以及前台把设备翻面锁定。前者不阻止截屏或声音。后者在录音过程中暂停，不保留姿态历史。
+- **照片和文字**　授权后在本机处理照片、文档和日记，按所选功能建立加密检索索引，可关闭并清除。相似图比较不建立人物身份库。照片分享前的检查单独运行，临时检测人脸、文字及条码位置。可以选择遮挡、移除原位置数据并生成新的静态图片。检测会有遗漏。直接分享原件或把原件打包仍可能包含拍摄地点等信息。
+- **收件箱**　主人可开启系统分享接收。扩展只处理用户送入的内容，将待收资料加密后暂存于主应用和扩展的共享容器。解密所需的私钥保存在主应用私有区域并受主人密钥保护。成功送入收件箱尚未完成入库，需在主人空间中核对、导入或丢弃。
+- **备份和分享**　可用独立密码或随机备份码创建加密文件。备份码仅作为对应文件的密码，无法找回登录密码。整库备份包含原件、目录和已保存日记，排除访客空间、最近删除、草稿和购买权益。选中项目打包会另行排除原目录、标签和收藏状态。来自系统「文件」的备份经主人验证后才供打开。持有文件和正确密码的人可读取内容，发送后无法远程收回。
+- **自动目录备份**　默认关闭。主人开启后，目录授权与自动备份密码在本机加密保存。前台解锁时，可向所选目录写入加密版本。文件服务商可能联网传输副本并看到文件大小、时间和随机安装代号。另行开启同步新增后，同一目录与密码下的设备可以导入其他设备的新资料，编辑和删除仍只在各自设备生效。关闭自动备份会清除本机保存的授权和备份密码。目录中已有文件需自行管理。
+- **电脑读取**　独立 HTML 文件在用户选择的浏览器中本地验证和解密，不需要服务器。请核对读取器来源。提取的文件和 ZIP 为明文，浏览器的下载记录、系统预览、剪贴板及所选目录由用户设备管理。
+- **系统服务**　购买和恢复购买使用 Apple StoreKit。购买、访问云端照片或文件、系统备份和用户选择的分享目标可能涉及网络。应用不提供托管的个人云库。
 
-## SealedPocket 2.0 development build
+## 2.0 development build
 
-The 2025 policy below is a historical record. The development build uses a local vault by default and requires no app account. These implementation notes are for review before distribution.
+Updated December 26, 2026 for development and pre-release review. The local vault needs no app account. The 2025 policy is retained below for historical reference.
 
-- Originals are encrypted on the device. Some metadata such as file and folder names and dates lives in the local database. Viewing or sharing may require temporary decrypted files. Exported originals are managed by the chosen destination or recipient.
-- Only the owner can enable automatic folder backups. Archives use a separate password and include originals, folders and saved journals. The app encrypts the saved password and folder grant on this device. File providers may transfer encrypted archives over the network and see sizes, timestamps and random installation identifiers. Guest spaces, trash, unsaved drafts and purchases are excluded.
-- Optional sync imports additions from devices using the same private folder and backup password. Edits and deletions stay local. Switching the feature off stops the job here and removes the saved folder grant and backup password. Manage existing copies separately in Files or with the provider.
-- Optional biometric unlock uses a protected device keychain credential following system authentication. The app does not receive enrolled face or fingerprint templates. Photo selection, audio recording and Apple purchases use system services as needed. Cloud files and purchases may require internet access.
+- **Local storage.** Media originals and new thumbnails are encrypted. Older thumbnails migrate in batches after unlock. Some metadata, including names, types, dates and sizes, is kept in the local database. Older records may retain their original storage format. Opening and exporting can create temporary plaintext. The app cleans up files it manages. Copies handed to other apps or the system are under their control.
+- **Permissions and screen.** Photo selection, capture, scanning, saving to Photos, recording and biometrics use system services. Optional biometric unlock uses a protected local keychain credential. The app does not receive face or fingerprint templates. Owners can enable a window cover when the system reports recording or mirroring. It does not block screenshots or sound. Optional face-down locking monitors orientation in the foreground, saves no orientation history and skips ongoing audio recordings.
+- **Photos and text.** Optional on-device search processes selected kinds of photos, documents and journals, using an encrypted index that can be disabled and cleared. Similarity matching does not build an identity directory. A separate share editor temporarily detects face, text and barcode regions and can create a masked still without the original location metadata. Check the rendered copy for missed areas. Originals, including those in encrypted archives, may contain locations.
+- **Inbox.** The owner can enable system sharing into the app. The extension encrypts selected items for a shared local container. The receiving private key is protected by the owner key in the host’s private storage. The owner reviews pending items before importing or discarding them.
+- **Backups and sharing.** An archive uses a separate password or a generated backup code. The code cannot reset a login. Full backups contain originals, folders and saved journal entries. Guest spaces, trash, drafts and purchases are excluded. Selections also exclude private folder structure, tags and favorite status. Files opened from the system pass through owner verification. Anyone with the file and password can read it. Sent copies cannot be recalled.
+- **Optional folder backups.** The folder grant and backup password are stored encrypted on this device. While the owner vault is unlocked in the foreground, encrypted snapshots can go to the chosen folder. Providers may use the network and see file sizes, times and a random installation identifier. A separate option imports additions between devices using the same folder and password. Edits and deletions stay local. Disabling automatic backup removes the saved folder grant and password on this device. Manage existing archives separately.
+- **Desktop reader.** The standalone HTML reader verifies and decrypts files locally in a browser without a server. Verify its provenance. Exported files and ZIPs are plaintext. Downloads, system previews, the clipboard and the selected folders are managed by the computer.
+- **System services.** Purchases and restoration use Apple StoreKit. Purchases, cloud photos or files, system backups and chosen share destinations can use the network. The app does not host a cloud vault.
 
 ## 历史版本 / Previous version
 

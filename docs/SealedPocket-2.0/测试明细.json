@@ -1,0 +1,3413 @@
+{
+  "app": "SealedPocket",
+  "version": "2.0 (34)",
+  "type": "development",
+  "Xcode": "27.3",
+  "date": "2026-12-26",
+  "scope": [
+    "仅使用合成资料和模拟器，按本轮测试方法去重。未合并基础版的测试数量。测试材料分批准备，不代表一遍跑完全部用例。",
+    "只计当前源码中的测试。以每项最近一次实际执行结果为准。通用环境条件跳过，另用专门的模拟器补测。Not run 表示本轮未运行。",
+    "同一方法可有多次尝试。保留早期失败批次，部分来自断言改动、模拟器不同或终止超时。方法通过只代表最近的对应环境。设备限制见验收记录。",
+    "batches 是研发过程中的每批 xcresult 统计。空字典表示未产生可计数的测试，例如编译未通过。专用临时调试副本的运行不计入统计。",
+    "streamedOriginal 使用相同的 256 MiB + 509 B 合成备份。先用本地文件界面确认大文件限制和按钮状态，再单独把相同的归档和输出模块写入浏览器私有测试目录并逐字节读回。浏览器私有目录测试与用户选取真实文件夹分开。",
+    "旧的相机入口用例已替换为权限拒绝测试。原用例仅保留在历史批次中。"
+  ],
+  "excludedInterrupted": {
+    "sampleLaunch": "首屏测试重复相同的语言、方向和外观，人工中止。改用显式的组合后重新执行，首批未计入通过或失败。"
+  },
+  "generalBatch": "groupedUnit",
+  "counts": {
+    "unit": {
+      "Passed": 305
+    },
+    "ui": {
+      "Not run": 3,
+      "Passed": 117
+    },
+    "general": {
+      "Passed": 286,
+      "Skipped": 19
+    }
+  },
+  "browser": {
+    "bytes": 98925,
+    "sha256": "411fa56b59373b0fc2833b1a9e9ae450a63ccad40dcf914bf29bb6339821fbb3",
+    "regular": [
+      {
+        "engine": "chrome",
+        "version": "159.0.8154.113",
+        "languages": 10,
+        "archives": [
+          5,
+          6,
+          2,
+          82
+        ],
+        "originalPDF": true,
+        "originalBeyondLimit": true,
+        "requests": 0,
+        "errors": 0,
+        "autoLock": true,
+        "verifiedZIPOriginals": 82
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "languages": 10,
+        "archives": [
+          5,
+          6,
+          2,
+          82
+        ],
+        "originalPDF": true,
+        "originalBeyondLimit": true,
+        "requests": 0,
+        "errors": 0,
+        "autoLock": true,
+        "verifiedZIPOriginals": 82
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0",
+        "languages": 10,
+        "archives": [
+          5,
+          6,
+          2,
+          82
+        ],
+        "originalPDF": true,
+        "originalBeyondLimit": true,
+        "requests": 0,
+        "errors": 0,
+        "autoLock": true,
+        "verifiedZIPOriginals": 82
+      }
+    ],
+    "large": [
+      {
+        "engine": "chrome",
+        "version": "159.0.8154.113",
+        "items": 10000,
+        "pages": 250,
+        "originalBytes": 30,
+        "exactOriginal": true,
+        "zipBlocked": true,
+        "networkRequests": 0,
+        "errors": 0
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "items": 10000,
+        "pages": 250,
+        "originalBytes": 30,
+        "exactOriginal": true,
+        "zipBlocked": true,
+        "networkRequests": 0,
+        "errors": 0
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0",
+        "items": 10000,
+        "pages": 250,
+        "originalBytes": 30,
+        "exactOriginal": true,
+        "zipBlocked": true,
+        "networkRequests": 0,
+        "errors": 0
+      }
+    ],
+    "streamedOriginal": [
+      {
+        "engine": "chrome",
+        "version": "159.0.8154.113",
+        "source": "file UI plus offline module test with origin-private directory",
+        "nativePicker": true,
+        "zipBlocked": true,
+        "written": 1,
+        "read": {
+          "count": 268435965,
+          "files": 1,
+          "mismatch": 0,
+          "first": -1
+        },
+        "errors": 0,
+        "externalRequests": 0
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "source": "file UI plus offline module test with origin-private directory",
+        "nativePicker": false,
+        "zipBlocked": true,
+        "written": 1,
+        "read": {
+          "count": 268435965,
+          "files": 1,
+          "mismatch": 0,
+          "first": -1
+        },
+        "errors": 0,
+        "externalRequests": 0
+      },
+      {
+        "engine": "firefox",
+        "version": "162.0",
+        "source": "file UI plus offline module test with origin-private directory",
+        "nativePicker": false,
+        "zipBlocked": true,
+        "written": 1,
+        "read": {
+          "count": 268435965,
+          "files": 1,
+          "mismatch": 0,
+          "first": -1
+        },
+        "errors": 0,
+        "externalRequests": 0
+      }
+    ]
+  },
+  "unit": {
+    "AdaptivePrivacyRegressionTests/testCacheRejectsCompletionFromBeforeLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testCancellationAfterWorkerBeforeMainCallbackCannotSucceed()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testExportCleanupOnlyRemovesTheOwnedRequest()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testGuestCannotReadOwnerDraftWithStaleOwnerFlag()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testInFlightDecodeCannotRefillAfterClear()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testNormalDocumentExportRoundTrip()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testRevokedSessionCannotPresentAfterAnotherLogin()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AdaptivePrivacyRegressionTests/testWidthDecisionsLeaveUsableContent()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testAllIconsAndPreviewsAreBundledForCurrentDevice()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testAlreadySelectedIconDoesNotCallSystemAgain()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testConcurrentSelectionCannotStartSecondSystemRequest()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testFailureKeepsSystemSelectionAndAllowsRetry()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testNonVIPCannotChangeToPaidIcon()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testUnsupportedDeviceDoesNotCallSystem()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AppIconServiceTests/testVIPCanChangeAndNonVIPCanRestoreDefault()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AsyncMediaDecryptionTests/createsPlayableFileFromStreamEncryptedData()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AsyncMediaDecryptionTests/loadsStandardEncryptedDataOffMainPath()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AsyncMediaDecryptionTests/loadsStreamEncryptedDataThroughAsyncBridge()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testAudioDetectionDoesNotReclassifyVideoOrDocuments()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testAudioOriginalIsFreeAndByteIdenticalWithEitherEntitlement()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testCancelledImportDoesNotWriteEncryptedFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testControllerRemovesAbandonedRecordingsOnLaunch()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testInvalidAudioDoesNotWriteEncryptedFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testLegacyAudioIsVisibleWithoutChangingStoredRawValue()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "AudioServiceTests/testPlayableAudioEncryptsAndRoundTrips()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupCodeTests/testGeneratedCodesWorkAsOrdinaryPasswordsAndOnlyOpenTheirOwnBackup()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupCodeTests/testGroupedEntryKeepsLeadingZerosAndRejectsPartialOrAmbiguousInput()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupReaderTests/testOfflineReaderIsEmbeddedInTheApp()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupReaderTests/testPortableReaderFixture()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupRetrievalTests/testFreeOwnerCanReadAndExportAll82OriginalsWhileOnly75FitTheVault()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupRetrievalTests/testFullFreeLibraryCanTakeOriginalsAndDiaryWithoutImportingOrReplacingAnything()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupRetrievalTests/testRetrievalAuthenticatesRemainderAndRefusesMissingSelectionsLockAndStaleFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupScaleTests/testFastRecordsDoNotRedrawTheFormPerFileButSlowRecordsAndPhaseChangesStillAppear()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupScaleTests/testFolderCollisionDisablesRestorationButNotVerifiedOriginalsOrOwnerChecks()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupScaleTests/testStreamOriginalLargerThanZIPLimit()": {
+      "status": "Passed",
+      "batch": "combinedStress",
+      "general": "Skipped"
+    },
+    "BackupScaleTests/testTenThousandIndexedPassagesKeepTheLastMatchAndItsPage()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupScaleTests/testTenThousandSameNameReservationsKeepExistingAndCaseVariantFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupScaleTests/testVerifySearchAndExtractTenThousandRecordsWithRepeatedNames()": {
+      "status": "Passed",
+      "batch": "combinedStress",
+      "general": "Skipped"
+    },
+    "BackupVersionTests/testChangingInputsAndFailedSaveLeaveNoExtraCopyOrStagedMedia()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupVersionTests/testDifferentDiaryVersionsCanBeComparedAndKeptAsIndependentEditableRecords()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupVersionTests/testFileCopyHasANewIdentityAndPreservesBothOriginalsWithoutAddingFolders()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupVersionTests/testOverLimitCanReadBothVersionsAndKeepDiaryButAddingAnotherFileStillRequiresCapacity()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupVersionTests/testPreviewIsBoundedAndRevokedOnLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BackupVersionTests/testUnchangedTrashedStaleAndMismatchedSelectionsCannotBeCopied()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BiometricAccessTests/testCalculatorDoesNotPresentDeviceAuthenticationAndCancelledResultStaysLocked()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BiometricAccessTests/testLockDuringEnableDiscardsTicket()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BiometricAccessTests/testOptInDoesNotUseDefaultsForSecretsAndDisableRevokesAccess()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BiometricAccessTests/testPersistedLockoutIsCheckedBeforeAndAfterTheSystemPrompt()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "BiometricAccessTests/testResetOrChangedEnrollmentCannotUnlockOldVault()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorLocalizationTests/testFrenchDecimalDisplayPreservesInputAndPasswordSyntax()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorLocalizationTests/testGermanDecimalDisplayPreservesInputAndPasswordSyntax()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorUnlockTests/decimalOwnerPasswordUnlocksWithoutDisguiseCopy()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorUnlockTests/guestUnlockStillWorksAndWrongPasswordIsRejected()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorUnlockTests/ordinaryArithmeticDoesNotRequestUnlock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorUnlockTests/ownerUnlockSurvivesChangedVendorIdentifier()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CalculatorUnlockTests/staleDisguisePasswordCannotUnlockAfterOwnerPasswordChanges()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CameraDraftTests/testInvalidCameraVideoCannotFollowSymbolicLinkOrAcceptAnEmptyMovie()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "CameraDraftTests/testPhotoAndVideoUseProtectedDraftsAndReleaseOnlyTheirOwnCopies()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryFolderTests/testDeletedWrongModuleAndExpiredDestinationsFallBackToRoot()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryFolderTests/testRecoveredNewDiaryRespectsFolderAndExistingEditsPreserveMoves()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testCancelAndRenderFailureRetainSourceWithoutSharing()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testEmptyTitleLegacyTextCancellationAndInvalidImage()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testFreeMemberCannotStartRendererAndRestoredEntitlementCanExport()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testLockGuestAndExpiredEntitlementSuppressLateResults()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testMultilingualRichMultiPagePDFRendersEveryPageAndKeepsSelectableText()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testNativeBackRecognizerVetoAndRestorationAreScopedToEditor()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testNativeContentPopOnlyStartsAtLeadingMarginAndHonorsSaveVeto()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPDFTests/testProviderServesInMemoryPDFWithoutAnAppTemporaryFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPerformanceTests/testDirtyTwentyPhotoFlushMeasuresGestureSaveGate()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryPerformanceTests/testLongTextWithTwentyPhotosSnapshotAndEncryptPerformance()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRestartFixtureTests/testPrepareEncryptedRecoveryAndSyntheticGuest()": {
+      "status": "Passed",
+      "batch": "md2",
+      "general": "Skipped"
+    },
+    "DiaryRichTextTests/testActualNativeInsertionAndCompositionKeepSemanticFormat()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testFormattingDoesNotSwallowPhotoAnchors()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testFormattingInsideImageParagraphKeepsFutureInputParagraph()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testHeadingHierarchyAndSemanticFontRefreshRetainFormat()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testHeadingReturnReturnsToBodyAndNumberingRestartsAfterOtherParagraph()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testHeadingSplitAndDifferentParagraphJoinNormalizeAndUndo()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testListsContinueExitOnEmptyReturnAndBackspaceKeepsText()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testMarkedChineseCompositionIsNotReplacedByFormattingOrFontRefresh()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testMixedSelectionAndTypingStateDoNotClaimUniformFormatting()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testOldVersionOneMissingFormattingFieldsDecodesWithoutChangingContent()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testParagraphRangeAndInlineStylesStayIndependent()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testParagraphStyleAtEndOfNonemptyFinalParagraphIsPersisted()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testParagraphUndoRestoresSubsequentTypingAndInitialBackspaceExitsWithoutDeletion()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testSelectionTogglesOnlyRequestedAttributeAndKeepsRangeAndUndo()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryRichTextTests/testSemanticStylesAndPhotosRoundTripThroughNativeTextAndJSON()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testCancelledAndRevokedProviderCannotInsertLater()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testClearingAllExistingContentAutosaves()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testClearingExistingTitleOnlyEntryPersistsEmptyDocument()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testClearingRecoveredNewEntryCommitsEmptyAndRemovesSourceDraft()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testConcurrentWindowsCannotOverwriteAndHaveIndependentRecoveries()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testCorruptRecoveryDoesNotHideOtherDrafts()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testDeletedEntryCannotBeSilentlyResurrectedByOldWindow()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testEmptyConflictedEntryCanExplicitlySaveAsCopy()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testEmptyFailedSaveRecoveryCommitsAfterRestart()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testFailedBatchInsertsNothingAndRetryPreservesSelectedOrder()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testGuestCannotPersistOrRetainOwnerDraft()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testLegacyAutosaveAndLockKeepOriginalUntilExplicitCommit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testLegacyRecoveryRetainsExplicitMigrationAcrossRestartAndLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testManualLockFlushesBeforeKeyRevocationAndRejectsLateEdits()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testNormalizedJPEGDoesNotCarrySourceLocationMetadata()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testRapidUndoRedoCommitsOnlyTheRestoredFormatting()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testRichFormattingSurvivesEncryptedFailedSaveRestartAndGuestIsolation()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testSaveFailureRetainsTextAndRestartRecovery()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiarySafetyTests/testUntouchedNewBlankEntryDoesNotCreateNote()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testAllDiaryStringsPresentInTenCompiledLocales()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testCursorInsertionBetweenPhotosAndExplicitMoveUndo()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testDiskFailureLeavesEncryptedRecoveryReadableWithoutCanonicalWrite()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testEncryptedDocumentRoundTripAndAuthentication()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testExplicitSaveConvertsOnlySelectedLegacyEntry()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testFailureBeforeRecoveryLeavesOriginalUntouched()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testLockedControllerCannotMoveRemoveOrUndoPhotos()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testLongImagePreviewIsBoundedAndFullDataSurvives()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testLongTextRoundTrip()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testMoveResolvesPhotoIdentityAfterInterveningEditUndoAndRemoval()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testNativeRoundTripUnicodeParagraphsAndPhotos()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testOriginalOnDiskSchemaMigratesWithoutRewritingPlaintext()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testPhotoNormalizationPreservesTallImageAndBoundsBytes()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testRecoverySurvivesFailedCommitAndRestart()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testRemovalDoesNotChangeAnotherDocumentOrSource()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testRepeatedSavePreservesIdentityAndPin()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testRevocationDropsTextUndoAndLateMutation()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DiaryTests/testWrittenEnvelopeAlwaysFitsTheReaderLimit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DocumentScannerTests/testDiaryImageRequiresConsentAndUnreadablePhotoKeepsTypedWords()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DocumentScannerTests/testInvalidOrInterruptedScanReleasesDraftWithoutKeepingPartialPDF()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "DocumentScannerTests/testPrepareSearchableScan()": {
+      "status": "Passed",
+      "batch": "scanUnit1",
+      "general": "Skipped"
+    },
+    "DocumentScannerTests/testProtectedMultiPageSingleSlotImportAndOptInPageRecognition()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testConfigurationEnforcesIndependentPasswordAndPermissionLossNeverFallsBackToAnotherDirectory()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testDisabledSyncIgnoresPeersAndLocksAbortBeforePublishing()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testFullLibraryReceivesDiaryAndCanReadPendingOriginalWithoutSpendingAnotherSlot()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testPeerRevisionIsReportedWithoutReplacingTheLocalDiaryAndCanBeKeptAsACopy()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testRejectsWrongPasswordForgedNameManualArchiveAndSymlink()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testThreeGenerationsAreVerifiedReadableAndOtherFilesAreUntouched()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testTwoWayAdditionsKeepSameNamesAndDoNotPropagateDeletesOrResurrect()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderBackupTests/testVerificationRebuildsCorruptCopyAndRetentionNeverDeletesChangedContent()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FolderMediaRoundTripTests/testEncryptedPhotoVideoAndFileOpenAfterMoveAndFolderDeletion()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testCancellationWhileQueuedStillCallsBackWithoutExposingData()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testExternalEncryptedSourceDoesNotLeakThroughAnExport()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testFreeMixedExportDoesNotOverwriteSameNamedFilesOrEscapeItsDirectory()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testPhotoOnlyDiaryDoesNotCreateAnEmptyTextFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testPlainDiaryExportProvidesUTF8TitleBodyAndStoredAttachmentsInOrder()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "FreeRetrievalTests/testTruncatedMediaIsNeverReportedAsACompleteExport()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testCalculatorAndLoginShareAttemptBudgetAndResolveActivePIN()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testIndependentKeysSurviveResetAndOwnerPasswordChange()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testNormalizedNamesStayUniqueOnCreateAndRenameIncludingPausedSpaces()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testOnlyOwnerCanManageAndGuestAccessFollowsPermissions()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testPreviouslyUsedOwnerDataKeyIsNotAGuestPIN()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestCredentialsTests/testSuspendedCredentialsAndLegacyPINRemainReserved()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "GuestSpaceFixtureTests/testPrepareSyntheticGuestSpaces()": {
+      "status": "Passed",
+      "batch": "mgRetry1",
+      "general": "Skipped"
+    },
+    "GuestSpaceFixtureTests/testTwoIndependentSpacesAllLibrariesRevocationAndRecovery()": {
+      "status": "Passed",
+      "batch": "mgRetry1",
+      "general": "Skipped"
+    },
+    "GuestTransferTests/testCopyChangesKeyAndPreservesBytesInBothFormats()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportQuotaTests/testInventoryIncludesEveryMediaTypeButNotDiaryAndReleasesDeletedSlot()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportQuotaTests/testOnlyTrustedStoreResultsChangeLifetimeAccess()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportQuotaTests/testOverflowAtCommitRejectsWholeBatchAndCleansCiphertext()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportReviewTests/testChangedSourceSizeCannotProduceUnretrievableEntry()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportReviewTests/testPendingPicksDoNotSurviveLockOrCrossLogin()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ImportReviewTests/testPrepareFictionalQuotaVault()": {
+      "status": "Passed",
+      "batch": "mq1",
+      "general": "Skipped"
+    },
+    "ImportReviewTests/testSubsetKeepsOrderAndMixedEncryptedSelectionCannotSilentlyDropItems()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "IncomingBackupTests/testOnlyLocalBackupDocumentsAreOfferedAndRoutingDoesNotRequireAFileRead()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "IncomingBackupTests/testOnlyTheBackupTypeIsRegisteredAndDocumentsAreReadInPlace()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "IncomingBackupTests/testReceivedFilesStillRequireAnAuthenticatedVaultAndAnIntactRegularFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LivePhotoPairTests/testImportReadSearchExportAndCloseKeepBothOriginals()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LivePhotoPairTests/testInvalidResourcesCannotPublishOrOverwriteAndPairsKeepTheirStems()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed",
+      "earlierFailures": [
+        "liveUnit1"
+      ]
+    },
+    "LivePhotoPairTests/testReopenPhotoKitImportAndRetrieveMatchingPairFromBackup()": {
+      "status": "Passed",
+      "batch": "nativeRoundtrip",
+      "general": "Skipped",
+      "earlierFailures": [
+        "livePairVerify"
+      ]
+    },
+    "LivePhotoPairTests/testRestoreUsesOneSlotAndFullVaultMayRetrieveStillAndMotionSeparately()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LivePhotoPairTests/testStreamingHandlesSplitHeaderAndMultipleMovieChunks()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LivePhotoSelectionTests/testImportPairedResourcesWithDifferentNamesAndRejectWrongIdentifier()": {
+      "status": "Passed",
+      "batch": "duoMatch",
+      "general": "Skipped"
+    },
+    "LivePhotoSelectionTests/testOnlyExplicitImageAndMOVSelectionCountsAsOneAndIsNeverSplit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LivePhotoSelectionTests/testUnpairedCopiesCannotUseAMatchingFilenameToCreateALivePhoto()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testCompiledLanguagesAndCriticalFlows()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testCompiledProtectionResourcesAndPlaceholders()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testNewFeaturesInEveryCompiledLanguage()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testOtherAddedLanguagePluralRendering()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testPolishPluralRendering()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationCoverageTests/testSearchProgressFormatsAndSampleNumber()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testAllRequiredStringsExist()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testAppVersion()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testChineseLocalization()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testGalleryViewStrings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testLocalizationPerformance()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testLoginViewStrings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testSettingsViewStrings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testSetupPasswordViewStrings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "LocalizationTests/testTabBarStrings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaFolderImportTests/testImportFailsAtomicallyAfterFolderDeletionRevocationOrLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaFolderImportTests/testMixedMediaImportPersistsFolderOnlyForMatchingType()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testExportCapturesOnlyFilteredPhotosAndNeverIncludesAnotherLibrary()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testFolderScopeDisambiguatesDuplicateNamesAndNeverExposesOtherLibraries()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testFreeAccessIsFlatButGuestAndLockedSessionsReturnNothing()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testMovedBannerUsesFullPathAndDoesNotFallbackToRootForMissingDestination()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testMovedItemsAreFoundFromRootWithoutLeakingIntoOrdinaryBrowsing()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "MediaNameSearchTests/testPhotoSortAndColumnsRespectSettingsAndAccessibility()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testCancelledAndWrongPasswordStreamDecryptionLeaveNoPlaintext()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testCancelledBatchCleansUncommittedEncryptedFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testDetectLiveBundlesWithoutQueryingPhotoKitForStillImages()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testHEICSourceDoesNotGetTranscoded()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testMixedBatchReportsBadInputsAndKeepsLockedPDFAndUnknownFile()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testMoviePreservesContainerAndBytes()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testPhotoPickerDoesNotUseUnsafePathsOrTrustMisleadingExtensions()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testPhotoPickerPreservesAlphaAnimationAndSuggestedNames()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testReimportOfLegacyCiphertextPreservesOriginalBytesAndName()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testReimportOfMultiChunkVideoKeepsContainerAndBytes()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testTruncatedOrCorruptStreamsCannotBecomePartialOriginals()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OriginalMediaTests/testUnreadableProviderCleansStagedFileAndLeavesSourceIntact()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testCorruptEnvelopeAndFalseImageCannotHideOrImportOtherFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testLockOrFailedDatabaseSaveRollsBackEveryFileAndKeepsQueue()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testOwnerCanPauseAfterReceiverDamageWithoutLosingPendingEnvelopes()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testPrivateKeyIsSealedAndInboxSurvivesPauseSelectiveImportAndDiscard()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testQuotaCollisionAndDuplicateReceiptAreCheckedImmediatelyBeforeCommit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "OwnerInboxTests/testReopenedSharedPhotoAndPDFMatchBothSystemSources()": {
+      "status": "Passed",
+      "batch": "mShare",
+      "general": "Skipped"
+    },
+    "PDFReaderTests/testJumpInputMustIdentifyAnExistingPage()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PDFReaderTests/testPrepareReaderUIVault()": {
+      "status": "Passed",
+      "batch": "stableSeed",
+      "general": "Skipped"
+    },
+    "PDFReaderTests/testStartupCleanupRemovesAbandonedPDFsAndPreservesCurrentReaderAndExports()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PhotoPrivacyTests/testBothDirectionsOfDragConstrainToImageAndVisionCoordinatesConvertToTopLeft()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PhotoPrivacyTests/testEncryptedTicketDetectsTextAndCodeAndExportsOnlyFlattenedPixelsWithoutGPSOrOriginalName()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed",
+      "earlierFailures": [
+        "privacyUnit"
+      ]
+    },
+    "PhotoPrivacyTests/testFlatteningMasksExactlyTheSelectedSideAndWhiteCompositesTransparentPixels()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PhotoPrivacyTests/testRealImageSourceRejectsWrongKeyMismatchedLengthAndNonPhotoInputs()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PhotoPrivacyTests/testResamplingHappensAfterMasksAndNeitherOptionContainsCoveredSourcePixels()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/activeSiblingScenePreventsWholeAppLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/allScenesDisconnectPreservesElapsedTimeoutOnReconnect()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/captureSurvivesForegroundAndDoesNotAffectOtherWindowsOrTimeout()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/capturedWindowGivesInstructionsAndHidesThemAfterwards()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/disconnectOfBackgroundSceneDoesNotLockActiveSibling()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/disconnectWithoutObservedBackgroundDoesNotManufactureTimeout()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/disconnectedForegroundSceneStartsRemainingBackgroundInterval()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/disconnectedReconnectMatrixPreservesSettingsAndRecordingException()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/eachBackgroundIntervalStartsFresh()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/flipRequiresANewTransitionAndProtectsUnfinishedRecordings()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/inactiveInterruptionDoesNotStartLockTimer()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/rapidReentryInvalidatesDeferredUncover()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/sceneAttachedAfterBackgroundNotificationStillLocksOnActivation()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/stoppingCaptureInBackgroundOrAfterDisconnectionCannotRevealAnything()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/timeoutBoundariesAndRecordingException()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "PrivacyShieldTests/windowCoverIsOpaqueResizesAndDoesNotReplaceKeyWindow()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ScreenCaptureTests/testCaptureTraitCoversAnAdditionalWindowAndReleasesOnlyAfterCaptureEnds()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testBatchSizeAndStagingCleanupAreIsolated()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testDamagedContentChangedReceiptAndTruncationLeaveNoPlaintext()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testExtensionIsEmbeddedAndPrivateStoreNeverUsesGroup()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testOnlyReceiverCanOpenNameAndMultiChunkContentsAndNeverOverwrite()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testPublicationIsAtomicAndDisableRejectsInFlightBatchEvenAfterReenable()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ShareEnvelopeTests/testRejectPathsLinksEmptyOversizeAndCancellation()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "SharedSelectionTests/testOnlyExplicitOriginalsAndDiaryTravelAcrossVaultsWithoutFolderTagsOrRecoveryMetadata()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "SharedSelectionTests/testSelectionCannotExpandToFullBackupOrActivateAutoSync()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "SharedSelectionTests/testUnselectedChangeDoesNotBlockSharingButSelectedChangeAndLockCancelPublication()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "ThumbnailImageLoaderTests/downsampledImageDoesNotExceedRequestedPixelSize()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testAbandonedStagingCleansOnlyUnreferencedRestoreFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testCancelWhileWritingOrRestoringLeavesNoPartialCopy()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testConcurrentNewItemAndQuotaAreCheckedAtCommit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testCorruptedUnselectedOriginalStillInvalidatesEntireRestore()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testDamagedDerivedPreviewDoesNotStrandAReadableOriginal()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testEmptyFolderHierarchyCanBeRestoredOnceWithoutMediaOrPurchases()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testEmptyWeakAndUnreadableBackupsAreNotPublished()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testFailedSaveChangedLibraryAndLockDuringRestoreLeaveNoOrphans()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testInvalidPathsCyclesCrossLibraryFoldersAndIdentifierCollisionsAreRejected()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testLargeStreamAndShortFinalFrameRoundTripAcrossKeys()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testMixedOwnerVaultRoundTripUnderDifferentKeyAndIdempotentSecondRestore()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testQuotaChoiceKeepsSelectedNotesAndOnlyMostRecentEligibleMedia()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testReceivingDraftBlocksOnlyAnOverlappingNoteWithoutChangingFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testRestoreOnlyChosenItemRemapsMatchingFolderAndDoesNotRecreateUnrelatedFolders()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testSearchOnlyEligibleBackupNamesDiaryTitlesOrParentFoldersAndKeepArchiveOrder()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testValidOlderBackupReportsLocalEditsAndNeverOverwritesThem()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultBackupTests/testWrongPasswordTruncatedOrTrailingBytesRejectArchiveBeforeWriting()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultCheckTests/testMissingMediaAndUnreadableDiaryReportedWithoutModifyingLibrary()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultCheckTests/testMissingRetainedOriginalBlocksRemovalAndLockAbortsScan()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultCheckTests/testRemovingLastRetainedCopyInAnotherWindowInvalidatesSelectionAtCommit()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultCheckTests/testTrueDuplicatesAcrossFoldersAndFormatsAreRecoverableAndSameSizeIsNotEnough()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testDefaultProductionGateRequiresBothOwnerModeAndVIP()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testDeleteLiftsImmediateChildrenAndItemsWithoutDroppingDescendants()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testDiskSaveFailureRestoresLiveMembershipAndFolderHierarchy()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testInvalidBatchOrRevokedAccessCannotPartiallyMoveItems()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testMixedImportUsesEffectiveMediaTypeAndValidatesBeforePlacement()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testMovingAnOpenDiaryKeepsTheNewFolderWhenTheEditorSaves()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testMovingItemsInEveryModuleAndRemovingMembershipPreservesPayloads()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testNamesAndDestinationValidationLeaveHierarchyIntact()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultFolderStoreTests/testUpgradeFromReleaseSchemaAndReopenPreservesMembershipAndPayloads()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultLookupTests/testEncryptedArchiveCorruptionAndClear()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultLookupTests/testExactDiaryTitleAbovePartialMatchesAndFirstMatchingPage()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultLookupTests/testHundredItemsTwentyQueriesAndRealPageNumbers()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultLookupTests/testPDFRejectsLockedAndDamagedFilesAndCachesNoText()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultLookupTests/testSearchReadsBothCipherFormatsWithoutMakingPlaintextFiles()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultProtectionFixtureTests/testPrepareEmptyReceivingVault()": {
+      "status": "Passed",
+      "batch": "mobileSetup",
+      "general": "Skipped"
+    },
+    "VaultProtectionFixtureTests/testPrepareProtectionVault()": {
+      "status": "Passed",
+      "batch": "latestModel",
+      "general": "Skipped"
+    },
+    "VaultProtectionFixtureTests/testPrepareTwoRemainingSlots()": {
+      "status": "Passed",
+      "batch": "priceSeed",
+      "general": "Skipped"
+    },
+    "VaultProtectionFixtureTests/testReadMediaAcrossDevices()": {
+      "status": "Passed",
+      "batch": "batchEarlyRead",
+      "general": "Skipped",
+      "earlierFailures": [
+        "mw3"
+      ]
+    },
+    "VaultProtectionFixtureTests/testReadPartialRestoreAtLimit()": {
+      "status": "Passed",
+      "batch": "groupedNames",
+      "general": "Skipped"
+    },
+    "VaultRecoveryTests/testAllLibrariesDisappearAndReturnWithOriginalIdentifiersAndEditableDiaries()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testDiskUpgradeFromOwner15ThenTrashReopenAndRestore()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testFailedCommitAndRevokedSessionPreserveOriginal()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testFileDeletionNeverRecursesThroughADirectory()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testInvalidSelectionAndConflictingLiveIDCannotRemoveAValidItem()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testLockedAndGuestCannotObtainOwnerHandle()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testOneMissingPayloadBlocksWholeRestoreAndPurgeDoesNotDeleteOtherMedia()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testRestoreFallsBackToRootOnlyWhenOriginalFolderIsGone()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testStorageAndOverviewCountActiveDiaryAndReservedTrashOnlyOnce()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testThirtyDaysAndPermanentRemovalReleaseSpace()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testThumbnailsResumeInBatchesWithoutTouchingOriginalsOrSavingAfterLock()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultRecoveryTests/testTrashRemovesOnlyDeletedEntriesFromEncryptedTextIndexAndKeepsNewerDraft()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VaultSearchFixtureTests/testPrepareSearchVault()": {
+      "status": "Passed",
+      "batch": "ms1",
+      "general": "Skipped"
+    },
+    "VaultSearchFixtureTests/testSearchLifecycleAcrossMixedSourcesAndRevocation()": {
+      "status": "Passed",
+      "batch": "ms1",
+      "general": "Skipped"
+    },
+    "VisualLookupTests/testCombinedConceptsAndExactTextOutrankVisualEstimates()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VisualLookupTests/testLegacyCacheRequiresConsentAndEncryptedTagsAreRemovedOnDeletion()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    },
+    "VisualLookupTests/testPrepareVisualLibrary()": {
+      "status": "Passed",
+      "batch": "mv1",
+      "general": "Skipped"
+    },
+    "VisualLookupTests/testSimilarityLeavesNoFilesOrIndexAndSkipsCorruptPhotos()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed",
+      "earlierFailures": [
+        "visionE2",
+        "simScores"
+      ]
+    },
+    "VisualLookupTests/testVisionSupport()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed",
+      "earlierFailures": [
+        "visionProof"
+      ]
+    },
+    "ZeroNetSpaceTests/example()": {
+      "status": "Passed",
+      "batch": "groupedUnit",
+      "general": "Passed"
+    }
+  },
+  "ui": {
+    "AppIconUITests/testIconGalleryAndVIPGate()": {
+      "status": "Passed",
+      "batch": "classicIcon"
+    },
+    "AudioUITests/testAudioNavigationAndImportPicker()": {
+      "status": "Passed",
+      "batch": "classicAudio"
+    },
+    "AudioUITests/testAudioNavigationRecordingPlaybackAndDelete()": {
+      "status": "Not run"
+    },
+    "AudioUITests/testRecordingFromFolderMovesToRootAndPlays()": {
+      "status": "Not run"
+    },
+    "DiaryUITests/testDuoExpandedButtonAndCategoryPersistence()": {
+      "status": "Passed",
+      "batch": "batchDiary",
+      "earlierFailures": [
+        "categoryDuo",
+        "duoCompact",
+        "duoReturn",
+        "wideReturn",
+        "activeWide",
+        "historyLarge"
+      ]
+    },
+    "DiaryUITests/testDuoFoldKeepsMixedEntry()": {
+      "status": "Passed",
+      "batch": "liveDiary",
+      "earlierFailures": [
+        "openCloseDiary"
+      ]
+    },
+    "DiaryUITests/testFreeDiaryExportOpensShareSheetWithoutMembership()": {
+      "status": "Passed",
+      "batch": "md1"
+    },
+    "DiaryUITests/testImportPhotosInOrderAndReadBack()": {
+      "status": "Passed",
+      "batch": "regularWriting"
+    },
+    "DiaryUITests/testLargeTypeKeyboardAndReading()": {
+      "status": "Passed",
+      "batch": "regularWriting"
+    },
+    "DiaryUITests/testNativeEdgeBackInNavigationPane()": {
+      "status": "Passed",
+      "batch": "historyActions"
+    },
+    "DiaryUITests/testPhotoActionsFullViewAndWriteBetween()": {
+      "status": "Passed",
+      "batch": "writtenPhotos",
+      "earlierFailures": [
+        "inlinePhotos"
+      ]
+    },
+    "DiaryUITests/testRealInstalledPinyinCompositionAndReopen()": {
+      "status": "Passed",
+      "batch": "pinyinNative"
+    },
+    "DiaryUITests/testRemoveUndoAndExplicitMove()": {
+      "status": "Passed",
+      "batch": "historyActions"
+    },
+    "DiaryUITests/testRestartRecoveryAndGuestIsolation()": {
+      "status": "Passed",
+      "batch": "md3"
+    },
+    "DiaryUITests/testRichFormattingListsEdgeBackAndFreePDF()": {
+      "status": "Passed",
+      "batch": "styleMix"
+    },
+    "DiaryUITests/testRichFormattingListsSystemBackAndFreePDF()": {
+      "status": "Passed",
+      "batch": "deepWriting",
+      "earlierFailures": [
+        "classicWrite",
+        "richRepeat"
+      ]
+    },
+    "DiaryUITests/testRichMaximumTypeFormattingAndTitleScroll()": {
+      "status": "Passed",
+      "batch": "deepWriting",
+      "earlierFailures": [
+        "richMore"
+      ]
+    },
+    "DiaryUITests/testRichStoreKitMemberPDFShareAndRevocation()": {
+      "status": "Passed",
+      "batch": "regularWriting"
+    },
+    "DiaryUITests/testSelectedWordKeepsStackedFormattingAndMixedState()": {
+      "status": "Passed",
+      "batch": "historyActions"
+    },
+    "DiaryUITests/testStandardSettingsNavigationEdgeControl()": {
+      "status": "Passed",
+      "batch": "duoWide",
+      "earlierFailures": [
+        "navigationDuo"
+      ]
+    },
+    "DiaryUITests/testSystemBackLongPressBehavior()": {
+      "status": "Passed",
+      "batch": "diaryBack"
+    },
+    "DiaryUITests/testTextSaveReopenCancelPickerRotationAndLock()": {
+      "status": "Passed",
+      "batch": "regularWriting"
+    },
+    "DiaryUITests/testWritingFlowRecording()": {
+      "status": "Passed",
+      "batch": "writtenPhotos",
+      "earlierFailures": [
+        "writingWithPhotos"
+      ]
+    },
+    "DuoAdaptiveUITests/testBrowseDraftAndRotation()": {
+      "status": "Passed",
+      "batch": "writtenAgain",
+      "earlierFailures": [
+        "moveDraft"
+      ]
+    },
+    "DuoAdaptiveUITests/testFictionalFileImportAndPreview()": {
+      "status": "Passed",
+      "batch": "extraFiles"
+    },
+    "DuoAdaptiveUITests/testFolderPaywallRetriesAndPendingPurchaseNeverGrantAccess()": {
+      "status": "Passed",
+      "batch": "restoreFailure"
+    },
+    "DuoAdaptiveUITests/testFreePhotoRetrievalExcludesOtherMedia()": {
+      "status": "Passed",
+      "batch": "checkedPhoto"
+    },
+    "DuoAdaptiveUITests/testHoldPhotosForEvidence()": {
+      "status": "Passed",
+      "batch": "photoPresence"
+    },
+    "DuoAdaptiveUITests/testHoldShareForManualCopy()": {
+      "status": "Not run"
+    },
+    "DuoAdaptiveUITests/testInteractiveFoldKeepsDraft()": {
+      "status": "Passed",
+      "batch": "liveDraft",
+      "earlierFailures": [
+        "openCloseDraft",
+        "hubDraft"
+      ]
+    },
+    "DuoAdaptiveUITests/testInteractiveFoldKeepsSearchAndSelection()": {
+      "status": "Passed",
+      "batch": "liveSelection",
+      "earlierFailures": [
+        "openCloseSelect"
+      ]
+    },
+    "DuoAdaptiveUITests/testInteractiveSearchFold()": {
+      "status": "Passed",
+      "batch": "liveFind",
+      "earlierFailures": [
+        "openCloseFind",
+        "hingeSet"
+      ]
+    },
+    "DuoAdaptiveUITests/testMixedFileImportRetryAndFreeAudioShare()": {
+      "status": "Passed",
+      "batch": "checkedMixed"
+    },
+    "DuoAdaptiveUITests/testOwnerChoosesMediaAcrossLibrariesInSettings()": {
+      "status": "Passed",
+      "batch": "ownerScope"
+    },
+    "DuoAdaptiveUITests/testPDFLoadingRevokedByLock()": {
+      "status": "Passed",
+      "batch": "backFromPDF",
+      "earlierFailures": [
+        "nestedPDF"
+      ]
+    },
+    "DuoAdaptiveUITests/testPDFNestedShareSwitcherProtection()": {
+      "status": "Passed",
+      "batch": "backFromPDF",
+      "earlierFailures": [
+        "nestedPDF",
+        "freshSwitch"
+      ]
+    },
+    "DuoAdaptiveUITests/testPDFPreviewShareAndLock()": {
+      "status": "Passed",
+      "batch": "receivePDF",
+      "earlierFailures": [
+        "sheetPDF",
+        "freshSheets"
+      ]
+    },
+    "DuoAdaptiveUITests/testPhotoPreviewExportAndLock()": {
+      "status": "Passed",
+      "batch": "sheetPhoto"
+    },
+    "DuoAdaptiveUITests/testPreparePhotoImport()": {
+      "status": "Passed",
+      "batch": "openCloseSeed"
+    },
+    "DuoAdaptiveUITests/testPrepareStoreFictionalContent()": {
+      "status": "Passed",
+      "batch": "demoPopulate"
+    },
+    "DuoAdaptiveUITests/testPrimaryVoiceOverLabels()": {
+      "status": "Passed",
+      "batch": "auditButtons"
+    },
+    "DuoAdaptiveUITests/testStoreScreenshotSources()": {
+      "status": "Passed",
+      "batch": "demoEnglish"
+    },
+    "DuoAdaptiveUITests/testStoreScreenshotSourcesChinese()": {
+      "status": "Passed",
+      "batch": "demoChinese"
+    },
+    "DuoAdaptiveUITests/testVideoNestedShareSwitcherProtection()": {
+      "status": "Passed",
+      "batch": "backFromMovie",
+      "earlierFailures": [
+        "nestedVideo",
+        "freshSwitch"
+      ]
+    },
+    "DuoAdaptiveUITests/testVideoPlaybackShareAndLock()": {
+      "status": "Passed",
+      "batch": "receiveMovie",
+      "earlierFailures": [
+        "sheetVideo",
+        "freshSheets"
+      ]
+    },
+    "FolderBackupUITests/testChoosePrivateFolderAndReopen()": {
+      "status": "Passed",
+      "batch": "folderUIReceive2",
+      "earlierFailures": [
+        "folderUIReceive1"
+      ]
+    },
+    "FolderBackupUITests/testDisableFolderBackup()": {
+      "status": "Passed",
+      "batch": "autoOff1"
+    },
+    "FolderBackupUITests/testSavingADiarySchedulesNewVerifiedCopy()": {
+      "status": "Passed",
+      "batch": "autoDiary2",
+      "earlierFailures": [
+        "autoDiary1"
+      ]
+    },
+    "FolderBackupUITests/testSenderReceivesNewDiaryAfterForegroundUnlock()": {
+      "status": "Passed",
+      "batch": "autoReturn1"
+    },
+    "GuestCalculatorUITests/testCalculatorResolvesManagedLegacyAndOwner()": {
+      "status": "Passed",
+      "batch": "mc2"
+    },
+    "GuestManagementUITests/testFreeOwnerCanKeepAndWithdrawWithoutBuying()": {
+      "status": "Passed",
+      "batch": "mgRetry2",
+      "earlierFailures": [
+        "mg2"
+      ]
+    },
+    "GuestManagementUITests/testOwnerManagesOnlyNewSpace()": {
+      "status": "Passed",
+      "batch": "mgRetry3",
+      "earlierFailures": [
+        "mg3"
+      ]
+    },
+    "GuestSpacesUITests/testOwnerAssignsCopyAndGuestIsolation()": {
+      "status": "Passed",
+      "batch": "mgRetry2",
+      "earlierFailures": [
+        "mg2"
+      ]
+    },
+    "ImportReviewUITests/testFreeSubsetThenLocalPurchaseResumesOnce()": {
+      "status": "Passed",
+      "batch": "mqFix",
+      "earlierFailures": [
+        "mq2"
+      ]
+    },
+    "LocalizationLayoutUITests/testEightLanguagesInitialScreensAndRestartSwitch()": {
+      "status": "Passed",
+      "batch": "localizedForm"
+    },
+    "LocalizationLayoutUITests/testPolishFrenchLongButtonsAfterLayoutFix()": {
+      "status": "Passed",
+      "batch": "longPL"
+    },
+    "LocalizationLayoutUITests/testPolishStandardViewportAfterLayoutFix()": {
+      "status": "Passed",
+      "batch": "standardPL"
+    },
+    "LocalizationLayoutUITests/testRepresentativeLongTextAtCurrentFontSize()": {
+      "status": "Passed",
+      "batch": "longPL"
+    },
+    "LocalizationLayoutUITests/testTenLanguagesBrandScreenshots()": {
+      "status": "Passed",
+      "batch": "tenCore"
+    },
+    "MultilingualUITests/testAllLanguagesAuthenticationNavigationAndPurchaseCopy()": {
+      "status": "Passed",
+      "batch": "repeatLanguages",
+      "earlierFailures": [
+        "signedAuth"
+      ]
+    },
+    "MultilingualUITests/testAllLanguagesInitialPasswordValidation()": {
+      "status": "Passed",
+      "batch": "verifyTen"
+    },
+    "OwnerConvenienceUITests/testCameraDenialOrUnavailableHardwareLeavesQuotaUntouched()": {
+      "status": "Passed",
+      "batch": "scanFinal"
+    },
+    "OwnerConvenienceUITests/testImportLivePairUsingFilesAndReopenWithoutPhotosAccess()": {
+      "status": "Passed",
+      "batch": "pairUI"
+    },
+    "OwnerConvenienceUITests/testLivePhotoPickerStoresOneItemAndReopensNativePlayback()": {
+      "status": "Passed",
+      "batch": "nativeRetry",
+      "earlierFailures": [
+        "regularPhoto-1",
+        "duoPhoto-1",
+        "probe1-ui",
+        "probeDuo-ui",
+        "offeredRetry-ui",
+        "nativeFinal-ui"
+      ]
+    },
+    "OwnerConvenienceUITests/testOwnerRecheckAndPasswordFallbackOnUnenrolledDevice()": {
+      "status": "Passed",
+      "batch": "biometryUI2"
+    },
+    "OwnerConvenienceUITests/testReceiveFromFilesWhileLockedAndPauseInboxWithExistingCopy()": {
+      "status": "Passed",
+      "batch": "shareFile1"
+    },
+    "OwnerConvenienceUITests/testReceiveFromSystemPhotosWhileLockedAndChooseAfterUnlock()": {
+      "status": "Passed",
+      "batch": "shareOn2"
+    },
+    "OwnerConvenienceUITests/testScanIndexIsOptionalFindsCorrectPageAndDiaryImageAndCanBeRevoked()": {
+      "status": "Passed",
+      "batch": "scanUI1"
+    },
+    "OwnerConvenienceUITests/testSystemPhotosRequiresShareInboxOptIn()": {
+      "status": "Passed",
+      "batch": "shareStop"
+    },
+    "OwnerConvenienceUITests/testVisualSearchConsentColorSimilarityAndRevocation()": {
+      "status": "Passed",
+      "batch": "mv1"
+    },
+    "PDFReaderUITests/testDamagedPDFShowsErrorInsteadOfAnEmptyReader()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "padReaderRetry"
+      ]
+    },
+    "PDFReaderUITests/testFilesReaderScrollZoomJumpAndBoundaries()": {
+      "status": "Passed",
+      "batch": "batchJump",
+      "earlierFailures": [
+        "mp2",
+        "mpFix",
+        "padBook",
+        "padReaderRetry",
+        "tabletReading",
+        "padReadingFinal",
+        "turnPad",
+        "padJumpAuto"
+      ]
+    },
+    "PDFReaderUITests/testFolderPreviewReadsSamePDFWithoutMovingOnClose()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "mp2"
+      ]
+    },
+    "PDFReaderUITests/testLockAndForceRelaunchCloseReader()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "mp2"
+      ]
+    },
+    "PDFReaderUITests/testLockedPDFShowsItsOwnState()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "mp2"
+      ]
+    },
+    "PDFReaderUITests/testRapidNextTapsAdvanceTwoPages()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "mp2"
+      ]
+    },
+    "PDFReaderUITests/testSinglePageHasNoAdjacentPages()": {
+      "status": "Passed",
+      "batch": "candidatePDF",
+      "earlierFailures": [
+        "mp2"
+      ]
+    },
+    "PhotoPrivacyUITests/testCoverTextAddAndUndoByHandThenShareOnlyTheFinalCopy()": {
+      "status": "Passed",
+      "batch": "compactPhoto"
+    },
+    "PhotoPrivacyUITests/testLockRemovesThePrivacyEditor()": {
+      "status": "Passed",
+      "batch": "compactPhoto"
+    },
+    "PrivacyShieldUITests/testDelayedSettingsAndInterruptedLockRecover()": {
+      "status": "Passed",
+      "batch": "interruptReturn",
+      "earlierFailures": [
+        "shieldAdvanced"
+      ]
+    },
+    "PrivacyShieldUITests/testManualDetailRapidAndCancelledLogout()": {
+      "status": "Passed",
+      "batch": "shieldAdvanced"
+    },
+    "PrivacyShieldUITests/testSwitcherMustHidePresentedSample()": {
+      "status": "Passed",
+      "batch": "updatedScreen"
+    },
+    "Private_AlbumUITests/testExample()": {
+      "status": "Passed",
+      "batch": "distinctLaunch"
+    },
+    "Private_AlbumUITests/testLaunchPerformance()": {
+      "status": "Passed",
+      "batch": "startMetric"
+    },
+    "Private_AlbumUITestsLaunchTests/testLaunch()": {
+      "status": "Passed",
+      "batch": "distinctLaunch"
+    },
+    "SetupPasswordViewUITests/testPasswordAdviceAndSafeVisibilityToggle()": {
+      "status": "Passed",
+      "batch": "passwordFresh"
+    },
+    "VaultFolderUITests/testCancellingDiaryDeletionKeepsTheEntry()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testFiveLibrariesCreateIndependentSameNamedFolders()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testFreeAccountRequiresVIPInAllFiveModules()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testGuestCannotSeeOwnerFolderControlsOrNames()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testImportTwoPhotosIntoFolderAndMoveSelectionToRoot()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testMoveExistingRootNoteImmediatelyAfterCreatingFolder()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultFolderUITests/testMoveRenameNestNotesAndRecoverOnRelaunchAndDowngrade()": {
+      "status": "Passed",
+      "batch": "foldersUI"
+    },
+    "VaultProtectionUITests/testBackupCodeNeedsACompleteMatchBeforeCreatingAnArchive()": {
+      "status": "Passed",
+      "batch": "verifyCodePad"
+    },
+    "VaultProtectionUITests/testBatchExportEncryptedOptionRequiresOwnerAndCannotExpandSelection()": {
+      "status": "Passed",
+      "batch": "recheckPacket"
+    },
+    "VaultProtectionUITests/testCancelAndBackgroundDiscardTheGeneratedCode()": {
+      "status": "Passed",
+      "batch": "codeEntry"
+    },
+    "VaultProtectionUITests/testChineseBackupCancelDoesNotClaimFileWasSaved()": {
+      "status": "Passed",
+      "batch": "tabletMenu",
+      "earlierFailures": [
+        "padProtect",
+        "cleanPadProtect"
+      ]
+    },
+    "VaultProtectionUITests/testChineseProtectionAndLockClearsSelection()": {
+      "status": "Passed",
+      "batch": "tabletMenu"
+    },
+    "VaultProtectionUITests/testCreateSaveAndReadBackUsingFiles()": {
+      "status": "Passed",
+      "batch": "generateFinal"
+    },
+    "VaultProtectionUITests/testDeleteAndRecoverInEveryLibrary()": {
+      "status": "Passed",
+      "batch": "recoveryAgain",
+      "earlierFailures": [
+        "mobileDelete"
+      ]
+    },
+    "VaultProtectionUITests/testDuplicateReviewRecoveryAndCancelledPurge()": {
+      "status": "Passed",
+      "batch": "tabletActions"
+    },
+    "VaultProtectionUITests/testEncryptedSelectionSharesOnlyTwoReviewedItemsAndSurvivesCancel()": {
+      "status": "Passed",
+      "batch": "batchOther",
+      "earlierFailures": [
+        "packUI1",
+        "packFinal"
+      ]
+    },
+    "VaultProtectionUITests/testFreeReadBeyond75()": {
+      "status": "Passed",
+      "batch": "priceFree"
+    },
+    "VaultProtectionUITests/testFullVaultBrowsesTenThousandAndSavesOnlyTheLastOriginal()": {
+      "status": "Passed",
+      "batch": "hugeFinal",
+      "earlierFailures": [
+        "scaleUI"
+      ]
+    },
+    "VaultProtectionUITests/testGuestCannotAccessProtection()": {
+      "status": "Passed",
+      "batch": "batchEarlyGuest"
+    },
+    "VaultProtectionUITests/testKeepArchivedDiaryVersion()": {
+      "status": "Passed",
+      "batch": "versionsUI"
+    },
+    "VaultProtectionUITests/testLargeTypeAndSeparatePasswordRequired()": {
+      "status": "Passed",
+      "batch": "tabletActions"
+    },
+    "VaultProtectionUITests/testOpenEncryptedSelectionAtLimit()": {
+      "status": "Passed",
+      "batch": "batchDirect",
+      "earlierFailures": [
+        "pricePacket"
+      ]
+    },
+    "VaultProtectionUITests/testOpenFromFilesColdStartChecksOwnerThenBackupBeforeShowingEntries()": {
+      "status": "Passed",
+      "batch": "handoffIn3",
+      "earlierFailures": [
+        "handoffIn1",
+        "handoffIn2"
+      ]
+    },
+    "VaultProtectionUITests/testRepeatedProtectionNavigationKeepsOwnerGateAndCheckReachable()": {
+      "status": "Passed",
+      "batch": "batchEarlyUpgrade"
+    },
+    "VaultProtectionUITests/testRestoreOnAnotherDevice()": {
+      "status": "Passed",
+      "batch": "mobileRestore",
+      "earlierFailures": [
+        "mw2",
+        "mwFix",
+        "mwCheck"
+      ]
+    },
+    "VaultProtectionUITests/testRestoreWithinFreeLimit()": {
+      "status": "Passed",
+      "batch": "priceReady"
+    },
+    "VaultProtectionUITests/testRetrieveWhenFull()": {
+      "status": "Passed",
+      "batch": "priceOriginals",
+      "earlierFailures": [
+        "quota-browser",
+        "browser2"
+      ]
+    },
+    "VaultProtectionUITests/testSaveOfflineReader()": {
+      "status": "Passed",
+      "batch": "readerFiles",
+      "earlierFailures": [
+        "offlineSaved"
+      ]
+    },
+    "VaultProtectionUITests/testScreenPrivacyIsOptionalPersistsAndIsOnlyManagedByOwner()": {
+      "status": "Passed",
+      "batch": "shieldFresh"
+    },
+    "VaultProtectionUITests/testTransferRequiresFullLibraryWarningAndCancelLeavesTheSaveActionAvailable()": {
+      "status": "Passed",
+      "batch": "tabletActions",
+      "earlierFailures": [
+        "handoffOut1"
+      ]
+    },
+    "VaultProtectionUITests/testWriteAfterRestoringAndReopening()": {
+      "status": "Passed",
+      "batch": "mwRead",
+      "earlierFailures": [
+        "mw3"
+      ]
+    },
+    "VaultSearchUITests/testFreeSampleAndPaywall()": {
+      "status": "Passed",
+      "batch": "msRetry",
+      "earlierFailures": [
+        "ms2"
+      ]
+    },
+    "VaultSearchUITests/testLockDismissesSearchAndDiscardsQuery()": {
+      "status": "Passed",
+      "batch": "msRetry"
+    },
+    "VaultSearchUITests/testVIPSearchAcrossLibrariesReopenAndClear()": {
+      "status": "Passed",
+      "batch": "msRetry",
+      "earlierFailures": [
+        "ms2"
+      ]
+    }
+  },
+  "batches": {
+    "seedOriginal": {
+      "Passed": 1
+    },
+    "makeOriginal": {
+      "Passed": 1
+    },
+    "retrievalRed": {},
+    "retrievalFirst": {
+      "Passed": 19
+    },
+    "quota-prep": {
+      "Passed": 1
+    },
+    "quota-ui": {
+      "Passed": 1
+    },
+    "quota-read": {
+      "Passed": 1
+    },
+    "quota-browser": {
+      "Failed": 1
+    },
+    "browser2": {
+      "Failed": 1
+    },
+    "oldRead": {
+      "Passed": 1
+    },
+    "browser3": {
+      "Passed": 1
+    },
+    "bioBuild": {
+      "Passed": 8
+    },
+    "browser3-read": {
+      "Passed": 1
+    },
+    "bio1": {
+      "Passed": 16
+    },
+    "biometryUI": {},
+    "biometryUI2": {
+      "Passed": 1
+    },
+    "ownerUnit": {
+      "Passed": 218,
+      "Skipped": 12
+    },
+    "folderBuild": {
+      "Passed": 17
+    },
+    "folderUnit1": {
+      "Passed": 3
+    },
+    "folderUnit2": {
+      "Passed": 7
+    },
+    "folderB2": {},
+    "folderB3": {
+      "Passed": 24
+    },
+    "folderUI1": {
+      "Passed": 1
+    },
+    "folderUIReceive1": {
+      "Failed": 1
+    },
+    "folderUIReceive2": {
+      "Passed": 1
+    },
+    "autoDiary1": {
+      "Failed": 1
+    },
+    "folderAll": {
+      "Passed": 226,
+      "Skipped": 12
+    },
+    "autoReturn1": {
+      "Passed": 1
+    },
+    "autoDiary2": {
+      "Passed": 1
+    },
+    "autoOff1": {
+      "Passed": 1
+    },
+    "folderAll2": {
+      "Passed": 226,
+      "Skipped": 12
+    },
+    "visionProof": {
+      "Failed": 1
+    },
+    "visionCPU": {
+      "Passed": 1
+    },
+    "sceneB1": {
+      "Passed": 6
+    },
+    "sceneB2": {
+      "Passed": 6
+    },
+    "visionE2": {
+      "Passed": 15,
+      "Failed": 1
+    },
+    "simScores": {
+      "Failed": 1
+    },
+    "visionE3": {
+      "Passed": 16
+    },
+    "sceneUI1": {
+      "Passed": 1
+    },
+    "searchOldUnit": {
+      "Passed": 2
+    },
+    "searchOldUI": {
+      "Passed": 3
+    },
+    "camFirst": {
+      "Passed": 19,
+      "Failed": 1
+    },
+    "camDenial": {
+      "Passed": 20
+    },
+    "liveCompile": {
+      "Passed": 13
+    },
+    "liveUICompile": {},
+    "liveUICompile2": {
+      "Passed": 11
+    },
+    "liveUnit1": {
+      "Passed": 22,
+      "Failed": 1
+    },
+    "liveUnit2": {
+      "Passed": 23
+    },
+    "liveReal1": {
+      "Passed": 1
+    },
+    "livePairVerify": {
+      "Passed": 25,
+      "Failed": 1
+    },
+    "liveFinal": {
+      "Passed": 27
+    },
+    "shareCompile": {
+      "Passed": 11
+    },
+    "shareUnit1": {
+      "Passed": 12
+    },
+    "ownerInboxCompile": {
+      "Passed": 12
+    },
+    "shareOff1": {
+      "Passed": 1
+    },
+    "shareOwner1": {},
+    "shareOwner2": {
+      "Passed": 16
+    },
+    "shareViewCompile": {
+      "Passed": 16
+    },
+    "shareOn1": {},
+    "shareOn2": {
+      "Passed": 1
+    },
+    "shareGroupUpgrade": {
+      "Passed": 3
+    },
+    "shareFile1": {
+      "Passed": 1
+    },
+    "allInboxUnits": {
+      "Passed": 246,
+      "Skipped": 15
+    },
+    "shareEnd": {
+      "Passed": 17
+    },
+    "shareStop": {
+      "Passed": 19
+    },
+    "packUnit1": {},
+    "packUnit2": {
+      "Passed": 28
+    },
+    "packUI1": {
+      "Passed": 1,
+      "Failed": 1
+    },
+    "packUI2": {
+      "Passed": 10
+    },
+    "fullPacket1": {
+      "Passed": 1
+    },
+    "packFinal": {
+      "Passed": 29,
+      "Failed": 1
+    },
+    "afterPacket": {
+      "Passed": 1
+    },
+    "packFinal2": {
+      "Passed": 30
+    },
+    "scanUnit1": {
+      "Passed": 17
+    },
+    "scanUI1": {
+      "Passed": 1
+    },
+    "scanHardware": {
+      "Passed": 9
+    },
+    "scanFinal": {
+      "Passed": 9
+    },
+    "readerSource": {
+      "Passed": 1
+    },
+    "scanRegression": {
+      "Passed": 254,
+      "Skipped": 16
+    },
+    "ml1": {
+      "Passed": 1
+    },
+    "ml2": {
+      "Passed": 1
+    },
+    "ml3": {
+      "Passed": 2
+    },
+    "mw1": {
+      "Passed": 1
+    },
+    "mw2": {
+      "Failed": 1
+    },
+    "mw3": {
+      "Failed": 2
+    },
+    "mp1": {
+      "Passed": 1
+    },
+    "mp2": {
+      "Passed": 1,
+      "Failed": 6
+    },
+    "mq1": {
+      "Passed": 1
+    },
+    "mq2": {
+      "Failed": 1
+    },
+    "mg1": {
+      "Passed": 2
+    },
+    "mg2": {
+      "Failed": 2
+    },
+    "mqFix": {
+      "Passed": 12
+    },
+    "mg3": {
+      "Failed": 1
+    },
+    "regularPhoto-1": {
+      "Failed": 1
+    },
+    "mc1": {
+      "Passed": 1
+    },
+    "duoPhoto-1": {
+      "Failed": 1
+    },
+    "mwFix": {
+      "Failed": 1
+    },
+    "mpFix": {
+      "Passed": 6,
+      "Failed": 1
+    },
+    "probe1-ui": {
+      "Failed": 1
+    },
+    "liveReader1": {
+      "Passed": 22
+    },
+    "probeDuo-ui": {
+      "Failed": 1
+    },
+    "readerSave1": {
+      "Passed": 1
+    },
+    "mwCheck": {
+      "Failed": 1
+    },
+    "mpCheck": {
+      "Passed": 1
+    },
+    "mc2": {
+      "Passed": 1
+    },
+    "versionsA": {
+      "Passed": 39
+    },
+    "mwFinal": {
+      "Passed": 1
+    },
+    "mwRead": {
+      "Passed": 2
+    },
+    "versionsUI": {
+      "Passed": 1
+    },
+    "over82": {
+      "Passed": 1
+    },
+    "after82": {
+      "Passed": 1
+    },
+    "versionsFinish": {
+      "Passed": 42
+    },
+    "handoffIn1": {
+      "Passed": 9,
+      "Failed": 1
+    },
+    "handoffRead": {
+      "Passed": 1
+    },
+    "handoffOut1": {
+      "Failed": 1
+    },
+    "handoffGuard": {
+      "Passed": 1
+    },
+    "offeredRetry-ui": {
+      "Failed": 1
+    },
+    "md1": {
+      "Passed": 1
+    },
+    "md2": {
+      "Passed": 1
+    },
+    "md3": {
+      "Passed": 1
+    },
+    "ms1": {
+      "Passed": 2
+    },
+    "ms2": {
+      "Failed": 2,
+      "Passed": 1
+    },
+    "mv1": {
+      "Passed": 2
+    },
+    "mLive": {
+      "Passed": 1
+    },
+    "mShare": {
+      "Passed": 1
+    },
+    "mn1": {
+      "Passed": 2
+    },
+    "mn2": {
+      "Passed": 6
+    },
+    "handoffIn2": {
+      "Passed": 9,
+      "Failed": 1
+    },
+    "handoffRead2": {
+      "Passed": 1
+    },
+    "handoffOut2": {
+      "Passed": 1
+    },
+    "handoffGuard2": {
+      "Passed": 1
+    },
+    "privacyUnit": {
+      "Passed": 13,
+      "Skipped": 1,
+      "Failed": 1
+    },
+    "privacyUI": {
+      "Passed": 2
+    },
+    "privacyAfter": {
+      "Passed": 1
+    },
+    "handoffIn3": {
+      "Passed": 10
+    },
+    "handoffGuard3": {
+      "Passed": 1
+    },
+    "importPairChecks": {
+      "Passed": 12
+    },
+    "msRetry": {
+      "Passed": 3
+    },
+    "mgRetry1": {
+      "Passed": 2
+    },
+    "mgRetry2": {
+      "Passed": 2
+    },
+    "mgRetry3": {
+      "Passed": 1
+    },
+    "foldersUI": {
+      "Passed": 7
+    },
+    "nativeFinal-ui": {
+      "Failed": 1
+    },
+    "compactPhoto": {
+      "Passed": 13
+    },
+    "preparePair17": {
+      "Passed": 1
+    },
+    "pairUI": {
+      "Passed": 1
+    },
+    "pairRead": {
+      "Passed": 3
+    },
+    "pairRoundtrip": {
+      "Passed": 1
+    },
+    "nativeRetry": {
+      "Passed": 1
+    },
+    "nativeRoundtrip": {
+      "Passed": 1
+    },
+    "shieldMechanics": {
+      "Passed": 38
+    },
+    "shieldControls": {
+      "Passed": 2
+    },
+    "codeEntry": {
+      "Passed": 2
+    },
+    "shareCodeRecheck": {
+      "Passed": 1
+    },
+    "shieldSwitch": {
+      "Passed": 1
+    },
+    "generalNew": {
+      "Passed": 281,
+      "Skipped": 17
+    },
+    "padSeed": {
+      "Passed": 1
+    },
+    "padControls": {
+      "Passed": 1
+    },
+    "scaleQuick": {
+      "Passed": 14
+    },
+    "padProtect": {
+      "Failed": 1
+    },
+    "scaleHeavy": {
+      "Passed": 1
+    },
+    "padBook": {
+      "Passed": 2,
+      "Failed": 1
+    },
+    "scaleUI": {
+      "Failed": 1
+    },
+    "scalePreserved": {
+      "Passed": 1
+    },
+    "generalScale": {
+      "Passed": 284,
+      "Skipped": 18
+    },
+    "mobileSetup": {
+      "Passed": 1
+    },
+    "mobileRestore": {
+      "Passed": 1
+    },
+    "mobileValidate": {
+      "Passed": 1
+    },
+    "scaleRetry": {
+      "Passed": 1
+    },
+    "mobileDelete": {
+      "Failed": 1
+    },
+    "shieldAdvanced": {
+      "Failed": 1,
+      "Passed": 1
+    },
+    "scaleAfterRetry": {
+      "Passed": 1
+    },
+    "mobileRecovered": {
+      "Passed": 1
+    },
+    "recoveryAgain": {
+      "Passed": 1
+    },
+    "padReaderSeed": {
+      "Passed": 1
+    },
+    "recoveryFinal": {
+      "Passed": 1
+    },
+    "hugeFinal": {
+      "Passed": 1
+    },
+    "padReaderRetry": {
+      "Failed": 2
+    },
+    "hugeNoCharge": {
+      "Passed": 1
+    },
+    "finalUnit": {
+      "Passed": 285,
+      "Skipped": 18
+    },
+    "interruptReturn": {
+      "Passed": 1
+    },
+    "updatedScreen": {
+      "Passed": 1
+    },
+    "recheckPacket": {
+      "Passed": 1
+    },
+    "offlineSavedSeed": {
+      "Passed": 1
+    },
+    "offlineSaved": {
+      "Failed": 1
+    },
+    "cleanPadSeed": {
+      "Passed": 1
+    },
+    "cleanPadProtect": {
+      "Failed": 1
+    },
+    "readVerification": {
+      "Passed": 7
+    },
+    "shieldSeed": {
+      "Passed": 1
+    },
+    "shieldFresh": {
+      "Passed": 2
+    },
+    "unitRevised": {
+      "Passed": 285,
+      "Skipped": 18
+    },
+    "filingSeed": {
+      "Passed": 1
+    },
+    "warmDuo": {
+      "Passed": 1
+    },
+    "readerFiles": {
+      "Passed": 1
+    },
+    "duoMatch": {
+      "Passed": 3
+    },
+    "passwordFresh": {
+      "Passed": 1
+    },
+    "navRepeat": {
+      "Passed": 2
+    },
+    "tenCore": {
+      "Passed": 1
+    },
+    "cnCancel": {
+      "Passed": 2
+    },
+    "localizedForm": {
+      "Passed": 1
+    },
+    "generateFinal": {
+      "Passed": 1
+    },
+    "stableSeed": {
+      "Passed": 1
+    },
+    "classicIcon": {
+      "Passed": 1
+    },
+    "stableReader": {
+      "Passed": 7
+    },
+    "classicAudio": {
+      "Passed": 1
+    },
+    "classicWrite": {
+      "Passed": 2,
+      "Failed": 1
+    },
+    "tabletMenu": {
+      "Passed": 4
+    },
+    "releaseUpgrade": {
+      "Passed": 1
+    },
+    "releaseOther": {
+      "Passed": 2
+    },
+    "measureUpgraded": {
+      "Passed": 1
+    },
+    "freeMixed": {
+      "Passed": 1
+    },
+    "ownerScope": {
+      "Passed": 1
+    },
+    "freeScoped": {
+      "Passed": 1
+    },
+    "restoreFailure": {
+      "Passed": 1
+    },
+    "inlinePhotos": {
+      "Passed": 2,
+      "Failed": 1
+    },
+    "tabletReading": {
+      "Passed": 6,
+      "Failed": 1
+    },
+    "richMore": {
+      "Failed": 1,
+      "Passed": 1
+    },
+    "richRepeat": {
+      "Failed": 1
+    },
+    "tabletActions": {
+      "Passed": 3
+    },
+    "combinedStress": {
+      "Passed": 11
+    },
+    "navUnits": {
+      "Passed": 285,
+      "Skipped": 18
+    },
+    "standardPL": {
+      "Passed": 1
+    },
+    "longPL": {
+      "Passed": 2
+    },
+    "padReadingFinal": {
+      "Passed": 6,
+      "Failed": 1
+    },
+    "signedAuth": {
+      "Failed": 1
+    },
+    "auditButtons": {
+      "Passed": 1
+    },
+    "diaryBack": {
+      "Passed": 2
+    },
+    "styleMix": {
+      "Passed": 2
+    },
+    "deepWriting": {
+      "Passed": 3
+    },
+    "turnPad": {
+      "Failed": 1
+    },
+    "regularWriting": {
+      "Passed": 5
+    },
+    "turnPhone": {
+      "Passed": 1
+    },
+    "verifyTen": {
+      "Passed": 1
+    },
+    "suiteFinal": {
+      "Passed": 285,
+      "Skipped": 19
+    },
+    "tenAuth": {
+      "Passed": 1
+    },
+    "padJumpAuto": {
+      "Failed": 1
+    },
+    "phoneJumpAuto": {
+      "Passed": 1
+    },
+    "extraFiles": {
+      "Passed": 1
+    },
+    "verifyCodePad": {
+      "Passed": 1
+    },
+    "sheetPDF": {
+      "Failed": 1
+    },
+    "sheetVideo": {
+      "Failed": 1
+    },
+    "sheetPhoto": {
+      "Passed": 1
+    },
+    "nestedPDF": {
+      "Failed": 2
+    },
+    "padJumpNew": {
+      "Passed": 1
+    },
+    "nestedVideo": {
+      "Failed": 1
+    },
+    "pickDocument": {
+      "Passed": 1
+    },
+    "padFitAll": {
+      "Passed": 7
+    },
+    "pickMovie": {
+      "Passed": 1
+    },
+    "coverDoc": {
+      "Passed": 2
+    },
+    "coverMovie": {
+      "Passed": 1
+    },
+    "finalUpgrade": {
+      "Passed": 1
+    },
+    "finalOther": {
+      "Passed": 2
+    },
+    "measureFinal": {
+      "Passed": 1
+    },
+    "newMixed": {
+      "Passed": 1
+    },
+    "newCards": {
+      "Passed": 1
+    },
+    "moveDraft": {
+      "Failed": 1
+    },
+    "freshSheets": {
+      "Failed": 2
+    },
+    "freshSwitch": {
+      "Failed": 2
+    },
+    "originRelease": {
+      "Passed": 1
+    },
+    "originGuest": {
+      "Passed": 1
+    },
+    "originVerify": {
+      "Passed": 1
+    },
+    "rotateDraft": {
+      "Passed": 1
+    },
+    "receivePDF": {
+      "Passed": 1
+    },
+    "receiveMovie": {
+      "Passed": 1
+    },
+    "backFromPDF": {
+      "Passed": 2
+    },
+    "backFromMovie": {
+      "Passed": 1
+    },
+    "navigationDuo": {
+      "Failed": 1
+    },
+    "categoryDuo": {
+      "Failed": 1
+    },
+    "candidatePDF": {
+      "Passed": 7
+    },
+    "duoCompact": {
+      "Failed": 1,
+      "Passed": 1
+    },
+    "candidateUnit": {
+      "Passed": 285,
+      "Skipped": 19
+    },
+    "duoWide": {
+      "Passed": 2
+    },
+    "duoReturn": {
+      "Failed": 1
+    },
+    "latestModel": {
+      "Passed": 1
+    },
+    "verifyModel": {
+      "Passed": 1
+    },
+    "releasePadJump": {
+      "Passed": 1
+    },
+    "wideReturn": {
+      "Failed": 1
+    },
+    "activeCompact": {
+      "Passed": 1
+    },
+    "activeWide": {
+      "Failed": 1
+    },
+    "checkedMixed": {
+      "Passed": 1
+    },
+    "checkedPhoto": {
+      "Passed": 1
+    },
+    "checkedSix": {
+      "Passed": 1
+    },
+    "historyUnit": {
+      "Passed": 286,
+      "Skipped": 19
+    },
+    "historyLarge": {
+      "Failed": 1
+    },
+    "historySmall": {
+      "Passed": 1
+    },
+    "historyActions": {
+      "Passed": 3
+    },
+    "historyWide": {
+      "Passed": 1
+    },
+    "histUpgrade": {
+      "Passed": 1
+    },
+    "histOther": {
+      "Passed": 2
+    },
+    "histRead": {
+      "Passed": 1
+    },
+    "earlyUpgrade": {
+      "Passed": 1
+    },
+    "earlyGuest": {
+      "Passed": 1
+    },
+    "earlyRead": {
+      "Passed": 1
+    },
+    "newPadJump": {
+      "Passed": 1
+    },
+    "releasedDiary": {
+      "Passed": 1
+    },
+    "demoPopulate": {
+      "Passed": 1
+    },
+    "writtenAgain": {
+      "Passed": 1
+    },
+    "demoEnglish": {
+      "Passed": 1
+    },
+    "demoChinese": {
+      "Passed": 1
+    },
+    "writingWithPhotos": {
+      "Failed": 1
+    },
+    "pinyinNative": {
+      "Passed": 1
+    },
+    "startMetric": {
+      "Passed": 1
+    },
+    "writtenPhotos": {
+      "Passed": 2
+    },
+    "priceSeed": {
+      "Passed": 1
+    },
+    "priceReady": {
+      "Passed": 1
+    },
+    "priceStored": {
+      "Passed": 1
+    },
+    "priceOriginals": {
+      "Passed": 1
+    },
+    "pricePacket": {
+      "Failed": 1
+    },
+    "priceFree": {
+      "Passed": 1
+    },
+    "priceFinal": {
+      "Passed": 1
+    },
+    "photoPresence": {
+      "Passed": 1
+    },
+    "packetOwnFolder": {
+      "Passed": 1
+    },
+    "packetReadAgain": {
+      "Passed": 1
+    },
+    "openCloseSeed": {
+      "Passed": 1
+    },
+    "groupedFile": {
+      "Passed": 1
+    },
+    "groupedNames": {
+      "Passed": 1
+    },
+    "groupedUnit": {
+      "Passed": 286,
+      "Skipped": 19
+    },
+    "batchDirect": {
+      "Passed": 1
+    },
+    "openCloseFind": {
+      "Failed": 1
+    },
+    "batchJump": {
+      "Passed": 1
+    },
+    "openCloseDraft": {
+      "Failed": 1
+    },
+    "openCloseSelect": {
+      "Failed": 1
+    },
+    "openCloseDiary": {
+      "Failed": 1
+    },
+    "distinctLaunch": {
+      "Passed": 2
+    },
+    "batchDiary": {
+      "Passed": 1
+    },
+    "repeatLanguages": {
+      "Passed": 1
+    },
+    "hingeSet": {
+      "Failed": 1
+    },
+    "batchUpgrade": {
+      "Passed": 1
+    },
+    "batchOther": {
+      "Passed": 2
+    },
+    "batchRead": {
+      "Passed": 1
+    },
+    "hubFind": {
+      "Passed": 1
+    },
+    "batchEarlyUpgrade": {
+      "Passed": 1
+    },
+    "hubDraft": {
+      "Failed": 1
+    },
+    "batchEarlyGuest": {
+      "Passed": 1
+    },
+    "batchEarlyRead": {
+      "Passed": 1
+    },
+    "hubDraftSaved": {
+      "Passed": 1
+    },
+    "hubSelection": {
+      "Passed": 1
+    },
+    "hubDiary": {
+      "Passed": 1
+    },
+    "liveDiary": {
+      "Passed": 1
+    },
+    "liveSelection": {
+      "Passed": 1
+    },
+    "liveDraft": {
+      "Passed": 1
+    },
+    "liveFind": {
+      "Passed": 1
+    }
+  }
+}
