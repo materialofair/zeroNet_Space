@@ -8,6 +8,8 @@ final class MultilingualUITests: XCTestCase {
             throw XCTSkip("Vault setup/navigation requires a signed test app with Keychain access. Production signing is unchanged; unsigned resource and initial-screen tests run separately.")
         }
         let cases: [(String, String, String, String, String, String, String, String)] = [
+            ("en", "Enter password", "Re-enter password", "Enter password", "Unlock", "Settings", "Media", "Restore Purchases"),
+            ("zh-Hans", "输入密码", "再次输入密码", "请输入密码", "解锁", "设置", "影音", "恢复购买"),
             ("zh-Hant", "輸入密碼", "再次輸入密碼", "請輸入密碼", "解鎖", "設定", "影音", "恢復購買"),
             ("ja", "パスワードを入力", "パスワードを再入力", "パスワードを入力", "解除", "設定", "メディア", "購入を復元"),
             ("pl", "Wpisz hasło", "Wpisz hasło ponownie", "Wpisz hasło", "Odblokuj", "Ustawienia", "Multimedia", "Odtwórz zakupy"),
@@ -31,14 +33,14 @@ final class MultilingualUITests: XCTestCase {
                 XCTAssertTrue(app.secureTextFields[login].waitForExistence(timeout: 5))
                 app.secureTextFields[login].tap()
                 app.secureTextFields[login].typeText(password)
-                app.buttons[unlock].tap()
+                app.buttons[unlock].tapWhenStable()
             }
             XCTAssertTrue(app.tabBars.buttons[settings].waitForExistence(timeout: 10))
             XCTAssertTrue(app.tabBars.buttons[media].exists)
             app.tabBars.buttons[settings].tap()
             let restoreButton = app.buttons[restore]
-            for _ in 0..<5 where !restoreButton.exists { app.swipeUp() }
-            XCTAssertTrue(restoreButton.exists, "Missing restore purchase UI in \(language)")
+            for _ in 0..<5 where !restoreButton.isHittable { app.swipeUp() }
+            XCTAssertTrue(restoreButton.isHittable, "Unreachable restore purchase UI in \(language)")
             let screenshot = XCTAttachment(screenshot: app.screenshot())
             screenshot.name = "Space \(language) Settings"
             screenshot.lifetime = .keepAlways
@@ -51,6 +53,8 @@ final class MultilingualUITests: XCTestCase {
     func testAllLanguagesInitialPasswordValidation() throws {
         continueAfterFailure = false
         let cases: [(String, String, String, String, String, String, String)] = [
+            ("en", "Set Password", "Enter password", "Re-enter password", "Passwords do not match", "Finish Setup", "Passwords do not match."),
+            ("zh-Hans", "设置密码", "输入密码", "再次输入密码", "密码不一致", "完成设置", "两次输入的密码不一致。"),
             ("zh-Hant", "設定密碼", "輸入密碼", "再次輸入密碼", "密碼不一致", "完成設定", "兩次輸入的密碼不一致。"),
             ("ja", "パスワードを設定", "パスワードを入力", "パスワードを再入力", "パスワードが一致しません", "設定を完了", "パスワードが一致しません。"),
             ("pl", "Ustaw hasło", "Wpisz hasło", "Wpisz hasło ponownie", "Hasła nie są zgodne", "Zakończ konfigurację", "Hasła nie są zgodne."),

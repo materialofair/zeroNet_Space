@@ -175,7 +175,10 @@ private struct PDFPageEntry: View {
                 TextField("1–\(pageCount)", text: $input)
                     .accessibilityLabel(String(localized: "pdfReader.goToPage"))
                     .accessibilityIdentifier("pdf.jumpField")
-                    .keyboardType(.numberPad)
+                    // iPad's floating number pad can intercept the sheet's
+                    // Done and Cancel actions. Keep digits on the main keyboard.
+                    .keyboardType(UIDevice.current.userInterfaceIdiom == .pad ? .numbersAndPunctuation : .numberPad)
+                    .submitLabel(.done)
                     .focused($focused)
                     .onSubmit(confirm)
             }

@@ -35,13 +35,24 @@ final class PDFReaderUITests: XCTestCase {
         assertPage(2, of: 6, in: app)
         app.buttons["pdf.pageIndicator"].tap()
         let field = app.textFields["pdf.jumpField"], confirm = app.buttons["pdf.jumpConfirm"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        func focusPageField() {
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            // The sheet focuses its field automatically. A second tap on iPad
+            // can present a floating number pad above the existing keyboard.
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 6))
+            } else {
+                field.tap()
+            }
+        }
+        focusPageField()
         XCTAssertFalse(confirm.isEnabled)
-        field.tap()
         field.typeText("9")
         XCTAssertFalse(confirm.isEnabled)
         field.typeText(XCUIKeyboardKey.delete.rawValue + "6")
-        confirm.tap()
+        XCTAssertTrue(confirm.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        confirm.tapWhenStable()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 6))
         assertPage(6, of: 6, in: app)
         XCTAssertFalse(next.isEnabled)
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -55,14 +66,17 @@ final class PDFReaderUITests: XCTestCase {
 
         XCUIDevice.shared.orientation = .portrait
         app.buttons["pdf.pageIndicator"].tap()
-        field.tap()
+        focusPageField()
         field.typeText("3")
-        app.buttons["pdf.jumpCancel"].tap()
+        app.buttons["pdf.jumpCancel"].tapWhenStable()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 6))
         assertPage(6, of: 6, in: app)
         app.buttons["pdf.pageIndicator"].tap()
-        field.tap()
+        focusPageField()
         field.typeText("1")
-        confirm.tap()
+        XCTAssertTrue(confirm.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        confirm.tapWhenStable()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 6))
         assertPage(1, of: 6, in: app)
         let origin = app.coordinate(withNormalizedOffset: .zero)
         let contentTop = app.buttons["vault.preview.close"].frame.maxY
@@ -193,14 +207,17 @@ final class PDFReaderUITests: XCTestCase {
         let password = app.secureTextFields["Enter password"]
         XCTAssertTrue(password.waitForExistence(timeout: 10), app.debugDescription)
         password.tap()
-        password.typeText("AudioUITest-7391")
-        app.buttons["Unlock"].tap()
+        // On compact screens the keyboard can cover Unlock. Also exercise
+        // the visible iPad control without racing the keyboard return event.
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        password.typeText("AudioUITest-7391" + (pad ? "" : "\n"))
+        if pad { app.buttons["Unlock"].tapWhenStable() }
         let sidebarFiles = app.buttons["vault.category.2"]
         let tabFiles = app.buttons["Files"].firstMatch
         if sidebarFiles.waitForExistence(timeout: 2), sidebarFiles.isHittable {
             sidebarFiles.tap()
         } else {
-            XCTAssertTrue(tabFiles.waitForExistence(timeout: 10))
+            XCTAssertTrue(tabFiles.waitForExistence(timeout: 10), app.debugDescription)
             tabFiles.tap()
         }
     }
