@@ -9,6 +9,14 @@
 import SwiftData
 import SwiftUI
 
+extension ModelConfiguration {
+    /// Adding the inbox entitlement must not move an existing owner's default.store
+    /// into the extension's App Group, or make the vault part of CloudKit.
+    static func privateVault(schema: Schema) -> ModelConfiguration {
+        ModelConfiguration(schema: schema, groupContainer: .none, cloudKitDatabase: .none)
+    }
+}
+
 @main
 struct Private_AlbumApp: App {
 
@@ -29,7 +37,7 @@ struct Private_AlbumApp: App {
             VaultFolder.self,
             VaultTrashItem.self,
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let modelConfiguration = ModelConfiguration.privateVault(schema: schema)
 
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])

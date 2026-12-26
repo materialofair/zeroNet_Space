@@ -60,7 +60,7 @@ final class PDFReaderTests: XCTestCase {
         }
 
         let schema = Schema([MediaItem.self, SecretNote.self, VaultFolder.self])
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = db.mainContext
         let multi = makePDF(pages: 6)
         let single = makePDF(pages: 1)

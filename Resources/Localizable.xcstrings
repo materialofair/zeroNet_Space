@@ -556,6 +556,126 @@
         "id": {"stringUnit": {"state": "translated", "value": "Rekam video"}}
       }
     },
+    "inbox.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The item or inbox settings changed. Check the inbox and try again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "文件或收件箱设置已变更。请检查收件箱后重试。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "檔案或收件匣設定已變更。請檢查收件匣後重試。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "項目または受信箱の設定が変わりました。確認して再度お試しください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Objekt oder Einstellungen geändert. Prüfe den Eingang und versuche es erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "L’élément ou les réglages ont changé. Vérifiez la boîte et réessayez."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Han cambiado el elemento o los ajustes. Revisa la bandeja y vuelve a intentarlo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O item ou os ajustes mudaram. Confira a caixa de entrada e tente novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Plik lub ustawienia uległy zmianie. Sprawdź skrzynkę i spróbuj ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Item atau pengaturan berubah. Periksa kotak masuk dan coba lagi."}}
+      }
+    },
+    "inbox.disabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Open SealedPocket as the owner. Turn on Share Inbox in Settings, then share again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请主人解锁 SealedPocket，在「设置」里开启「分享收件箱」后重新分享。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請擁有者解鎖 SealedPocket，在「設定」開啟「分享收件匣」後重新分享。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "所有者としてSealedPocketのロックを解除し、設定の「共有受信箱」をオンにしてからもう一度共有してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Öffne SealedPocket als Eigentümer und aktiviere den Freigabe-Eingang in den Einstellungen. Teile dann erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déverrouillez SealedPocket en tant que propriétaire et activez la boîte de réception dans Réglages. Relancez le partage."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Abre SealedPocket como propietario, activa la bandeja de entrada en Ajustes y vuelve a compartir."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Abra o SealedPocket como proprietário, ative a caixa de entrada nos Ajustes e compartilhe novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Otwórz SealedPocket jako właściciel. Włącz skrzynkę odbiorczą w Ustawieniach i udostępnij ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buka SealedPocket sebagai pemilik. Aktifkan Kotak masuk di Pengaturan, lalu bagikan lagi."}}
+      }
+    },
+    "inbox.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Inbox full. Import or discard pending items in SealedPocket, then try again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "收件箱空间不足。请先在 SealedPocket 导入或丢弃待处理项目，再试一次。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "收件匣空間不足。請在 SealedPocket 匯入或丟棄待處理項目後重試。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "受信箱がいっぱいです。SealedPocketで項目を読み込むか破棄してから再度お試しください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Eingang voll. Importiere oder verwerfe ausstehende Objekte in SealedPocket und versuche es erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Boîte pleine. Importez ou supprimez les éléments en attente dans SealedPocket et réessayez."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Bandeja llena. Importa o descarta los elementos pendientes en SealedPocket e inténtalo de nuevo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Caixa cheia. Importe ou descarte os itens pendentes no SealedPocket e tente novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Skrzynka jest pełna. Zaimportuj lub odrzuć oczekujące elementy w SealedPocket i spróbuj ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kotak masuk penuh. Impor atau buang item tertunda di SealedPocket lalu coba lagi."}}
+      }
+    },
+    "inbox.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "This encrypted item couldn’t be verified. Share the original again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "无法验证这份加密文件。请重新分享原件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "無法驗證這份加密檔案。請重新分享原檔。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化された項目を検証できません。元のファイルを再度共有してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Das verschlüsselte Objekt konnte nicht geprüft werden. Teile das Original erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Impossible de vérifier cet élément chiffré. Partagez à nouveau l’original."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se ha podido verificar el elemento cifrado. Vuelve a compartir el original."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não foi possível verificar este item criptografado. Compartilhe o original novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie można zweryfikować zaszyfrowanego pliku. Udostępnij ponownie oryginał."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Item terenkripsi ini tidak dapat diverifikasi. Bagikan file asli lagi."}}
+      }
+    },
+    "inbox.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Share up to 10 files at a time, up to 500 MB each."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "一次最多分享 10 个文件，每个文件最大 500 MB。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "一次最多分享 10 個檔案，每個檔案最大 500 MB。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "一度に10ファイル、各500 MBまで共有できます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bis zu 10 Dateien pro Freigabe und 500 MB pro Datei."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Partagez jusqu’à 10 fichiers à la fois de 500 Mo chacun maximum."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comparte hasta 10 archivos a la vez, de 500 MB cada uno como máximo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Compartilhe até 10 arquivos por vez, com até 500 MB cada."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Udostępnij maksymalnie 10 plików po 500 MB naraz."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bagikan hingga 10 file sekaligus, maksimal 500 MB per file."}}
+      }
+    },
+    "inbox.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Share Inbox"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "分享收件箱"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "分享收件匣"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "共有受信箱"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Freigabe-Eingang"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Boîte de réception"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Bandeja de entrada"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Caixa de entrada"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Skrzynka odbiorcza"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kotak masuk"}}
+      }
+    },
+    "inbox.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The Share Inbox isn’t available in this installation."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "当前安装版本无法使用分享收件箱。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "目前安裝的版本無法使用分享收件匣。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このインストールでは共有受信箱を利用できません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Der Freigabe-Eingang ist in dieser Installation nicht verfügbar."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La boîte de réception n’est pas disponible dans cette installation."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La bandeja de entrada no está disponible en esta instalación."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A caixa de entrada não está disponível nesta instalação."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Skrzynka odbiorcza jest niedostępna w tej instalacji."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kotak masuk tidak tersedia pada instalasi ini."}}
+      }
+    },
+    "inbox.unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The source didn’t provide a readable file. Try importing from Photos or Files."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "来源没有提供可读取的文件。请改从“照片”或“文件”导入。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "來源並未提供可讀取的檔案。請改從「照片」或「檔案」匯入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "元のファイルを読み込めません。「写真」または「ファイル」から読み込んでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Keine lesbare Datei erhalten. Versuche den Import aus „Fotos“ oder „Dateien“."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun fichier lisible reçu. Essayez l’import depuis Photos ou Fichiers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "El origen no proporcionó un archivo legible. Intenta importarlo desde Fotos o Archivos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nenhum arquivo legível recebido. Tente importar do Fotos ou Arquivos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie otrzymano pliku, który można odczytać. Spróbuj importu ze Zdjęć lub Plików."}},
+        "id": {"stringUnit": {"state": "translated", "value": "File sumber tidak dapat dibaca. Coba impor dari Foto atau File."}}
+      }
+    },
     "live.copyWarning": {
       "extractionState": "manual",
       "localizations": {
@@ -1019,6 +1139,201 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "Privacidade e dados"}},
         "pl": {"stringUnit": {"state": "translated", "value": "Prywatność i dane"}},
         "id": {"stringUnit": {"state": "translated", "value": "Privasi dan data"}}
+      }
+    },
+    "tray.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Discard selected copies"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "丢弃所选副本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "丟棄所選副本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択したコピーを破棄"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopien verwerfen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Supprimer les copies"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Descartar copias"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Descartar cópias"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odrzuć wybrane kopie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buang salinan terpilih"}}
+      }
+    },
+    "tray.discardHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "This permanently removes the selected inbox copies. Files in your vault and in other apps stay unchanged."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "收件箱里的所选副本将永久删除，保险库和其他应用中的文件不受影响。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "收件匣的所選副本將永久刪除，保險庫和其他 App 的檔案不受影響。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "受信箱の選択したコピーを完全に削除します。保管庫やほかのアプリ内のファイルには影響しません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die ausgewählten Kopien werden dauerhaft aus dem Eingang gelöscht. Dateien im Tresor und anderen Apps bleiben erhalten."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les copies sélectionnées seront supprimées définitivement de la boîte. Les fichiers du coffre et des autres apps resteront intacts."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Las copias seleccionadas se eliminarán de la bandeja de forma permanente. La caja fuerte y otras apps no se verán afectadas."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "As cópias selecionadas serão apagadas permanentemente da caixa de entrada. Os arquivos do cofre e de outros apps permanecerão intactos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybrane kopie zostaną trwale usunięte ze skrzynki. Pliki w sejfie i innych aplikacjach nie ulegną zmianie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan yang dipilih akan dihapus permanen dari kotak masuk. File di brankas dan aplikasi lain tetap utuh."}}
+      }
+    },
+    "tray.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No pending files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "暂无待处理文件"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "沒有待處理檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "未処理のファイルはありません"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Keine ausstehenden Dateien"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun fichier en attente"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No hay archivos pendientes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nenhum arquivo pendente"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak oczekujących plików"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tidak ada file tertunda"}}
+      }
+    },
+    "tray.enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Receive from other apps"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "允许从其他应用接收"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "允許從其他 App 接收"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ほかのアプリから受信"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Aus anderen Apps empfangen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Recevoir d’autres apps"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Recibir de otras apps"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Receber de outros apps"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odbieraj z innych aplikacji"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Terima dari aplikasi lain"}}
+      }
+    },
+    "tray.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Review files shared from other apps before import."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "先核对其他应用发来的文件，再选择导入。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "先確認其他 App 傳來的檔案，再選擇匯入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ほかのアプリから共有されたファイルを確認して読み込みます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dateien aus anderen Apps vor dem Import prüfen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifiez les fichiers partagés par d’autres apps avant l’import."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Revisa los archivos compartidos desde otras apps antes de importarlos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Confira arquivos de outros apps antes de importar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź pliki z innych aplikacji przed importem."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tinjau file dari aplikasi lain sebelum mengimpor."}}
+      }
+    },
+    "tray.how": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "In Photos or Files, choose Share › SealedPocket. If it’s missing, open More. Unlock here to choose which files to keep."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在“照片”或“文件”里点「分享 › SealedPocket」。没看到时可在「更多」中查找。解锁后在这里选择要保留的文件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在「照片」或「檔案」點選「分享 › SealedPocket」。若沒看到，請在「更多」中尋找。解鎖後在這裡選擇要保留的檔案。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "「写真」や「ファイル」から「共有 › SealedPocket」を選びます。見つからない場合は「その他」を開いてください。解除後にここで読み込むファイルを選べます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Wähle in „Fotos“ oder „Dateien“ Teilen › SealedPocket. Fehlt die App, tippe auf „Mehr“. Wähle nach dem Entsperren hier die gewünschten Dateien."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Dans Photos ou Fichiers, choisissez Partager › SealedPocket ou ouvrez « Plus ». Déverrouillez ici pour choisir les fichiers à conserver."}},
+        "es": {"stringUnit": {"state": "translated", "value": "En Fotos o Archivos, selecciona Compartir › SealedPocket. Si no aparece, abre Más. Desbloquea aquí para elegir qué guardar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Em Fotos ou Arquivos, selecione Compartilhar › SealedPocket. Se não aparecer, abra Mais. Desbloqueie aqui para escolher o que guardar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "W Zdjęciach lub Plikach wybierz Udostępnij › SealedPocket. Jeśli nie widzisz aplikacji, otwórz Więcej. Po odblokowaniu wybierz pliki do zachowania."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Di Foto atau File, pilih Bagikan › SealedPocket. Jika tidak ada, buka Lainnya. Buka kunci untuk memilih file yang disimpan."}}
+      }
+    },
+    "tray.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Import selected files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "导入所选文件"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "匯入所選檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "選択したファイルを読み込む"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auswahl importieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Importer la sélection"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Importar selección"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Importar seleção"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Importuj zaznaczone pliki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Impor file yang dipilih"}}
+      }
+    },
+    "tray.imported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Already imported"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已导入"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已匯入"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "読み込み済み"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bereits importiert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déjà importé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ya importado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Já importado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Już zaimportowano"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sudah diimpor"}}
+      }
+    },
+    "tray.pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Stop receiving new files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "停止接收新文件"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "停止接收新檔案"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "新しいファイルの受信を停止"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Empfang neuer Dateien stoppen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Arrêter de recevoir de nouveaux fichiers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Dejar de recibir archivos nuevos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Parar de receber novos arquivos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wstrzymaj odbieranie nowych plików"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Berhenti menerima file baru"}}
+      }
+    },
+    "tray.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Share Inbox · %d pending"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "分享收件箱 · %d 项待处理"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "分享收件匣 · %d 個項目待處理"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "共有受信箱 · 未処理%d件"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Freigabe-Eingang · %d ausstehend"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Boîte de réception · %d en attente"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Bandeja · %d pendientes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Caixa de entrada · %d pendentes"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Skrzynka · oczekujące elementy · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kotak masuk · %d tertunda"}}
+      }
+    },
+    "tray.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Imported into the vault · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已存入保险库 %d 项"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已存入保險庫 %d 個項目"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保管庫に%d件読み込みました"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Im Tresor gespeichert · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Dans le coffre · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guardados en la caja fuerte · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvos no cofre · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisano w sejfie · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Disimpan di brankas · %d"}}
+      }
+    },
+    "tray.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The encrypted inbox holds up to 100 files or 1 GB on this device. Pending files stay when receiving is off. They use no vault slots and aren’t in backups. Import before removing the app."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密收件箱仅在本机保留，最多 100 项、合计 1 GB。关闭接收会保留待处理文件。它们不占保险库名额，也不随保险库备份。卸载前请先导入。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "加密收件匣僅存於本機，最多 100 個項目、合計 1 GB。關閉接收後仍保留待處理檔案。這些檔案不占保險庫名額，也不會隨保險庫備份。移除 App 前請先匯入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化受信箱はこの端末内のみで最大100件、合計1 GBです。受信をオフにしても未処理のファイルは残ります。保管庫の件数やバックアップには含まれません。アプリを削除する前に読み込んでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verschlüsselter Eingang auf diesem Gerät für bis zu 100 Dateien und 1 GB. Ausstehende Dateien bleiben beim Ausschalten erhalten, belegen keine Tresorplätze und werden nicht gesichert. Vor dem Löschen der App importieren."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La boîte chiffrée est limitée à 100 fichiers et 1 Go sur cet appareil. Les fichiers en attente restent après désactivation, sans utiliser de place dans le coffre ni figurer dans les sauvegardes. Importez-les avant de supprimer l’app."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Bandeja cifrada local de hasta 100 archivos y 1 GB. Al desactivar la recepción se conservan los pendientes. No cuentan para el límite ni se incluyen en las copias de seguridad. Impórtalos antes de eliminar la app."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Caixa criptografada local de até 100 arquivos e 1 GB. Desativar o recebimento preserva os pendentes. Eles não usam a cota nem entram no backup. Importe antes de apagar o app."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zaszyfrowana skrzynka na urządzeniu mieści 100 plików do 1 GB łącznie. Wyłączenie odbioru zachowuje oczekujące pliki. Nie zajmują limitu sejfu ani nie trafiają do kopii zapasowej. Zaimportuj je przed usunięciem aplikacji."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kotak masuk terenkripsi di perangkat ini menampung hingga 100 file atau 1 GB. Menonaktifkan penerimaan tidak membuang file tertunda. File ini tidak memakai kuota dan tidak dicadangkan. Impor sebelum menghapus aplikasi."}}
+      }
+    },
+    "tray.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Deselect unreadable or already imported files to continue."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请先取消选择无法读取或已导入的文件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請先取消選取無法讀取或已匯入的檔案。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "読み込めない項目や読み込み済みの項目の選択を解除してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Wähle unlesbare oder bereits importierte Dateien ab."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désélectionnez les fichiers illisibles ou déjà importés."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desmarca los archivos ilegibles o ya importados."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desmarque arquivos ilegíveis ou já importados."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odznacz pliki nieczytelne lub już zaimportowane."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Batalkan pilihan file yang tak terbaca atau sudah diimpor."}}
       }
     },
     "visual.animals": {

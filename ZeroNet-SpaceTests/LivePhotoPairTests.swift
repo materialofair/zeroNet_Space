@@ -139,7 +139,7 @@ final class LivePhotoPairTests: XCTestCase {
         let expected = URL.documentsDirectory.appendingPathComponent("ExpectedLive", isDirectory: true)
         let source = try ["Horizon.jpg", "Horizon.mov"].map { try Data(contentsOf: expected.appendingPathComponent($0)) }
         let schema = RecoveryFixture.schema
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let key = try KeychainService.shared.retrieveDataPassword(using: "Fictional-bay-4821")
         let library = OwnerLibrary(container: db, resources: .owner) { key }
         let vault = try library.inventory()

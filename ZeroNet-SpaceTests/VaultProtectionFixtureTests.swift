@@ -15,7 +15,7 @@ final class VaultProtectionFixtureTests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-20-Limit")
         let credentials = KeychainService.shared
         let schema = RecoveryFixture.schema
-        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = model.mainContext
         context.autosaveEnabled = false
         try XCTSkipUnless(!credentials.isPasswordSet() && (try ImportQuota(in: context).used) == 0,
@@ -35,7 +35,7 @@ final class VaultProtectionFixtureTests: XCTestCase {
     func testReadPartialRestoreAtLimit() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-20-Limit")
         let schema = RecoveryFixture.schema
-        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = model.mainContext
         let key = try KeychainService.shared.retrieveDataPassword(using: receiver)
         XCTAssertEqual(try ImportQuota(in: context).used, AppConstants.freeImportLimit)
@@ -58,7 +58,7 @@ final class VaultProtectionFixtureTests: XCTestCase {
         try XCTSkipUnless(["SealedPocket-20-Receiver", "SealedPocket-20-Welcome"].contains(device))
         let credentials = KeychainService.shared
         let schema = RecoveryFixture.schema
-        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         XCTAssertEqual(try model.mainContext.fetchCount(FetchDescriptor<MediaItem>()), 0)
         XCTAssertEqual(try model.mainContext.fetchCount(FetchDescriptor<SecretNote>()), 0)
         XCTAssertEqual(try model.mainContext.fetchCount(FetchDescriptor<VaultFolder>()), 0)
@@ -74,7 +74,7 @@ final class VaultProtectionFixtureTests: XCTestCase {
         let receiving = device != "SealedPocket-20-Protection"
         let key = try KeychainService.shared.retrieveDataPassword(using: receiving ? receiver : "Sample-Protection-20")
         let schema = RecoveryFixture.schema
-        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = model.mainContext
         let media = try context.fetch(FetchDescriptor<MediaItem>())
         let folders = try context.fetch(FetchDescriptor<VaultFolder>())
@@ -134,7 +134,7 @@ final class VaultProtectionFixtureTests: XCTestCase {
         let configured = credentials.isPasswordSet()
         try XCTSkipUnless(!configured || credentials.verifyPassword(owner))
         let schema = RecoveryFixture.schema
-        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let model = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = model.mainContext
         context.autosaveEnabled = false
         let files = try context.fetchCount(FetchDescriptor<MediaItem>())

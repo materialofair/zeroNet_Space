@@ -15,7 +15,7 @@ final class VaultSearchFixtureTests: XCTestCase {
         try XCTSkipUnless(!configured || keychain.verifyPassword(login), "Requires the synthetic search vault")
 
         let schema = Schema([MediaItem.self, SecretNote.self, VaultFolder.self])
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = db.mainContext
         context.autosaveEnabled = false
         let mediaCount = try context.fetchCount(FetchDescriptor<MediaItem>())

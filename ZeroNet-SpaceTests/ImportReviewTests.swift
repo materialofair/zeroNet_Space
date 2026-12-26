@@ -76,7 +76,7 @@ final class ImportReviewTests: XCTestCase {
             key = try keychain.savePassword(login)
         }
         let schema = Schema([MediaItem.self, SecretNote.self, VaultFolder.self])
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = db.mainContext
         try XCTSkipUnless(context.fetchCount(FetchDescriptor<MediaItem>()) == 0, "Use a fresh quota simulator")
         for index in 0..<74 {

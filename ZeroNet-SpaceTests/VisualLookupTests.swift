@@ -121,7 +121,7 @@ final class VisualLookupTests: XCTestCase {
     func testPrepareVisualLibrary() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Plus-Scenes")
         let schema = RecoveryFixture.schema
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = db.mainContext
         let service = KeychainService.shared
         let login = "Fictional-bay-4821"

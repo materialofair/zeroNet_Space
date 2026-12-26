@@ -10,6 +10,7 @@
 		A71000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A71000000000000000000004 /* InfoPlist.strings */; };
 		40B133EF2ECA009700B54115 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 40B133EE2ECA009700B54115 /* Localizable.xcstrings */; };
 		40B133F92ECAAC0A00B54115 /* Products.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 40B133F82ECAAC0A00B54115 /* Products.storekit */; };
+		AC2000000000000000000001 /* SealedPocketShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AC2000000000000000000002 /* SealedPocketShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,7 +28,28 @@
 			remoteGlobalIDString = 405590592EBB867900944275;
 			remoteInfo = "ZeroNet-Space";
 		};
+		AC2000000000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 405590522EBB867900944275 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC2000000000000000000008;
+			remoteInfo = SealedPocketShare;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AC2000000000000000000009 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AC2000000000000000000001 /* SealedPocketShare.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A71000000000000000000002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Resources/en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -45,6 +67,9 @@
 		A7100000000000000000000A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "Resources/es.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		A7100000000000000000000B /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "Resources/pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		A7100000000000000000000C /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "id"; path = "Resources/id.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		AC2000000000000000000002 /* SealedPocketShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SealedPocketShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC2000000000000000000003 /* ShareGroup.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Resources/ShareGroup.entitlements; sourceTree = "<group>"; };
+		AC2000000000000000000004 /* Share-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Resources/Share-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -61,6 +86,16 @@
 		405590762EBB867B00944275 /* ZeroNet-SpaceUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "ZeroNet-SpaceUITests";
+			sourceTree = "<group>";
+		};
+		AC2000000000000000000005 /* SharedInbox */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedInbox;
+			sourceTree = "<group>";
+		};
+		AC2000000000000000000006 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShareExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -87,6 +122,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC200000000000000000000C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -96,6 +138,10 @@
 				40B133F82ECAAC0A00B54115 /* Products.storekit */,
 				40B133EE2ECA009700B54115 /* Localizable.xcstrings */,
 				A71000000000000000000004 /* InfoPlist.strings */,
+				AC2000000000000000000003 /* ShareGroup.entitlements */,
+				AC2000000000000000000004 /* Share-Info.plist */,
+				AC2000000000000000000005 /* SharedInbox */,
+				AC2000000000000000000006 /* ShareExtension */,
 				4055905C2EBB867900944275 /* ZeroNet-Space */,
 				4055906C2EBB867B00944275 /* ZeroNet-SpaceTests */,
 				405590762EBB867B00944275 /* ZeroNet-SpaceUITests */,
@@ -107,6 +153,7 @@
 			isa = PBXGroup;
 			children = (
 				4055905A2EBB867900944275 /* 零网络空间.app */,
+				AC2000000000000000000002 /* SealedPocketShare.appex */,
 				405590692EBB867B00944275 /* ZeroNet-SpaceTests.xctest */,
 				405590732EBB867B00944275 /* ZeroNet-SpaceUITests.xctest */,
 			);
@@ -127,12 +174,15 @@
 				405590562EBB867900944275 /* Sources */,
 				405590572EBB867900944275 /* Frameworks */,
 				405590582EBB867900944275 /* Resources */,
+				AC2000000000000000000009 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AC200000000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				AC2000000000000000000005 /* SharedInbox */,
 				4055905C2EBB867900944275 /* ZeroNet-Space */,
 			);
 			name = "ZeroNet-Space";
@@ -188,6 +238,27 @@
 			productReference = 405590732EBB867B00944275 /* ZeroNet-SpaceUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AC2000000000000000000008 /* SealedPocketShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC200000000000000000000E /* Build configuration list for PBXNativeTarget "SealedPocketShare" */;
+			buildPhases = (
+				AC200000000000000000000A /* Sources */,
+				AC200000000000000000000C /* Frameworks */,
+				AC200000000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AC2000000000000000000005 /* SharedInbox */,
+				AC2000000000000000000006 /* ShareExtension */,
+			);
+			name = SealedPocketShare;
+			productName = SealedPocketShare;
+			productReference = AC2000000000000000000002 /* SealedPocketShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -235,6 +306,7 @@
 			projectRoot = "";
 			targets = (
 				405590592EBB867900944275 /* ZeroNet-Space */,
+				AC2000000000000000000008 /* SealedPocketShare */,
 				405590682EBB867B00944275 /* ZeroNet-SpaceTests */,
 				405590722EBB867B00944275 /* ZeroNet-SpaceUITests */,
 			);
@@ -266,6 +338,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC200000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -290,6 +369,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC200000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -302,6 +388,11 @@
 			isa = PBXTargetDependency;
 			target = 405590592EBB867900944275 /* ZeroNet-Space */;
 			targetProxy = 405590742EBB867B00944275 /* PBXContainerItemProxy */;
+		};
+		AC200000000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC2000000000000000000008 /* SealedPocketShare */;
+			targetProxy = AC2000000000000000000007 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -433,6 +524,7 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Paper AppIcon-Calculator AppIcon-Pebble AppIcon-Ruler";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/ShareGroup.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 34;
@@ -478,6 +570,7 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Paper AppIcon-Calculator AppIcon-Pebble AppIcon-Ruler";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/ShareGroup.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 34;
@@ -601,6 +694,66 @@
 			};
 			name = Release;
 		};
+		AC200000000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Resources/ShareGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 34;
+				DEVELOPMENT_TEAM = MB2PNFT9L9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Resources/Share-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.zeronetspace.unlimited-imports.Share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		AC2000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Resources/ShareGroup.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 34;
+				DEVELOPMENT_TEAM = MB2PNFT9L9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Resources/Share-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.zeronetspace.unlimited-imports.Share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -636,6 +789,15 @@
 			buildConfigurations = (
 				405590842EBB867B00944275 /* Debug */,
 				405590852EBB867B00944275 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC200000000000000000000E /* Build configuration list for PBXNativeTarget "SealedPocketShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC200000000000000000000F /* Debug */,
+				AC2000000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

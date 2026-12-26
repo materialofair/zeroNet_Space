@@ -57,6 +57,51 @@ final class OwnerConvenienceUITests: XCTestCase {
         password.typeText(example + "\n")
     }
 
+    func testSystemPhotosRequiresShareInboxOptIn() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Share")
+        let host = systemPhoto()
+        openExtension(in: host)
+        XCTAssertTrue(host.staticTexts["receive.message"].firstMatch.waitForExistence(timeout: 10), host.debugDescription)
+        XCTAssertFalse(host.buttons["receive.accept"].firstMatch.exists)
+        captureSystem("inbox-disabled")
+        host.buttons["receive.close"].firstMatch.tap()
+        host.terminate()
+    }
+
+    func testReceiveFromSystemPhotosWhileLockedAndChooseAfterUnlock() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Share")
+        launch(true)
+        openInbox(enable: true)
+        app.terminate()
+        sendToInbox(systemPhoto())
+        acceptIncoming(1, saved: 1)
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'vault.photo.'"))
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        tiles.firstMatch.tap()
+        XCTAssertTrue(app.images["vault.photo.loaded"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        capture("inbox-photo")
+    }
+
+    func testReceiveFromFilesWhileLockedAndPauseInboxWithExistingCopy() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Share")
+        launch(true)
+        openInbox(enable: true)
+        app.terminate()
+        sendToInbox(systemPDF())
+        launch(true)
+        openInbox(enable: false)
+        let pending = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'inbox.item.'"))
+        XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(pending.firstMatch.label.contains("TravelDemo"), app.debugDescription)
+        pending.firstMatch.tap()
+        tap("inbox.discard")
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        app.alerts.firstMatch.buttons["取消"].tap()
+        XCTAssertTrue(pending.firstMatch.exists)
+        app.terminate()
+        acceptIncoming(1, saved: 1)
+    }
+
     func testOwnerRecheckAndPasswordFallbackOnUnenrolledDevice() throws {
         try XCTSkipUnless(deviceName == "SealedPocket-Plus-Biometry")
         launch(true)

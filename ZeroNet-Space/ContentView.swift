@@ -20,6 +20,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if guest.isOwnerMode { ShareInboxNotice() }
             if let id = noticeID, guest.profile?.id == id {
                 HStack {
                     Label(String(localized: "spaces.notice"), systemImage: "info.circle")

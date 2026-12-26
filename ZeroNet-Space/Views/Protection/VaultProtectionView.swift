@@ -33,6 +33,13 @@ struct VaultProtectionLink: View {
                                 subtitle: String(localized: "protection.summary"), icon: "shield.lefthalf.filled")
             }
             .accessibilityIdentifier("protection.open")
+            NavigationLink {
+                ShareInboxView()
+            } label: {
+                ProtectionLabel(title: String(localized: "inbox.title"),
+                                subtitle: String(localized: "tray.hint"), icon: "tray.and.arrow.down")
+            }
+            .accessibilityIdentifier("inbox.open")
         }
     }
 }

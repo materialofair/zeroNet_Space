@@ -38,7 +38,7 @@ final class GuestSpaceFixtureTests: XCTestCase {
             UserDefaults.standard.set(true, forKey: AppConstants.UserDefaultsKeys.disguiseModeEnabled)
         }
         let schema = Schema([MediaItem.self, SecretNote.self, VaultFolder.self])
-        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema)])
+        let db = try ModelContainer(for: schema, configurations: [ModelConfiguration.privateVault(schema: schema)])
         let context = db.mainContext
         let store = GuestCredentials.shared
         let media = try context.fetch(FetchDescriptor<MediaItem>())

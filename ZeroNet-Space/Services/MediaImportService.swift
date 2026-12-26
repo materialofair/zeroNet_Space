@@ -344,6 +344,20 @@ class MediaImportService {
 
     // MARK: - File Import
 
+    /// The sharing app controls the filename. Don't publish a mislabeled
+    /// attachment as an unusable picture or video in the receiving library.
+    func importSharedFile(_ url: URL, password: String) async throws -> MediaItem {
+        guard !GuestModeManager.shared.isGuestMode, storageService === FileStorageService.shared,
+              url.isFileURL else { throw ImportError.permissionDenied }
+        let item = try await importSingleFile(url: url, password: password)
+        if (item.type == .photo && item.thumbnailData == nil)
+            || (item.type == .video && ((item.duration ?? 0) <= 0 || (item.width ?? 0) <= 0)) {
+            try? storageService.deleteFile(path: item.encryptedPath)
+            throw ImportError.unsupportedType
+        }
+        return item
+    }
+
     private func importSingleFile(url: URL, password: String, originalName: String? = nil,
                                   pickedType: MediaType? = nil) async throws -> MediaItem {
         try Task.checkCancellation()

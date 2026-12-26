@@ -102,6 +102,7 @@ struct NetworkVerificationView: View {
             Text(String(localized: "live.copyWarning"))
             Text(String(localized: "network.import.cloud.notice"))
             Text(String(localized: "privacy.temp"))
+            Text(String(localized: "tray.scope"))
         } header: { Text(String(localized: "network.dataFlow.title")) }
         Section {
             Text(String(localized: "auto.hint"))
