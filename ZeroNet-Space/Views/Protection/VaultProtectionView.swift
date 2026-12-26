@@ -2,8 +2,20 @@ import SwiftData
 import SwiftUI
 
 struct VaultRestoreRoute: Hashable {}
+private struct VaultProtectionRoute: Hashable {}
 
 extension View {
+    func vaultProtectionDestination() -> some View {
+        navigationDestination(for: VaultProtectionRoute.self) { _ in
+            GuestOwnerGate(hint: String(localized: "protection.verify")) { _ in
+                VaultProtectionView()
+            }
+            .navigationTitle(String(localized: "protection.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .tabBar)
+        }
+    }
+
     /// Attach to a stable ancestor. The empty-state button disappears as soon
     /// as the first restored item is committed, before the success screen.
     func vaultRestoreDestination() -> some View {
@@ -21,14 +33,7 @@ extension View {
 struct VaultProtectionLink: View {
     var body: some View {
         Section {
-            NavigationLink {
-                GuestOwnerGate(hint: String(localized: "protection.verify")) { _ in
-                    VaultProtectionView()
-                }
-                .navigationTitle(String(localized: "protection.title"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.hidden, for: .tabBar)
-            } label: {
+            NavigationLink(value: VaultProtectionRoute()) {
                 ProtectionLabel(title: String(localized: "protection.title"),
                                 subtitle: String(localized: "protection.summary"), icon: "shield.lefthalf.filled")
             }
@@ -45,6 +50,10 @@ struct VaultProtectionLink: View {
 }
 
 private struct VaultProtectionView: View {
+    private enum Page: Hashable {
+        case create, restore, folder, share, check, trash
+    }
+
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var auth: AuthenticationViewModel
     @State private var snapshot: LibraryCounts?
@@ -58,52 +67,40 @@ private struct VaultProtectionView: View {
                     LibrarySummary(snapshot: snapshot)
                 }
                 Section {
-                    NavigationLink {
-                        BackupView(mode: .create)
-                    } label: {
+                    NavigationLink(value: Page.create) {
                         ProtectionLabel(title: String(localized: "backup.create"),
                                         subtitle: String(localized: "backup.createHint"), icon: "lock.doc")
                     }
                     .accessibilityIdentifier("backup.create")
                     .disabled(snapshot.total == 0 && !snapshot.hasFolders)
 
-                    NavigationLink {
-                        BackupView(mode: .restore)
-                    } label: {
+                    NavigationLink(value: Page.restore) {
                         ProtectionLabel(title: String(localized: "backup.open"),
                                         subtitle: String(localized: "backup.openHint"), icon: "arrow.down.doc")
                     }
                     .accessibilityIdentifier("backup.open")
 
-                    NavigationLink {
-                        FolderBackupView()
-                    } label: {
+                    NavigationLink(value: Page.folder) {
                         ProtectionLabel(title: String(localized: "auto.title"),
                                         subtitle: String(localized: "auto.subtitle"), icon: "folder.badge.gearshape")
                     }
                     .accessibilityIdentifier("auto.open")
 
-                    NavigationLink {
-                        ShareSelectionView()
-                    } label: {
+                    NavigationLink(value: Page.share) {
                         ProtectionLabel(title: String(localized: "packet.title"),
                                         subtitle: String(localized: "packet.hint"), icon: "lock.doc")
                     }
                     .accessibilityIdentifier("packet.open")
                     .disabled(snapshot.total == 0)
 
-                    NavigationLink {
-                        VaultCheckView()
-                    } label: {
+                    NavigationLink(value: Page.check) {
                         ProtectionLabel(title: String(localized: "check.title"),
                                         subtitle: String(localized: "check.subtitle"), icon: "doc.text.magnifyingglass")
                     }
                     .accessibilityIdentifier("check.open")
                     .disabled(snapshot.total == 0)
 
-                    NavigationLink {
-                        RecentlyDeletedView()
-                    } label: {
+                    NavigationLink(value: Page.trash) {
                         HStack {
                             ProtectionLabel(title: String(localized: "trash.title"),
                                             subtitle: String(localized: "trash.summary"), icon: "trash")
@@ -126,6 +123,18 @@ private struct VaultProtectionView: View {
         .toolbar(.hidden, for: .tabBar)
         .frame(maxWidth: 850)
         .background(Color(.systemGroupedBackground))
+        // Keep the destinations inside the verified owner's subtree but outside
+        // reusable list cells. Construct only the selected page during a push.
+        .navigationDestination(for: Page.self) { page in
+            switch page {
+            case .create: BackupView(mode: .create)
+            case .restore: BackupView(mode: .restore)
+            case .folder: FolderBackupView()
+            case .share: ShareSelectionView()
+            case .check: VaultCheckView()
+            case .trash: RecentlyDeletedView()
+            }
+        }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: .vaultLibraryChanged)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in

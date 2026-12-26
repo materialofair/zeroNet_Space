@@ -17,7 +17,8 @@ final class VaultProtectionUITests: XCTestCase {
         if name.contains("testWriteAfterRestoringAndReopening") || name.contains("testKeepArchivedDiaryVersion") {
             try XCTSkipUnless(shortcut)
         } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull")
-                    || name.contains("testOpenEncryptedSelectionAtLimit") || name.contains("testFreeReadBeyond75") {
+                    || name.contains("testOpenEncryptedSelectionAtLimit") || name.contains("testFreeReadBeyond75")
+                    || name.contains("testFullVaultBrowsesTenThousand") {
             try XCTSkipUnless(nearlyFull)
         } else if name.contains("testOpenFromFiles") {
             try XCTSkipUnless(nearlyFull)
@@ -39,7 +40,8 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         XCTAssertEqual(app.secureTextFields.count, 1, "Run the synthetic fixture first")
         field.tap()
-        field.typeText((guest ? "47209513" : owner) + "\n")
+        field.typeText((guest ? "47209513" : owner) + (pad ? "" : "\n"))
+        if pad { tap(chinese ? "解锁" : "Unlock") }
         let sidebar = app.buttons["vault.category.4"].firstMatch
         let tab = app.buttons[chinese ? "设置" : "Settings"].firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 12) || sidebar.exists)
@@ -117,8 +119,11 @@ final class VaultProtectionUITests: XCTestCase {
         tap("trash.restore")
         XCTAssertTrue(app.staticTexts["No recently deleted items"].waitForExistence(timeout: 15), app.debugDescription)
         goBack()
-        XCTAssertTrue(element("protection.total").waitForExistence(timeout: 8))
-        XCTAssertTrue(element("protection.total").label.contains("6"))
+        // The longer protection menu keeps the position of the trash row.
+        let total = element("protection.total")
+        for _ in 0..<3 where !total.exists { app.swipeDown() }
+        XCTAssertTrue(total.waitForExistence(timeout: 8))
+        XCTAssertTrue(total.label.contains("6"))
     }
 
     private func confirmRemoval(of element: XCUIElement) {
@@ -593,6 +598,47 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
+    /// Place the ScaleFixture attachment from BackupScaleTests in local Files
+    /// after filling the Limit simulator. The source contains 9,999 namesakes.
+    func testFullVaultBrowsesTenThousandAndSavesOnlyTheLastOriginal() {
+        open(chinese: true)
+        tap("backup.open")
+        chooseAndVerify(prefix: "ScaleFixture")
+        // Match the spoken text, not the decorative icon inside the label.
+        let quota = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS %@", "媒体和文件剩余名额为 0")).firstMatch
+        XCTAssertTrue(quota.waitForExistence(timeout: 90))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        capture("scale-quota")
+        tap("originals.browse")
+        let all = app.buttons["originals.selectAll"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 30))
+        XCTAssertEqual((all.value as? String ?? "").filter(\.isNumber), "10000")
+        capture("scale-all")
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("Coast-10000\n")
+        let result = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'originals.preview.' AND label CONTAINS 'Coast-10000.txt'")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 20))
+        XCTAssertEqual((all.value as? String ?? "").filter(\.isNumber), "1")
+        all.tap()
+        capture("scale-last")
+        tap("originals.save")
+        let save = NSPredicate(format: "label IN %@", ["保存", "存储", "Save"])
+        let confirm = app.alerts.buttons.matching(save).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+        confirm.tap()
+        let finish = app.buttons.matching(save).firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 90))
+        finish.tap()
+        XCTAssertTrue(element("originals.saved").waitForExistence(timeout: 30))
+        capture("scale-saved")
+        tap("originals.close")
+        XCTAssertTrue(quota.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+    }
+
     func testSaveOfflineReader() {
         open()
         tap("reader.save")
@@ -606,7 +652,11 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
         capture("reader-destination")
         save.tap()
-        XCTAssertTrue(element("reader.saved").waitForExistence(timeout: 20), app.debugDescription)
+        // The provider can finish writing before its modal is dismissed.
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 60), app.debugDescription)
+        let receipt = app.staticTexts["reader.saved"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(receipt.label.isEmpty)
         capture("reader-saved")
     }
 
@@ -735,6 +785,22 @@ final class VaultProtectionUITests: XCTestCase {
         field.tap()
         field.typeText(backup + "\n")
         tap("backup.verify")
+    }
+
+    func testRepeatedProtectionNavigationKeepsOwnerGateAndCheckReachable() {
+        open(chinese: true)
+        for _ in 0..<3 {
+            tap("check.open")
+            let run = app.buttons["check.run"]
+            XCTAssertTrue(run.waitForExistence(timeout: 8))
+            XCTAssertTrue(run.isHittable)
+            goBack()
+            XCTAssertTrue(element("protection.total").waitForExistence(timeout: 8))
+        }
+        goBack()
+        tap("protection.open")
+        XCTAssertTrue(element("spaces.ownerPassword").waitForExistence(timeout: 8))
+        XCTAssertFalse(element("check.open").exists)
     }
 
     func testChineseProtectionAndLockClearsSelection() {

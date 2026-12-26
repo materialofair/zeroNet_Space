@@ -67,6 +67,7 @@ struct SettingsView: View {
             }
             .toolbar(usesSidebar ? .hidden : .automatic, for: .tabBar)
             .navigationTitle(String(localized: "settings.title"))
+            .vaultProtectionDestination()
             .frame(maxWidth: 960)
             .frame(maxWidth: .infinity)
         }
