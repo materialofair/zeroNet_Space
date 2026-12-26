@@ -41,7 +41,7 @@ nonisolated struct LivePhotoPair: Sendable {
         }
     }
 
-    private static func fileSize(_ url: URL) throws -> Int {
+    static func fileSize(_ url: URL) throws -> Int {
         guard url.isFileURL else { throw Problem.incomplete }
         var fresh = url
         fresh.removeAllCachedResourceValues()

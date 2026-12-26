@@ -28,6 +28,7 @@ struct PhotoDetailView: View {
     @State private var exportedURLs: [URL] = []
     @State private var exportRequestID = UUID()
     @State private var showShareSheet = false
+    @State private var privacyPhoto: MediaItem?
     @State private var exportError: String?
     @State private var showExportError = false
 
@@ -110,10 +111,17 @@ struct PhotoDetailView: View {
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
             exportRequestID = UUID()
             showShareSheet = false
+            privacyPhoto = nil
             ExportService.shared.cleanupExportedFiles(exportedURLs)
             exportedURLs.removeAll()
         }
         .onDisappear { exportRequestID = UUID() }
+        .fullScreenCover(item: $privacyPhoto) { item in
+            if guest.canShare {
+                PrivacyCopyView(photo: item)
+                    .environmentObject(authViewModel)
+            }
+        }
         .sheet(
             isPresented: $showShareSheet,
             onDismiss: {
@@ -199,6 +207,20 @@ struct PhotoDetailView: View {
 
     private func bottomBar(for photo: MediaItem) -> some View {
         VStack(spacing: 12) {
+            if guest.canShare {
+                Button {
+                    privacyPhoto = photo
+                } label: {
+                    Label(String(localized: "mask.title"), systemImage: "eye.slash")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 44)
+                        .background(Color.black.opacity(0.72), in: Capsule())
+                }
+                .disabled(isExporting)
+                .accessibilityIdentifier("mask.open")
+            }
             // 文件信息
             VStack(spacing: 4) {
                 Text(photo.fileName)

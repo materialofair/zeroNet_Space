@@ -135,7 +135,8 @@ final class LivePhotoPairTests: XCTestCase {
 
     /// Seed the system picker with scripts/GenerateLivePhotoFixture.swift on an empty test device.
     func testReopenPhotoKitImportAndRetrieveMatchingPairFromBackup() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Plus-Live")
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"]
+        try XCTSkipUnless(device == "SealedPocket-Plus-Live" || device == "SealedPocket-Plus-Pair")
         let expected = URL.documentsDirectory.appendingPathComponent("ExpectedLive", isDirectory: true)
         let source = try ["Horizon.jpg", "Horizon.mov"].map { try Data(contentsOf: expected.appendingPathComponent($0)) }
         let schema = RecoveryFixture.schema

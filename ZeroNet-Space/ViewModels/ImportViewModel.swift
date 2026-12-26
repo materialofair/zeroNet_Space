@@ -8,17 +8,20 @@ import UniformTypeIdentifiers
 enum ImportBatch {
     case photos([PHPickerResult])
     case files([URL])
+    case livePair(LivePhotoSelection)
 
     var count: Int {
         switch self {
         case .photos(let picks): picks.count
         case .files(let urls): urls.count
+        case .livePair: 1
         }
     }
 
     func name(at index: Int) -> String {
         switch self {
         case .files(let urls): return urls[index].lastPathComponent
+        case .livePair(let pair): return pair.still.lastPathComponent + " + " + pair.motion.lastPathComponent
         case .photos(let picks):
             let provider = picks[index].itemProvider
             let video = provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier)
@@ -31,6 +34,7 @@ enum ImportBatch {
         switch self {
         case .photos(let picks): return .photos(ordered.map { picks[$0] })
         case .files(let urls): return .files(ordered.map { urls[$0] })
+        case .livePair: return ordered.isEmpty ? .files([]) : self
         }
     }
 
@@ -142,6 +146,15 @@ final class ImportViewModel: ObservableObject {
                     case .files(let urls):
                         items = try await service.importFiles(from: urls, password: password,
                                                              onFailure: failure, progress: update)
+                    case .livePair(let pair):
+                        update(ImportProgress(current: 0, total: 1, currentFileName: pair.still.lastPathComponent))
+                        do {
+                            items = [try await service.importLiveFiles(pair, password: password)]
+                        } catch {
+                            try Task.checkCancellation()
+                            failure(0, error)
+                            items = []
+                        }
                     }
                 }
                 // Persist also owns cleanup of uncommitted ciphertext on lock, stop or quota races.

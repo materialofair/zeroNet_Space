@@ -22,6 +22,8 @@ struct ImportButtonsView: View {
 
     @State private var photos = false
     @State private var files = false
+    @State private var liveFiles = false
+    @State private var invalidPair = false
     @State private var audio = false
     @State private var showVIP = false
     @State private var resume = false
@@ -135,6 +137,20 @@ struct ImportButtonsView: View {
         .sheet(isPresented: $files) {
             if guest.canImport { DocumentPickerRepresentable(isPresented: $files) { model.receive(.files($0)) } }
         }
+        .sheet(isPresented: $liveFiles) {
+            if guest.canImport {
+                DocumentPickerRepresentable(isPresented: $liveFiles, contentTypes: [.jpeg, .heic, .heif, .quickTimeMovie]) { urls in
+                    guard guest.canImport, auth.isAuthenticated else { return }
+                    guard let pair = try? LivePhotoSelection(urls) else { invalidPair = true; return }
+                    model.receive(.livePair(pair))
+                }
+            }
+        }
+        .alert(String(localized: "pair.title"), isPresented: $invalidPair) {
+            Button(String(localized: "common.ok")) {}
+        } message: {
+            Text(String(localized: "pair.prompt"))
+        }
         .sheet(isPresented: $audio) {
             if guest.canImport { DocumentPickerRepresentable(isPresented: $audio, contentTypes: [.audio]) { model.receive(.files($0)) } }
         }
@@ -175,6 +191,8 @@ struct ImportButtonsView: View {
         choosingCamera = false
         camera = nil
         scanning = false
+        liveFiles = false
+        invalidPair = false
         capture = nil
         model.invalidate()
         dismiss()
@@ -266,6 +284,9 @@ struct ImportButtonsView: View {
                 .accessibilityIdentifier("scan.open")
             source("waveform", String(localized: "import.fromAudio.title"),
                    String(localized: "import.fromAudio.subtitle")) { audio = true }
+            source("livephoto", String(localized: "pair.title"),
+                   String(localized: "pair.prompt")) { liveFiles = true }
+                .accessibilityIdentifier("import.liveFiles")
         } footer: {
             Text(String(localized: "import.selectMethod.subtitle"))
         }
@@ -300,6 +321,7 @@ struct ImportButtonsView: View {
                     switch batch {
                     case .photos: photos = true
                     case .files: files = true
+                    case .livePair: liveFiles = true
                     }
                 }
                 Label(String(format: String(localized: "import.retryCount"), model.failures.count),
@@ -363,6 +385,15 @@ struct ImportButtonsView: View {
             ForEach(MediaType.allCases, id: \.rawValue) { type in
                 let items = model.saved.filter { $0.type == type }
                 if let first = items.first {
+                    if type == .photo {
+                        let live = items.filter(\.isLivePhoto).count
+                        Label(String(format: String(localized: "pair.receipt"), live, items.count - live),
+                              systemImage: live > 0 ? "livephoto" : "photo")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("import.motion")
+                            .accessibilityValue(String(live))
+                    }
                     let module = FolderModule(rawValue: type.rawValue)
                     let path = module.flatMap { module in
                         folderLocations(in: folders, module: module).first { $0.id == first.folderID }?.path

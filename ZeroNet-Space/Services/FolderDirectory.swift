@@ -65,7 +65,7 @@ nonisolated struct FolderDirectory: Sendable {
     }
 
     /// Stream so even a large video backup can be cancelled between blocks.
-    private static func transfer(from input: URL, to output: URL? = nil, size: Int64) throws -> Data {
+    static func transfer(from input: URL, to output: URL? = nil, size: Int64) throws -> Data {
         let source = try FileHandle(forReadingFrom: input)
         defer { try? source.close() }
         var destination: FileHandle?

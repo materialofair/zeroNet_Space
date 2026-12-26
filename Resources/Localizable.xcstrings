@@ -556,6 +556,186 @@
         "id": {"stringUnit": {"state": "translated", "value": "Rekam video"}}
       }
     },
+    "code.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enter the code you wrote down"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "输入刚才抄下的备份码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "輸入剛才抄下的備份碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "控えたコードを入力"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Notierten Code eingeben"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Saisissez le code noté"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Introduce el código que has anotado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Digite o código anotado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wpisz zapisany kod"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Masukkan kode yang dicatat"}}
+      }
+    },
+    "code.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "I wrote it down. Check my copy"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已抄好，开始核对"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已抄好，開始核對"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "控えたコードを確認"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Notierten Code prüfen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifier le code noté"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comprobar el código anotado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Conferir o código anotado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź zapisany kod"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa kode yang dicatat"}}
+      }
+    },
+    "code.enter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enter a backup code"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "输入备份码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "輸入備份碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップコードを入力"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Sicherungscode eingeben"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Saisir le code de sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Introducir un código de copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Inserir código de backup"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wpisz kod kopii zapasowej"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Masukkan kode cadangan"}}
+      }
+    },
+    "code.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enter all 36 digits in order. On a computer, type just the digits in the backup password field, without spaces."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "按顺序输入 36 位数字。在电脑上，请把连续的 36 位数字填入备份密码栏，不加空格。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "依序輸入 36 位數字。在電腦上，請將連續的 36 位數字填入備份密碼欄，不加空格。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "36 桁の数字を順番に入力します。パソコンではバックアップのパスワード欄に数字だけを空白なしで入力してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Alle 36 Ziffern der Reihe nach eingeben. Am Computer nur die Ziffern ohne Leerzeichen ins Passwortfeld der Sicherung eingeben."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Saisissez les 36 chiffres dans l’ordre. Sur ordinateur, tapez-les sans espaces dans le champ du mot de passe de la sauvegarde."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Introduce los 36 dígitos en orden. En el ordenador, escribe solo los dígitos sin espacios en el campo de contraseña de la copia."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Digite os 36 dígitos em ordem. No computador, insira apenas os números, sem espaços, no campo de senha do backup."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wpisz kolejno 36 cyfr. Na komputerze wpisz same cyfry bez spacji w polu hasła kopii zapasowej."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Masukkan 36 digit secara berurutan. Di komputer, ketik angkanya saja tanpa spasi pada kolom kata sandi cadangan."}}
+      }
+    },
+    "code.generate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Generate a backup code"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "生成随机备份码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "產生隨機備份碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップコードを生成"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Sicherungscode erstellen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Générer un code de sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Generar un código de copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Gerar um código de backup"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wygeneruj kod kopii zapasowej"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buat kode cadangan"}}
+      }
+    },
+    "code.mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Check the digits and their order."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请检查每组数字和顺序。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請檢查每組數字和順序。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "数字と順番を確認してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ziffern und Reihenfolge prüfen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifiez les chiffres et leur ordre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comprueba los dígitos y su orden."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Confira os dígitos e a ordem."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź cyfry i ich kolejność."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa angka dan urutannya."}}
+      }
+    },
+    "code.record": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Write down these six groups"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "按顺序抄下这六组数字"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "依序抄下這六組數字"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "6 組の数字を順番に控えてください"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Diese sechs Gruppen der Reihe nach notieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Notez ces six groupes dans l’ordre"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Anota estos seis grupos en orden"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Anote os seis grupos em ordem"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisz po kolei sześć grup cyfr"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Catat enam kelompok angka ini secara berurutan"}}
+      }
+    },
+    "code.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show the code again"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "返回核对原码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "返回核對原碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "コードをもう一度表示"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Code erneut anzeigen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Revoir le code"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Volver a ver el código"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ver código novamente"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pokaż kod ponownie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tampilkan kode lagi"}}
+      }
+    },
+    "code.separate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The 36 digits will serve as the password for this backup. Store them separately from the file. This screen is your only chance to write them down."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "这 36 位数字将用作备份密码。请与备份文件分开保管。关闭此页面后，应用不会再显示这组数字。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "這 36 位數字會當作備份密碼。請與備份檔案分開保管。關閉此頁後，App 不會再顯示這組數字。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "36 桁の数字がバックアップのパスワードになります。ファイルとは別に保管してください。この画面を閉じると再表示できません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die 36 Ziffern dienen als Passwort für diese Sicherung. Getrennt von der Datei aufbewahren. Nach dem Schließen sind sie nicht mehr sichtbar."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ces 36 chiffres serviront de mot de passe pour la sauvegarde. Conservez-les à part du fichier. Vous ne pourrez plus les afficher après avoir fermé cet écran."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Estos 36 dígitos serán la contraseña de la copia. Guárdalos aparte del archivo. No podrás volver a verlos después de cerrar esta pantalla."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Os 36 dígitos serão a senha do backup. Guarde-os separados do arquivo. Depois de fechar esta tela, você não poderá vê-los novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Te 36 cyfr będzie hasłem kopii zapasowej. Przechowuj je osobno. Po zamknięciu tego ekranu kod nie będzie ponownie wyświetlany."}},
+        "id": {"stringUnit": {"state": "translated", "value": "36 digit ini akan menjadi kata sandi cadangan. Simpan terpisah dari berkas. Kode tidak akan ditampilkan lagi setelah layar ini ditutup."}}
+      }
+    },
+    "code.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Backup code"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "备份码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "備份碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップコード"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Sicherungscode"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Code de sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Código de copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Código de backup"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kod kopii zapasowej"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kode cadangan"}}
+      }
+    },
+    "code.use": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Use this code"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用此备份码"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用此備份碼"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このコードを使う"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Code verwenden"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Utiliser ce code"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usar este código"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Usar este código"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Użyj kodu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunakan kode ini"}}
+      }
+    },
+    "code.warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Anyone with the file and its code can read it. This code cannot unlock your vault or recover a lost login password."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "拿到文件和备份码的人就能读取内容。备份码不能解锁本机保险库，也不能找回登录密码。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "持有檔案和備份碼的人就能讀取內容。備份碼無法解鎖本機保險庫，也無法找回登入密碼。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイルとコードがあれば誰でも内容を読めます。保管庫のロック解除やログインパスワードの復元には使えません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Wer Datei und Code hat, kann den Inhalt lesen. Der Code entsperrt weder den Tresor noch stellt er das Anmeldepasswort wieder her."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Toute personne ayant le fichier et le code peut le lire. Ce code ne déverrouille pas le coffre et ne permet pas de récupérer le mot de passe de connexion."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Quien tenga el archivo y el código podrá leerlo. Este código no abre la bóveda ni recupera tu contraseña de acceso."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Quem tiver o arquivo e o código poderá ler seu conteúdo. O código não desbloqueia o cofre nem recupera a senha de acesso."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Każdy, kto ma plik i kod, może go odczytać. Kod nie otwiera sejfu ani nie odzyskuje hasła logowania."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Siapa pun yang memiliki berkas dan kodenya dapat membaca isinya. Kode ini tidak dapat membuka brankas atau memulihkan kata sandi masuk."}}
+      }
+    },
     "inbox.changed": {
       "extractionState": "manual",
       "localizations": {
@@ -809,6 +989,321 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
         "pl": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
         "id": {"stringUnit": {"state": "translated", "value": "Live Photo"}}
+      }
+    },
+    "mask.codes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "QR and barcodes · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "二维码和条形码 · %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "QR Code 和條碼 · %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "QR・バーコード · %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "QR- und Barcodes · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Codes QR et codes-barres · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Códigos QR y de barras · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "QR e códigos de barras · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kody QR i kreskowe · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kode QR dan batang · %d"}}
+      }
+    },
+    "mask.detect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Looking for details on this device…"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在本机查找敏感区域…"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在本機尋找敏感區域…"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "この端末で検出中…"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Details werden auf diesem Gerät gesucht…"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Détection sur cet appareil…"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Buscando detalles en este dispositivo…"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Buscando detalhes neste dispositivo…"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyszukiwanie na tym urządzeniu…"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Mendeteksi di perangkat ini…"}}
+      }
+    },
+    "mask.dimensions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "%d × %d px · Original %@"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "%d × %d 像素 · 原件 %@"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "%d × %d 像素 · 原檔 %@"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "%d × %d px · 元のファイル %@"}},
+        "de": {"stringUnit": {"state": "translated", "value": "%d × %d px · Original %@"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "%d × %d px · Original %@"}},
+        "es": {"stringUnit": {"state": "translated", "value": "%d × %d px · Original %@"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "%d × %d px · Original %@"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "%d × %d px · Oryginał %@"}},
+        "id": {"stringUnit": {"state": "translated", "value": "%d × %d piksel · Asli %@"}}
+      }
+    },
+    "mask.drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Drag on the photo to cover more areas."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在照片上拖动画框，补充遮挡。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在照片上拖曳畫框，補充遮蔽。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写真をドラッグして隠す範囲を追加します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ziehe auf dem Foto weitere Bereiche auf."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Faites glisser le doigt pour masquer une autre zone."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Arrastra sobre la foto para cubrir más zonas."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Arraste sobre a foto para cobrir mais áreas."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przeciągnij po zdjęciu, aby ukryć kolejne obszary."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Seret pada foto untuk menutupi area lain."}}
+      }
+    },
+    "mask.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Adjust"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "继续调整"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "繼續調整"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "調整"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Anpassen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Modifier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ajustar"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ajustar"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Dostosuj"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sesuaikan"}}
+      }
+    },
+    "mask.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Couldn’t prepare a protected copy. Nothing was shared. Choose a readable photo up to 64 MB."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未能生成遮挡副本，未发送任何内容。请选择可正常读取且不超过 64 MB 的照片。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "無法製作遮蔽副本，未傳送任何內容。請選擇可讀取且不超過 64 MB 的照片。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "コピーを作成できません。共有は行われていません。読み込める 64 MB 以下の写真を選んでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopie konnte nicht erstellt werden. Nichts geteilt. Wähle ein lesbares Foto bis 64 MB."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Création de la copie impossible. Aucun partage. Choisissez une photo lisible de 64 Mo maximum."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se pudo crear la copia. No se compartió nada. Elige una foto legible de hasta 64 MB."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não foi possível criar a cópia. Nada foi compartilhado. Escolha uma foto legível de até 64 MB."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie udało się utworzyć kopii. Nic nie wysłano. Wybierz czytelne zdjęcie do 64 MB."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gagal membuat salinan. Tidak ada yang dibagikan. Pilih foto yang bisa dibaca, maks. 64 MB."}}
+      }
+    },
+    "mask.faces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Faces · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "人脸 · %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "人臉 · %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "顔 · %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Gesichter · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Visages · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Rostros · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Rostos · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Twarze · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Wajah · %d"}}
+      }
+    },
+    "mask.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Format and file size"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "格式与文件大小"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "格式與檔案大小"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "形式とファイルサイズ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Format und Dateigröße"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Format et taille du fichier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Formato y tamaño del archivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Formato e tamanho do arquivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Format i rozmiar pliku"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Format dan ukuran berkas"}}
+      }
+    },
+    "mask.location": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Location found. GPS data will be removed."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "发现位置信息，副本将移除 GPS 数据。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "偵測到位置資訊，副本將移除 GPS 資料。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "位置情報を検出しました。GPS データを削除します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Standort erkannt. GPS-Daten werden entfernt."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Localisation détectée. Les données GPS seront supprimées."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ubicación detectada. Se eliminarán los datos GPS."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Localização encontrada. Os dados de GPS serão removidos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wykryto lokalizację. Dane GPS zostaną usunięte."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Lokasi ditemukan. Data GPS akan dihapus."}}
+      }
+    },
+    "mask.metadata": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The copy omits original metadata and filename."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "副本不带原文件名和原始元数据。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "副本不含原始檔名和中繼資料。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "元のファイル名とメタデータは含めません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopie ohne ursprünglichen Namen und Metadaten."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copie sans nom ni métadonnées d’origine."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copia sin nombre ni metadatos originales."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópia sem nome nem metadados originais."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kopia bez pierwotnej nazwy i metadanych."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan tanpa nama dan metadata asli."}}
+      }
+    },
+    "mask.notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Detection can miss details. Cover anything else you want to keep private."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "自动检测可能漏掉细节，请手动遮住其他私密内容。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "自動偵測可能遺漏細節，請手動遮住其他私密內容。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "検出に漏れがある場合があります。必要な部分を追加で隠してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die Erkennung kann Details übersehen. Decke weitere private Bereiche selbst ab."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Certains détails peuvent être oubliés. Masquez les autres éléments privés."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La detección puede omitir detalles. Cubre lo que quieras mantener en privado."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A detecção pode deixar passar detalhes. Cubra outras áreas privadas."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wykrywanie może pominąć szczegóły. Zasłoń pozostałe prywatne obszary."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Deteksi bisa melewatkan detail. Tutupi bagian pribadi lainnya."}}
+      }
+    },
+    "mask.partial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Some checks failed. Review every area manually."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "部分检测未完成，请逐处检查。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "部分偵測未完成，請逐一檢查。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "一部の検出に失敗しました。画像全体をご確認ください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Einige Prüfungen fehlen. Bitte alles manuell prüfen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Des contrôles ont échoué. Vérifiez chaque zone."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Algunas comprobaciones fallaron. Revisa cada zona."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Algumas verificações falharam. Confira cada área."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Niektóre kontrole nie powiodły się. Sprawdź każdy obszar."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Beberapa pemeriksaan gagal. Periksa semua area secara manual."}}
+      }
+    },
+    "mask.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Check the final image"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "核对分享图"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "檢查分享圖"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "共有する画像を確認"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Fertiges Bild prüfen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifier l’image finale"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Revisar imagen final"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Conferir imagem final"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź gotowy obraz"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa gambar akhir"}}
+      }
+    },
+    "mask.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Review copy · %d covered"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "预览副本 · 已遮挡 %d 处"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "預覽副本 · 已遮蔽 %d 處"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "確認 · %d か所を非表示"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopie prüfen · %d Bereiche"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifier · %d zones masquées"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Revisar · %d zonas cubiertas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Conferir · %d áreas cobertas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź kopię · zakryto %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tinjau salinan · %d area ditutupi"}}
+      }
+    },
+    "mask.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Choose a PNG up to 2560 px or a JPEG up to 1600 px on the long side. The original stays unchanged."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "可选 PNG（长边最多 2560 像素）或 JPEG（最多 1600 像素），原图保持不变。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "可選 PNG（長邊最多 2560 像素）或 JPEG（最多 1600 像素），保留原圖。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "長辺が最大 2560 px の PNG または 1600 px の JPEG を選べます。原本は変わりません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "PNG bis 2560 px oder JPEG bis 1600 px an der langen Seite. Das Original bleibt unverändert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "PNG de 2560 px ou JPEG de 1600 px maximum sur le grand côté. L’original reste intact."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elige PNG de hasta 2560 px o JPEG de hasta 1600 px de lado largo. El original no cambia."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escolha PNG de até 2560 px ou JPEG de até 1600 px no lado maior. O original fica intacto."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybierz PNG do 2560 px lub JPEG do 1600 px na dłuższym boku. Oryginał pozostaje bez zmian."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih PNG hingga 2560 piksel atau JPEG hingga 1600 piksel di sisi terpanjang. Foto asli tetap utuh."}}
+      }
+    },
+    "mask.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Share copy"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "分享副本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "分享副本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "コピーを共有"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopie teilen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Partager la copie"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Compartir copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Compartilhar cópia"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Udostępnij kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bagikan salinan"}}
+      }
+    },
+    "mask.still": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Only a still PNG or JPEG will be shared. Motion and audio stay in the vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "只分享静态 PNG 或 JPEG，动态画面和声音保留在库内。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "只分享靜態 PNG 或 JPEG，動態影像和聲音留在庫內。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "共有するのは PNG または JPEG の静止画のみです。動画と音声は保管庫に残ります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nur ein Standbild als PNG oder JPEG. Bewegung und Ton bleiben im Tresor."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Seule une image fixe PNG ou JPEG sera partagée. Le mouvement et le son restent dans le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Solo se comparte un PNG o JPEG fijo. El movimiento y el audio se quedan en la bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Somente uma imagem PNG ou JPEG estática será compartilhada. O movimento e o áudio ficam no cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Udostępnisz tylko nieruchomy PNG lub JPEG. Ruch i dźwięk pozostaną w sejfie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hanya gambar diam PNG atau JPEG yang dibagikan. Gerakan dan suara tetap di brankas."}}
+      }
+    },
+    "mask.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Text · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "文字 · %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "文字 · %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "文字 · %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Text · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Texte · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Texto · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Texto · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Tekst · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Teks · %d"}}
+      }
+    },
+    "mask.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Hide details before sharing"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "遮挡后分享"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "遮住細節再分享"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "隠して共有"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Vor dem Teilen abdecken"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Masquer avant de partager"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ocultar antes de compartir"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ocultar antes de compartilhar"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ukryj szczegóły przed wysłaniem"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tutupi sebelum berbagi"}}
+      }
+    },
+    "mask.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Undo"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "撤销"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "還原"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "取り消す"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Zurück"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Annuler"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Deshacer"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desfazer"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Cofnij"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Urungkan"}}
+      }
+    },
+    "mask.verify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pinch to check details. Only this image goes to the selected destination."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "双指放大检查。选定的接收方只会收到这张图片。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "雙指放大檢查。接收方只會收到這張圖片。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ピンチで拡大して確認してください。この画像だけが送信されます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Zum Prüfen aufziehen. Nur dieses Bild wird geteilt."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Écartez deux doigts pour vérifier. Seule cette image sera envoyée."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Amplía con dos dedos para revisar. Solo se enviará esta imagen."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Amplie com dois dedos para conferir. Somente esta imagem será enviada."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rozsuń palce, by sprawdzić szczegóły. Wyślesz tylko ten obraz."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cubit untuk memeriksa detail. Hanya gambar ini yang dikirim."}}
       }
     },
     "originals.batch": {
@@ -1139,6 +1634,66 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "Arquivo criptografado verificado"}},
         "pl": {"stringUnit": {"state": "translated", "value": "Zweryfikowano zaszyfrowany plik"}},
         "id": {"stringUnit": {"state": "translated", "value": "File terenkripsi terverifikasi"}}
+      }
+    },
+    "pair.mismatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The original pairing identifiers are missing or different. Choose the unedited pair or import the files separately."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "原件的配对标识缺失或不一致。请选择未经编辑的配对原件，或将两份文件分别导入。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原始配對識別碼遺失或不符。請選擇未編輯的配對原檔，或分別匯入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ペアの識別子がないか一致しません。未編集のペアを選ぶか、個別に読み込んでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die Kennungen fehlen oder stimmen nicht überein. Wähle die Originale oder importiere die Dateien einzeln."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les identifiants de la paire sont absents ou différents. Choisissez les originaux ou importez les fichiers séparément."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Faltan los identificadores originales o no coinciden. Elige el par sin editar o importa los archivos por separado."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Os identificadores estão ausentes ou são diferentes. Escolha os originais sem edição ou importe os arquivos separadamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak zgodnych identyfikatorów pary. Wybierz niezmienione oryginały lub zaimportuj pliki osobno."}},
+        "id": {"stringUnit": {"state": "translated", "value": "ID pasangan hilang atau berbeda. Pilih pasangan asli tanpa edit atau impor satu per satu."}}
+      }
+    },
+    "pair.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Select an original JPG or HEIC and its matching MOV together. The pair uses one slot."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "同时选择一张原始 JPG 或 HEIC 和配对的 MOV 文件。两者合计占用一个名额。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "同時選取一張原始 JPG 或 HEIC 和配對的 MOV 檔案。兩者共用一個名額。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "元の JPG または HEIC と対応する MOV を同時に選択します。2 ファイルで 1 件と数えます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Original-JPG oder -HEIC zusammen mit der passenden MOV-Datei wählen. Das Paar zählt als ein Objekt."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sélectionnez le JPG ou HEIC d’origine et le MOV associé ensemble. La paire compte pour un élément."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Selecciona el JPG o HEIC original junto con su MOV correspondiente. El par ocupa una plaza."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Selecione o JPG ou HEIC original e o MOV correspondente juntos. O par ocupa uma vaga."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zaznacz oryginalny JPG lub HEIC razem z odpowiadającym mu plikiem MOV. Para zajmuje jedno miejsce."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih JPG atau HEIC asli beserta MOV pasangannya. Keduanya menggunakan satu slot."}}
+      }
+    },
+    "pair.receipt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "With motion · %d   Still images · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "保留实况 %d 张　静态照片 %d 张"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "保留原況 %d 張　靜態照片 %d 張"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "動画付き %d 枚　静止画 %d 枚"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Mit Bewegung · %d   Standbilder · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Avec mouvement · %d   Photos fixes · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Con movimiento · %d   Fotos fijas · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Com movimento · %d   Fotos estáticas · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Z ruchem · %d   Zdjęcia statyczne · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bergerak · %d   Foto diam · %d"}}
+      }
+    },
+    "pair.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Live Photo from Files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "从文件导入实况照片"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "從檔案匯入原況照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイルから Live Photo を読み込む"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Live Photo aus Dateien"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Live Photo depuis Fichiers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Live Photo desde Archivos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Live Photo de Arquivos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Live Photo z aplikacji Pliki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Live Photo dari File"}}
       }
     },
     "privacy.allowed": {
@@ -1589,6 +2144,96 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "Este aparelho não permite escanear. Importe um PDF de Arquivos."}},
         "pl": {"stringUnit": {"state": "translated", "value": "To urządzenie nie obsługuje skanowania. Zaimportuj PDF z aplikacji Pliki."}},
         "id": {"stringUnit": {"state": "translated", "value": "Perangkat ini tidak mendukung pemindaian. Impor PDF yang sudah ada dari File."}}
+      }
+    },
+    "shield.capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Hide during recording or mirroring"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "录屏或投屏时遮挡"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "錄製或鏡像輸出螢幕時遮擋"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "録画・ミラーリング中は隠す"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bei Aufnahme oder Spiegelung ausblenden"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Masquer pendant l’enregistrement ou la recopie"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ocultar al grabar o duplicar la pantalla"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ocultar ao gravar ou espelhar a tela"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ukrywaj podczas nagrywania lub klonowania"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sembunyikan saat layar direkam atau dicerminkan"}}
+      }
+    },
+    "shield.captureHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "When iOS detects capture, the app hides its windows until capture ends. Screenshots and audio are unaffected."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "系统检测到录屏或投屏后，应用会遮住自己的窗口，直到录制或投屏结束。仍可截屏，声音也会继续播放。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "系統偵測到錄製或鏡像輸出螢幕後，App 會遮住自己的視窗，直到錄製或鏡像輸出結束。仍可截圖，聲音也會繼續播放。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "iOS が録画やミラーリングを検知すると、終了までこのアプリの画面を隠します。スクリーンショットと音声は制限されません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Erkennt iOS eine Aufnahme, blendet die App ihre Fenster bis zum Ende aus. Screenshots und Audio sind weiterhin möglich."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Lorsque iOS détecte une capture en cours, l’app masque ses fenêtres jusqu’à la fin. Les captures d’écran fixes et le son restent disponibles."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cuando iOS detecta una grabación o duplicación, la app oculta sus ventanas hasta que termine. Se mantiene el audio y se pueden hacer capturas de pantalla."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Quando o iOS detecta uma gravação ou um espelhamento, o app oculta as janelas até o fim. O áudio e as capturas de tela continuam disponíveis."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Gdy iOS wykryje nagrywanie lub klonowanie, aplikacja ukryje okna do jego zakończenia. Dźwięk i zrzuty ekranu pozostaną dostępne."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Saat iOS mendeteksi perekaman atau pencerminan layar, jendela aplikasi disembunyikan hingga selesai. Audio dan tangkapan layar tetap tersedia."}}
+      }
+    },
+    "shield.flip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Lock when turned face down"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "屏幕朝下时锁定"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "螢幕朝下時鎖定"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画面を下に向けてロック"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bei Display nach unten sperren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Verrouiller en retournant l’appareil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Bloquear al poner boca abajo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Bloquear ao virar a tela para baixo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Blokuj po obróceniu ekranem w dół"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kunci saat layar dihadapkan ke bawah"}}
+      }
+    },
+    "shield.flipHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turning the screen face down locks the current session, including a guest’s. Unsaved edits may be lost. This gesture is off during audio recording."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "把设备翻到屏幕朝下会锁定当前会话，访客也适用。未保存的修改可能丢失。录音时暂停翻面锁定。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "將裝置翻到螢幕朝下會鎖定目前的工作階段，也適用於訪客。未儲存的變更可能遺失。錄音時暫停翻面鎖定。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画面を下に向けると、ゲストを含む現在のセッションがロックされます。未保存の変更が失われる場合があります。録音中は無効です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Das Umdrehen sperrt die aktuelle Sitzung, auch bei Gästen. Ungespeicherte Änderungen können verloren gehen. Während einer Tonaufnahme ist die Geste deaktiviert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Retourner l’appareil verrouille la session, y compris celle d’un invité. Les modifications non enregistrées risquent d’être perdues. Geste désactivé pendant les enregistrements audio."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Girar la pantalla boca abajo bloquea la sesión, también la de invitados. Podrían perderse los cambios sin guardar. El gesto se desactiva al grabar audio."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Virar a tela para baixo bloqueia a sessão, inclusive a de um convidado. Alterações não salvas podem ser perdidas. O gesto é desativado ao gravar áudio."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Obrócenie ekranem w dół blokuje sesję, również gościa. Niezapisane zmiany mogą zostać utracone. Gest jest wyłączony podczas nagrywania dźwięku."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Menghadapkan layar ke bawah akan mengunci sesi aktif, termasuk sesi tamu. Perubahan yang belum disimpan mungkin hilang. Gestur ini nonaktif saat merekam audio."}}
+      }
+    },
+    "shield.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Stop recording or mirroring to continue."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请停止录屏或投屏后继续。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請停止錄製或鏡像輸出螢幕後再繼續。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "続けるには録画またはミラーリングを停止してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Aufnahme oder Spiegelung beenden, um fortzufahren."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Arrêtez l’enregistrement ou la recopie pour continuer."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Detén la grabación o la duplicación para continuar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Pare a gravação ou o espelhamento para continuar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Aby kontynuować, zatrzymaj nagrywanie lub klonowanie ekranu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hentikan perekaman atau pencerminan layar untuk melanjutkan."}}
+      }
+    },
+    "shield.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Screen privacy"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "屏幕隐私"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "螢幕隱私"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画面のプライバシー"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bildschirmschutz"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Confidentialité de l’écran"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Privacidad de la pantalla"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Privacidade da tela"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Prywatność ekranu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Privasi layar"}}
       }
     },
     "transfer.continue": {

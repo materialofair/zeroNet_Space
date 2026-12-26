@@ -250,6 +250,55 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertEqual(consent.value as? String, "0")
     }
 
+    /// Place PairStill.jpg and PairMotion.mov from GenerateLivePhotoFixture
+    /// in On My iPhone. This path never needs Photos library permission.
+    func testImportLivePairUsingFilesAndReopenWithoutPhotosAccess() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Pair")
+        launch(true)
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'vault.photo.'"))
+        XCTAssertFalse(tiles.firstMatch.exists, "Use a fresh test vault for a new import")
+        tap("导入媒体")
+        tap("import.liveFiles")
+        func resource(_ prefix: String) -> XCUIElement {
+            app.cells.matching(NSPredicate(format: "label BEGINSWITH %@ OR identifier BEGINSWITH %@", prefix, prefix)).firstMatch
+        }
+        let photo = resource("PairStill"), motion = resource("PairMotion")
+        if !photo.waitForExistence(timeout: 5) {
+            let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "浏览"])).firstMatch
+            if browse.waitForExistence(timeout: 5), browse.isHittable { browse.tap() }
+            let location = app.descendants(matching: .any).matching(NSPredicate(
+                format: "label IN %@", ["On My iPhone", "我的 iPhone", "我的iPhone"]
+            )).firstMatch
+            if location.waitForExistence(timeout: 5), location.isHittable { location.tap() }
+        }
+        XCTAssertTrue(photo.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(motion.waitForExistence(timeout: 10), app.debugDescription)
+        photo.tap()
+        motion.tap()
+        capture("pair-files")
+        let choose = app.buttons.matching(NSPredicate(
+            format: "label IN %@", ["Open", "Done", "打开", "完成", "选择"]
+        )).firstMatch
+        XCTAssertTrue(choose.waitForExistence(timeout: 10), app.debugDescription)
+        choose.tap()
+        XCTAssertTrue(app.staticTexts["import.result"].waitForExistence(timeout: 35), app.debugDescription)
+        let receipt = app.descendants(matching: .any)["import.motion"].firstMatch
+        XCTAssertTrue(receipt.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertEqual(receipt.value as? String, "1")
+        XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "1 / 75")
+        capture("pair-saved")
+        tap("import.done")
+        app.terminate()
+        launch(true)
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(tiles.count, 1)
+        XCTAssertEqual(tiles.firstMatch.label, "实况照片")
+        tiles.firstMatch.tap()
+        let play = app.buttons["live.play"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 15))
+        capture("pair-reopened")
+    }
+
     /// The newest picker asset on this disposable device is a synthetic paired image and movie.
     func testLivePhotoPickerStoresOneItemAndReopensNativePlayback() throws {
         try XCTSkipUnless(deviceName == "SealedPocket-Plus-Live")
@@ -258,7 +307,9 @@ final class OwnerConvenienceUITests: XCTestCase {
         if !tiles.firstMatch.waitForExistence(timeout: 2) {
             tap("library.pickPhotos")
             let photos = app.images.matching(identifier: "PXGGridLayout-Info")
-            XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 12), app.debugDescription)
+            // A freshly populated simulator can still be creating the Photos
+            // library when the system picker first appears.
+            XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
             capture("live-picker")
             let live = photos.matching(NSPredicate(format: "label CONTAINS[c] 'Live' OR label CONTAINS '实况'"))
             let tile = live.count == 1 ? live.firstMatch : photos.firstMatch
@@ -268,6 +319,7 @@ final class OwnerConvenienceUITests: XCTestCase {
             add.tap()
             XCTAssertTrue(app.staticTexts["import.result"].waitForExistence(timeout: 25), app.debugDescription)
             XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "1 / 75")
+            XCTAssertEqual(app.descendants(matching: .any)["import.motion"].firstMatch.value as? String, "1")
             capture("live-receipt")
             tap("import.done")
         }
