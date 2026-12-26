@@ -76,6 +76,53 @@ final class DiaryUITests: XCTestCase {
             body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: body.frame.width / 2, dy: y)).tap()
         }
     }
+    @MainActor private func finishPhotoSelection(_ app: XCUIApplication) {
+        // On compact Duo, the editor’s Done button stays in the accessibility tree
+        // underneath the picker. Only the picker action should receive this tap.
+        let confirm = app.buttons.matching(NSPredicate(
+            format: "identifier != %@ AND label IN %@", "diary.editDone", ["Done", "Add", "完成", "添加"])).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8), app.debugDescription)
+        confirm.tap()
+        XCTAssertTrue(app.images["PXGGridLayout-Info"].firstMatch.waitForNonExistence(timeout: 15))
+    }
+
+    @MainActor private func openExport(_ identifier: String, in app: XCUIApplication) {
+        let share = app.buttons["diary.share"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 6))
+        share.tap()
+        let label = identifier == "diary.exportPDF" ? "Export PDF" : "Text and photos"
+        let action = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label BEGINSWITH %@", identifier, label)).firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 6), app.debugDescription)
+        action.tap()
+    }
+
+    @MainActor private func assertShareSheet(in app: XCUIApplication) {
+        let action = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ OR label IN %@", "header.closeButton", ["Copy", "Save to Files"])).firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(app.buttons["diary.pdf.restore"].exists)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
+    }
+
+    @MainActor func testFreeDiaryExportOpensShareSheetWithoutMembership() {
+        let app = launch()
+        newEntry(app, title: "Fictional free diary entry")
+        app.textViews["diary.body"].typeText("A synthetic entry for free text export.")
+        app.buttons["diary.editDone"].tap()
+        openExport("diary.exportFiles", in: app)
+        assertShareSheet(in: app)
+        capture(app, "free-diary-text-share")
+        let close = app.buttons["header.closeButton"].firstMatch
+        if close.exists { close.tap() } else { app.swipeDown() }
+        XCTAssertTrue(app.buttons["header.closeButton"].firstMatch.waitForNonExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.buttons["diary.share"].firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+        openExport("diary.exportPDF", in: app)
+        XCTAssertTrue(app.buttons["diary.pdf.restore"].waitForExistence(timeout: 10))
+        app.buttons["diary.pdf.vipDone"].tap()
+        XCTAssertTrue(app.buttons["header.closeButton"].firstMatch.waitForNonExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.buttons["diary.share"].firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+    }
+
     @MainActor func testTextSaveReopenCancelPickerRotationAndLock() {
         let app = launch()
         var name = "Fictional diary " + String(Int(Date().timeIntervalSince1970))
@@ -124,8 +171,7 @@ final class DiaryUITests: XCTestCase {
         fixtures.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         fixtures.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         capture(app, "diary-ordered-photo-selection")
-        let add = app.navigationBars.buttons["Add"].firstMatch, done = app.navigationBars.buttons["Done"].firstMatch
-        if add.exists { add.tap() } else { done.tap() }
+        finishPhotoSelection(app)
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.buttons["diary.editDone"].isEnabled }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         XCTAssertTrue(app.staticTexts["Saved on this device"].waitForExistence(timeout: 15), app.debugDescription)
@@ -213,6 +259,7 @@ final class DiaryUITests: XCTestCase {
         let sidebar = app.buttons["vault.category.3"]
         if sidebar.exists && sidebar.isHittable { sidebar.tap() } else { app.buttons["Notes"].firstMatch.tap() }
         XCTAssertFalse(app.buttons["diary.new"].exists)
+        XCTAssertFalse(app.buttons["lookup.open"].exists)
         XCTAssertFalse(app.staticTexts["Fictional restart recovery"].exists)
         XCTAssertFalse(app.textViews["diary.body"].exists)
         capture(app, "diary-guest-no-owner-drafts")
@@ -290,8 +337,7 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(fixtures.firstMatch.waitForExistence(timeout: 25), app.debugDescription)
         fixtures.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         fixtures.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let add = app.navigationBars.buttons["Add"].firstMatch, done = app.navigationBars.buttons["Done"].firstMatch
-        if add.exists { add.tap() } else { done.tap() }
+        finishPhotoSelection(app)
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.buttons["diary.editDone"].isEnabled }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         app.buttons["diary.editDone"].tap()
@@ -315,8 +361,7 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(fixtures.firstMatch.waitForExistence(timeout: 25), app.debugDescription)
         fixtures.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         fixtures.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let add = app.navigationBars.buttons["Add"].firstMatch
-        if add.exists { add.tap() } else { app.navigationBars.buttons["Done"].firstMatch.tap() }
+        finishPhotoSelection(app)
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.buttons["diary.editDone"].isEnabled }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
     }
@@ -387,7 +432,7 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(entry.waitForExistence(timeout: 5)); entry.tap()
         XCTAssertTrue(body.waitForExistence(timeout: 5)); XCTAssertEqual(body.value as? String, before)
         XCTAssertEqual(app.buttons["diary.editDone"].label, "Edit")
-        app.buttons["diary.exportPDF"].tap()
+        openExport("diary.exportPDF", in: app)
         XCTAssertTrue(app.buttons["diary.pdf.restore"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.buttons["diary.pdf.progress"].exists)
         capture(app, "rich-free-pdf-membership-gate")
@@ -590,27 +635,32 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(fixtures.firstMatch.waitForExistence(timeout: 25), app.debugDescription)
         fixtures.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         fixtures.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let add = app.navigationBars.buttons["Add"].firstMatch
-        if add.exists { add.tap() } else { app.navigationBars.buttons["Done"].firstMatch.tap() }
-        let imported = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.buttons["diary.editDone"].isEnabled }, object: nil)
-        await fulfillment(of: [imported], timeout: 20)
-        app.buttons["diary.editDone"].tap(); app.buttons["diary.exportPDF"].tap()
+        finishPhotoSelection(app)
+        let hide = app.buttons["diary.hideKeyboard"]
+        if hide.waitForExistence(timeout: 4), hide.isHittable { hide.tap() }
+        XCTAssertTrue(app.staticTexts["Saved on this device"].waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(app.buttons["diary.editDone"].wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        capture(app, "rich-after-inserting-two-photos")
+        app.buttons["diary.editDone"].tap()
+        XCTAssertTrue(app.buttons["diary.editDone"].wait(for: \.label, toEqual: "Edit", timeout: 8))
+        openExport("diary.exportPDF", in: app)
         XCTAssertTrue(app.buttons["diary.pdf.restore"].waitForExistence(timeout: 10))
         // SKTestSession uses only the bundled local StoreKit configuration; no Apple charge.
-        XCTAssertTrue(app.buttons["diary.pdf.purchase"].isEnabled)
+        XCTAssertTrue(app.buttons["diary.pdf.purchase"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["diary.pdf.purchase"].wait(for: \.isEnabled, toEqual: true, timeout: 10))
         app.buttons["diary.pdf.purchase"].tap()
-        let member = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !app.buttons["diary.pdf.vipDone"].exists && app.buttons["diary.editDone"].exists && !app.secureTextFields["Enter password"].exists }, object: nil)
-        await fulfillment(of: [member], timeout: 15)
+        // The original PDF request resumes once after verified success, without a second tap.
+        XCTAssertTrue(app.buttons["diary.pdf.vipDone"].waitForNonExistence(timeout: 15))
+        assertShareSheet(in: app)
         let transaction = try XCTUnwrap(store.allTransactions().first)
-        app.buttons["diary.exportPDF"].tap()
-        XCTAssertTrue(app.cells["Copy"].waitForExistence(timeout: 15) || app.buttons["Copy"].exists, app.debugDescription)
         capture(app, "rich-local-storekit-member-pdf-share")
         let close = app.buttons["header.closeButton"].firstMatch
         if close.exists { close.tap() } else { app.swipeDown() }
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
         try store.refundTransaction(identifier: transaction.identifier)
         // Observe the existing entitlement revocation path before trying another export.
         try await Task.sleep(nanoseconds: 1_000_000_000)
-        app.buttons["diary.exportPDF"].tap()
+        openExport("diary.exportPDF", in: app)
         XCTAssertTrue(app.buttons["diary.pdf.restore"].waitForExistence(timeout: 12), app.debugDescription)
         capture(app, "rich-local-storekit-refunded-free-gate")
         app.buttons["diary.pdf.vipDone"].tap()

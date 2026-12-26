@@ -136,8 +136,8 @@ struct DocumentPickerRepresentable: UIViewControllerRepresentable {
         func documentPicker(
             _ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]
         ) {
-            parent.isPresented = false
             parent.onSelect(urls)
+            parent.isPresented = false
         }
 
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

@@ -8,7 +8,6 @@
 
 import AVKit
 import CryptoKit
-import PDFKit
 import QuickLook
 import SwiftUI
 
@@ -19,9 +18,10 @@ struct MediaDetailView: View {
     let mediaItem: MediaItem
 
     @Environment(\.dismiss) var dismiss
-    @Environment(\.modelContext) var modelContext
     @EnvironmentObject var authViewModel: AuthenticationViewModel
 
+    @ObservedObject private var guest = GuestModeManager.shared
+    @State private var pendingOperation: GuestDeletion?
     @State private var decryptedData: Data?
     @State private var decryptedImage: UIImage?
     @State private var isLoading: Bool = true
@@ -57,7 +57,9 @@ struct MediaDetailView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            if isLoading {
+            if mediaItem.isPDFDocument {
+                ProtectedPDFReaderView(item: mediaItem).id(mediaItem.id)
+            } else if isLoading {
                 loadingView
             } else if let errorMessage = errorMessage {
                 errorView(message: errorMessage)
@@ -68,16 +70,21 @@ struct MediaDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .guestDeletionConfirmation($pendingOperation)
         .confirmationDialog(
             String(localized: "gallery.delete.title"), isPresented: $showDeleteConfirmation
         ) {
             Button(String(localized: "common.delete"), role: .destructive) {
-                deleteMedia()
+                pendingOperation = GuestDeletion(ids: [mediaItem.id]) {
+                    cleanupVideoPlayer()
+                    dismiss()
+                }
             }
         } message: {
-            Text(String(localized: "media.delete.confirmation"))
+            Text(GuestDeletion.message(String(localized: "media.delete.confirmation")))
         }
         .task {
+            guard !mediaItem.isPDFDocument else { return }
             print("⚡️ MediaDetailView.task 开始执行")
             print("⚡️ Task执行环境 - MediaItem ID: \(mediaItem.id)")
             print("⚡️ Task执行环境 - 文件路径: \(mediaItem.encryptedPath)")
@@ -115,7 +122,7 @@ struct MediaDetailView: View {
                 exportedURLs.removeAll()
             }
         ) {
-            ShareSheet(items: exportedURLs)
+            if guest.canShare { ShareSheet(items: exportedURLs) }
         }
         .alert(String(localized: "filePreview.alert.title"), isPresented: $showAlert) {
             Button(String(localized: "common.ok"), role: .cancel) {}
@@ -318,24 +325,20 @@ struct MediaDetailView: View {
 
         return Group {
             switch ext {
-            case "pdf":
-                pdfDocumentView(data: data)
             case "md":
                 markdownDocumentView(data: data)
             case "txt":
                 textDocumentView(data: data)
             default:
-                genericDocumentQuickLookView(data: data)
+                // Quick Look can hand the decrypted file to other apps.
+                if guest.canShare {
+                    genericDocumentQuickLookView(data: data)
+                } else {
+                    ContentUnavailableView(String(localized: "filePreview.unsupported"), systemImage: "doc")
+                        .preferredColorScheme(.dark)
+                }
             }
         }
-    }
-
-    // MARK: - PDF Document View
-
-    private func pdfDocumentView(data: Data) -> some View {
-        // PDF阅读器全屏显示，不添加额外的信息栏
-        PDFReaderView(data: data, onShare: shareMedia, showsTopControls: false)
-            .ignoresSafeArea()
     }
 
     // MARK: - Markdown Document View
@@ -383,7 +386,7 @@ struct MediaDetailView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            if let url = documentTempURL {
+            if guest.canShare, let url = documentTempURL {
                 QuickLookPreview(url: url)
             } else {
                 VStack(spacing: 16) {
@@ -397,7 +400,7 @@ struct MediaDetailView: View {
             }
         }
         .task {
-            await prepareDocumentTempFile(data: data)
+            if guest.canShare { await prepareDocumentTempFile(data: data) }
         }
         .onDisappear {
             cleanupDocumentTempFile()
@@ -565,7 +568,7 @@ struct MediaDetailView: View {
 
     /// 分享媒体
     private func shareMedia() {
-        guard !isExporting else { return }
+        guard guest.canShare, !isExporting else { return }
         guard let password = authViewModel.sessionPassword, !password.isEmpty else {
             exportError = String(localized: "filePreview.error.noPassword")
             showAlert = true
@@ -579,7 +582,7 @@ struct MediaDetailView: View {
         let requestID = UUID()
         exportRequestID = requestID
         ExportService.shared.exportItems([mediaItem], password: password) { result in
-            guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
+            guard guest.canShare, authViewModel.canPresentSensitiveResult(generation), exportRequestID == requestID else {
                 if case .success(let urls) = result { ExportService.shared.cleanupExportedFiles(urls) }
                 return
             }
@@ -592,48 +595,6 @@ struct MediaDetailView: View {
                 showAlert = true
             }
             isExporting = false
-        }
-    }
-
-    /// 删除媒体
-    private func deleteMedia() {
-        Task {
-            do {
-                // 如果是视频，先清理播放器资源
-                if mediaItem.type == .video {
-                    await MainActor.run {
-                        cleanupVideoPlayer()
-                    }
-                    // 等待资源释放
-                    try await Task.sleep(nanoseconds: 100_000_000)  // 0.1秒
-                }
-
-                // 先提交数据库删除，成功后再删文件，
-                // 避免 save 失败时留下指向已删除文件的记录
-                let encryptedPath = mediaItem.encryptedPath
-                modelContext.delete(mediaItem)
-                try modelContext.save()
-
-                do {
-                    try storageService.deleteFile(path: encryptedPath)
-                } catch {
-                    print("⚠️ 加密文件删除失败: \(error)")
-                }
-
-                // 返回上一页
-                await MainActor.run {
-                    dismiss()
-                }
-
-                print("🗑️ 媒体已删除")
-
-            } catch {
-                await MainActor.run {
-                    modelContext.rollback()
-                    errorMessage = String(format: String(localized: "media.error.deleteFailed"), error.localizedDescription)
-                }
-                print("❌ 删除失败: \(error)")
-            }
         }
     }
 
@@ -720,6 +681,8 @@ struct MediaDetailView: View {
                         .background(Color.white.opacity(0.15))
                         .clipShape(Circle())
                 }
+                .accessibilityLabel(String(localized: "common.close"))
+                .accessibilityIdentifier("vault.preview.close")
 
                 Text(mediaItem.fullFileName)
                     .font(.headline)
@@ -729,17 +692,19 @@ struct MediaDetailView: View {
 
                 Spacer()
 
-                // 分享按钮
-                Button {
-                    shareMedia()
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title3)
-                        .foregroundColor(.white)
-                        .frame(width: 44, height: 44)
+                if guest.canShare {
+                    // 分享按钮
+                    Button {
+                        shareMedia()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.title3)
+                            .foregroundColor(.white)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityIdentifier("vault.preview.share")
+                    .accessibilityLabel(String(localized: "common.share"))
                 }
-                .accessibilityIdentifier("vault.preview.share")
-                .accessibilityLabel(String(localized: "common.share"))
 
                 Button(role: .destructive) {
                     showDeleteConfirmation = true

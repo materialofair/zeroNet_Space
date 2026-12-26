@@ -22,7 +22,7 @@ final class AppIconUITests: XCTestCase {
             app.secureTextFields["Enter password"].typeText(password)
             app.buttons["Unlock"].tap()
         }
-        let settings = app.tabBars.buttons["Settings"]
+        let settings = app.buttons["Settings"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         app.buttons["settings.appIcon"].tap()
@@ -34,11 +34,12 @@ final class AppIconUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         app.buttons["appicon.paper"].tap()
-        XCTAssertTrue(app.alerts["App icons · VIP"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.alerts.buttons["Unlock VIP"].exists)
-        app.alerts.buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["vip.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["vip.restore"].exists)
+        app.buttons["vip.close"].tap()
+        XCTAssertTrue(app.staticTexts["vip.title"].waitForNonExistence(timeout: 5))
         XCTAssertEqual(app.buttons["appicon.primary"].value as? String, "In use")
         app.buttons["appicon.primary"].tap()
-        XCTAssertFalse(app.alerts["App icons · VIP"].exists)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
     }
 }

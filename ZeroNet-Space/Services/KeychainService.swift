@@ -64,6 +64,8 @@ class KeychainService {
     private let guestPasswordAccount = "guestPassword"
     private let guestSaltAccount = "guestPasswordSalt"
     private let isGuestSetAccount = "isGuestPasswordSet"
+    private let guestCatalogAccount = "guestSpaces.v1"
+    private let loginFailuresAccount = "vaultLoginFailures.v1"
 
     // 计算器登录模式相关账户
     private let disguisePasswordAccount = "disguisePassword"
@@ -78,6 +80,7 @@ class KeychainService {
     /// - Throws: KeychainError
     @discardableResult
     func savePassword(_ password: String) throws -> String {
+        try checkNewOwnerPassword(password)
         let dataPassword = password
         try storeLoginPassword(password)
         try storeDataPassword(dataPassword, using: password)
@@ -140,6 +143,8 @@ class KeychainService {
         try? deleteFromKeychain(account: guestPasswordAccount)
         try? deleteFromKeychain(account: guestSaltAccount)
         try? deleteFromKeychain(account: isGuestSetAccount)
+        try? deleteFromKeychain(account: guestCatalogAccount)
+        try? deleteFromKeychain(account: loginFailuresAccount)
 
         // 清空计算器登录密码
         try? deleteFromKeychain(account: disguisePasswordAccount)
@@ -162,6 +167,7 @@ class KeychainService {
             throw KeychainError.invalidData
         }
 
+        try checkNewOwnerPassword(newPassword)
         let dataPassword = try retrieveDataPassword(using: oldPassword)
         try storeLoginPassword(newPassword)
         try storeDataPassword(dataPassword, using: newPassword)
@@ -327,6 +333,9 @@ extension KeychainService {
             throw KeychainError.invalidData
         }
 
+        guard try !GuestCredentials(keychain: self).contains(pin: password) else {
+            throw GuestCredentialError.duplicatePIN
+        }
         let salt = generateSalt()
         let hash = hashPassword(password, salt: salt)
 
@@ -392,6 +401,61 @@ extension KeychainService {
         }
 
         return (true, nil)
+    }
+}
+
+// MARK: - Multi-guest credentials
+
+extension KeychainService {
+    private func checkNewOwnerPassword(_ password: String) throws {
+        guard !verifyGuestPassword(password),
+              try !GuestCredentials(keychain: self).contains(pin: password) else {
+            throw GuestCredentialError.duplicatePIN
+        }
+    }
+
+    func guestCatalog() throws -> Data? {
+        try optionalCredential(guestCatalogAccount)
+    }
+
+    func replaceGuestCatalog(_ data: Data) throws {
+        try replaceCredential(guestCatalogAccount, with: data)
+    }
+
+    func loginFailures() throws -> Data? {
+        try optionalCredential(loginFailuresAccount)
+    }
+
+    func replaceLoginFailures(_ data: Data?) throws {
+        if let data {
+            try replaceCredential(loginFailuresAccount, with: data)
+        } else {
+            try deleteFromKeychain(account: loginFailuresAccount)
+        }
+    }
+
+    private func optionalCredential(_ account: String) throws -> Data? {
+        do { return try readFromKeychain(account: account) }
+        catch KeychainError.itemNotFound { return nil }
+    }
+
+    /// Never delete the previous catalog on a failed update.
+    private func replaceCredential(_ account: String, with data: Data) throws {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        if status == errSecItemNotFound {
+            query.merge(attributes) { _, value in value }
+            status = SecItemAdd(query as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { throw KeychainError.unexpectedStatus(status) }
     }
 }
 

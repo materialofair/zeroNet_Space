@@ -15,6 +15,7 @@ struct GridItemView: View {
     let mediaItem: MediaItem
     var isSelectionMode: Bool = false
     var isSelected: Bool = false
+    @EnvironmentObject private var auth: AuthenticationViewModel
     @State private var thumbnailImage: UIImage?
     @State private var isLoadingThumbnail = false
     @State private var didFailToLoadThumbnail = false
@@ -52,6 +53,7 @@ struct GridItemView: View {
         .task(id: mediaItem.id) {
             await loadThumbnailIfNeeded()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in thumbnailImage = nil }
     }
 
     // MARK: - Thumbnail View
@@ -146,21 +148,22 @@ struct GridItemView: View {
     // MARK: - Helpers
 
     private func loadThumbnailIfNeeded() async {
+        let generation = auth.presentationGeneration
         // 失败过的缩略图不再重复尝试，避免每次重新出现都重新解密解码
         guard thumbnailImage == nil,
             !isLoadingThumbnail,
             !didFailToLoadThumbnail,
-            let thumbnailData = mediaItem.thumbnailData
+            let thumbnailData = mediaItem.thumbnailData,
+            auth.canPresentSensitiveResult(generation), let key = auth.sessionPassword
         else {
             return
         }
 
         isLoadingThumbnail = true
-        let image = await ThumbnailImageLoader.shared.image(
-            for: mediaItem.id.uuidString,
-            data: thumbnailData
+        let image = await ThumbnailImageLoader.shared.storedImage(
+            for: mediaItem.id, data: thumbnailData, password: key
         )
-        guard !Task.isCancelled else {
+        guard !Task.isCancelled, auth.canPresentSensitiveResult(generation) else {
             isLoadingThumbnail = false
             return
         }
@@ -186,6 +189,7 @@ struct GridItemView: View {
     )
 
     return GridItemView(mediaItem: sampleItem)
+        .vaultPreviewEnvironment()
         .frame(width: 150, height: 150)
         .padding()
 }

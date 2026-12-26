@@ -26,6 +26,8 @@ struct Private_AlbumApp: App {
         let schema = Schema([
             MediaItem.self,  // 媒体项模型
             SecretNote.self,  // 私密笔记模型
+            VaultFolder.self,
+            VaultTrashItem.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -35,6 +37,18 @@ struct Private_AlbumApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
+
+    // A legacy blank password must never cause a fetch of the owner store.
+    private let emptyContainer = try? ModelContainer(
+        for: MediaItem.self, SecretNote.self, VaultFolder.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+    init() {
+        FileStorageService.shared.removePreviousPDFSessions()
+        MediaImportService.removePreviousImportSessions()
+        ExportService.cleanupAbandonedExports()
+        BackupStorage.cleanAbandonedFiles()
+    }
 
     // MARK: - Scene
 
@@ -47,9 +61,16 @@ struct Private_AlbumApp: App {
                         && guestModeManager.currentMode != .unauthenticated
                     {
                         // 已认证且模式不为未认证状态 - 显示主应用
-                        ContentView()
-                            .environmentObject(authViewModel)
-                            .environmentObject(guestModeManager)
+                        if let container = guestModeManager.isOwnerMode ? sharedModelContainer :
+                            (guestModeManager.profile == nil ? emptyContainer : GuestWorkspace.active?.container) {
+                            ContentView()
+                                .modelContainer(container)
+                                .environmentObject(authViewModel)
+                                .environmentObject(guestModeManager)
+                                .id(authViewModel.presentationGeneration)
+                        } else {
+                            Color.clear.onAppear { authViewModel.logout() }
+                        }
                     } else {
                         // 未认证 - 显示认证界面
                         let disguiseModeEnabled = UserDefaults.standard.bool(
@@ -92,6 +113,12 @@ struct Private_AlbumApp: App {
 
             }
             .background(PrivacySceneObserver(authentication: authViewModel))
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                FileStorageService.shared.removePreviousPDFSessions()
+                MediaImportService.removePreviousImportSessions()
+                ExportService.cleanupAbandonedExports()
+                BackupStorage.cleanAbandonedFiles()
+            }
             .task {
                 // 显示启动页1.5秒
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -103,7 +130,6 @@ struct Private_AlbumApp: App {
                 if newPhase == .active { AudioSessionController.shared.tick() }
             }
         }
-        .modelContainer(sharedModelContainer)
     }
 
 }

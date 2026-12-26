@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SealedPocket 2.0 · 竞品调研与产品实测</title>
+<link rel="icon" href="assets/app.png">
+<style>
+:root{--ink:#102f32;--mint:#96f0cb;--muted:#526c6a;--accent:#04675f;--paper:#f6f7f2;--dark:#082f31;--rule:#d3dfd9;--wide:1136px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit}
+a{text-decoration-thickness:1px;text-underline-offset:.25em}
+button{cursor:pointer;background:transparent;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ee9b52;outline-offset:4px}
+p,h1,h2,h3,figure{margin:0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.035em;text-wrap:balance}
+p{overflow-wrap:anywhere}
+::selection{background:#f4d5ab;color:var(--ink)}
+[hidden]{display:none!important}
+.wrap{width:min(var(--wide),calc(100% - 112px));margin:auto}
+.sub{font:600 12px/1.4 ui-monospace,"SFMono-Regular",monospace;letter-spacing:.13em;text-transform:uppercase}
+.hero{color:white;background:radial-gradient(ellipse at 82% 43%,#19685e 0,transparent 46%),linear-gradient(117deg,#081f23 0,#0a3737 66%,#174d45);overflow:hidden}
+nav,nav>div,.brand,.links,.actions,.filters,.section-head,.row-head,footer>.wrap{display:flex;align-items:center}
+nav,footer>.wrap{justify-content:space-between}
+nav{position:relative;z-index:2;padding:25px 0;border-bottom:1px solid #ffffff24}
+.brand{text-decoration:none;font-weight:650;letter-spacing:-.03em;font-size:20px;gap:10px}
+.brand img{width:36px;height:36px;border-radius:9px}
+.brand small{font-size:13px;color:var(--mint);margin:4px 0 0 -4px}
+.links{gap:34px;font-size:14px;color:#d8e9e4}
+.links a,.actions a{text-decoration:none}
+.links a:hover{color:var(--mint)}
+.intro{position:relative;display:grid;grid-template-columns:54% 46%;min-height:675px;align-items:center;padding:46px 0}
+.hero-copy{position:relative;z-index:1}
+.intro .sub{color:var(--mint);display:flex;align-items:center;gap:14px}
+.intro .sub:before{content:"";width:26px;height:1px;background:var(--mint)}
+h1{font-size:clamp(53px,5.65vw,84px);line-height:1.18;margin:26px 0;letter-spacing:-.06em}
+h1 span{color:var(--mint)}
+.hero-copy p{color:#d3e4e0;font-size:18px;max-width:490px;line-height:1.85}
+.actions{flex-wrap:wrap;gap:20px 26px;margin-top:34px;font-size:15px}
+.actions .primary{border-radius:32px;display:inline-flex;align-items:center;justify-content:space-between;gap:24px;background:var(--mint);padding:13px 25px;color:#0a3c38;font-weight:600}
+.primary:hover{background:#c1f7df}
+.actions .light{border-bottom:1px solid #93b2aa}
+.note{font-size:13px;line-height:1.65;color:var(--muted)}
+.hero-copy .note{display:block;margin-top:38px;color:#adcbc6;letter-spacing:.025em}
+.stage{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0}
+.rings{width:146%;position:absolute;left:-23%;top:50%;transform:translateY(-50%);z-index:-1;pointer-events:none}
+.phone{width:265px;position:relative;border-radius:40px;padding:8px;background:#08181a;box-shadow:0 0 0 1px #608681,0 0 0 3px #94aba5,0 25px 50px #061c213b;overflow:hidden}
+.phone img{display:block;width:100%;height:auto;border-radius:32px}
+.stage .phone{width:267px;transform:rotate(5deg)}
+.marker{position:absolute;right:-2%;bottom:13%;background:#f4d7ac;box-shadow:0 11px 40px #082b2a52;color:#233837;padding:13px 20px 13px 17px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;font-weight:650;transform:rotate(-4deg)}
+.marker b{font:500 35px/1 ui-rounded,system-ui}
+.marker small{display:block;font-size:11px;opacity:.76;font-weight:500}
+.section{padding:104px 0}
+.section-head{align-items:flex-end;justify-content:space-between;gap:45px;margin-bottom:40px}
+.section-head p,.lead{max-width:454px;color:var(--muted)}
+.eyebrow{color:var(--accent);margin-bottom:17px;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+h2{font-size:clamp(34px,3.35vw,49px);font-weight:680}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:52px 0 72px}
+.choices article{padding-top:24px;border-top:1px solid #aac2b9}
+.choices h3{font-size:21px;margin-bottom:14px}
+.choices h3 small{display:block;letter-spacing:.12em;font-size:13px;color:var(--accent);margin-bottom:9px}
+.choices p{font-size:15px;color:var(--muted)}
+.choices .debt{color:#975225}
+.row-head{justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:19px}
+.row-head h3{font-size:25px}
+.filters{gap:3px;flex-wrap:wrap}
+.filters button{padding:8px 15px;font-size:14px;border-radius:99px;color:var(--muted)}
+.filters button[aria-pressed=true]{background:var(--ink);color:white}
+table{width:100%;border-spacing:0;text-align:left;line-height:1.75;font-size:15px}
+th,td{vertical-align:top;padding:21px 24px 21px 0;border-bottom:1px solid var(--rule)}
+thead th{color:var(--muted);font-size:13px;font-weight:500;border-top:1px solid var(--rule);padding:12px 0}
+th:first-child{width:23%}
+td:nth-child(2){width:39%}
+td:last-child{padding-right:0}
+tbody th{font-weight:640}
+tbody td{color:#395652}
+tbody td:last-child{color:var(--ink)}
+tbody a{color:var(--accent)}
+tbody tr:hover{background:#eaf0e9}
+th small{display:block;color:var(--muted);font-size:12px;line-height:1.6;letter-spacing:0;font-weight:450}
+#market .note{margin-top:20px;max-width:820px}
+.walk{background:#e1eeea}
+.walk-grid{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:8%;min-height:590px}
+.walk .lead{margin:20px 0 32px}
+.steps{border-top:1px solid #b4cdc4}
+.steps button{display:grid;grid-template-columns:32px minmax(0,1fr) 23px;padding:18px 0;gap:12px;width:100%;text-align:left;border-bottom:1px solid #b4cdc4;align-items:baseline}
+.steps b{font-size:18px;font-weight:590}
+.steps .sub{color:var(--accent);letter-spacing:.06em}
+.steps button:after{content:"+";font-size:19px}
+.steps [aria-pressed=true]:after{content:"−";color:var(--accent)}
+.steps [aria-pressed=true] b{color:var(--accent)}
+.steps button .detail{display:none;color:#425d58;margin-top:8px;line-height:1.7;font-size:15px}
+.steps [aria-pressed=true] .detail{display:block}
+.screenboard{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0}
+.screenboard:before{content:"";border:1px solid #aacbc0;border-radius:50%;width:95%;aspect-ratio:1;position:absolute;z-index:-1;background:radial-gradient(#8bc5ae4d,#cae4dc 60%,transparent 61%)}
+.screenboard figure{text-align:center;margin:12px auto}
+.screenboard .phone{margin:0 auto;transform:none}
+.screenboard figcaption{margin:23px 0 0;font-size:13px;color:#405e59}
+#verification .section-head{margin-bottom:54px}
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-bottom:65px}
+.evidence strong{display:block;border-bottom:1px solid #c3d1ca;padding-bottom:16px;font:500 clamp(40px,4.7vw,67px)/1.13 ui-rounded,-apple-system,sans-serif;letter-spacing:-.045em;color:var(--accent)}
+.evidence strong span{font-size:20px;letter-spacing:0}
+.evidence h3{font-size:19px;margin:22px 0 10px}
+.evidence p{color:#415c58;font-size:15px}
+details{border-top:1px solid #c3d1ca;padding:18px 0}
+details:last-of-type{border-bottom:1px solid #c3d1ca}
+summary{cursor:pointer;font-size:18px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{float:right;content:"+";font-weight:400;font-size:21px;color:var(--accent)}
+details[open] summary:after{content:"−"}
+details p{max-width:860px;color:#425f5b;margin-top:14px;font-size:15px}
+.gallery{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:20px;align-items:end;margin:21px 0}
+.gallery figure{text-align:center}
+.gallery figcaption{font-size:13px;color:#41605a}
+.gallery img{width:auto;height:clamp(310px,36vw,409px);max-width:100%;object-fit:contain;border-radius:16px}
+.enlarge{display:block;cursor:zoom-in;margin:auto;max-width:100%;font-size:0}
+dialog{max-width:96vw;max-height:96dvh;overflow:auto;padding:12px 12px 8px;outline:none;border:0;border-radius:20px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#071d20dc}
+dialog img{max-width:85vw;max-height:79dvh;object-fit:contain;display:block;margin:auto;border-radius:12px}
+dialog form{text-align:center}
+dialog button{padding:6px 18px;font-weight:600;color:var(--accent)}
+.end{background:#0b3636;color:white;padding:68px 0}
+.end .wrap{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.end h2{color:var(--mint);font-size:clamp(26px,2.7vw,40px);line-height:1.4}
+.end p{color:#deebe6}
+footer{background:#0b3636;color:#c0dbd4;font-size:13px}
+footer>.wrap{gap:14px 30px;flex-wrap:wrap;border-top:1px solid #ffffff2b;padding:24px 0 35px}
+footer a+a{margin-left:15px}
+@media(max-width:980px){
+ .wrap{width:calc(100% - 70px)}.marker{right:-4%}.section{padding:80px 0}.section-head{display:block}.section-head p{margin-top:20px;max-width:700px}
+ .stage .phone{width:228px}.intro{min-height:620px;grid-template-columns:55% 45%}.hero-copy p{font-size:16px;max-width:390px}.choices{gap:22px}
+ .walk-grid{gap:5%}.screenboard .phone{width:232px}.links{gap:19px}
+}
+@media(max-width:740px){
+ .wrap{width:calc(100% - 42px)}nav{padding:18px 0}.links{font-size:13px;gap:16px}.links a:first-child{display:none}
+ .brand{font-size:17px;gap:7px}.brand img{width:29px;height:29px}.brand small{font-size:11px;margin-left:0}
+ .intro{display:block;padding:56px 0}.intro .sub{font-size:11px}h1{font-size:clamp(45px,10.7vw,69px);margin:21px 0}
+ .hero-copy p{font-size:16px;max-width:520px}.actions{font-size:14px;gap:17px;margin-top:25px}.actions .primary{padding:12px 20px;gap:13px}
+ .hero-copy .note{font-size:12px;margin-top:22px}.stage{margin:54px auto 10px;max-width:412px}.stage .phone{width:215px}.marker{right:0;bottom:10%;padding:10px 13px}.marker b{font-size:28px}
+ .section{padding:64px 0}.section-head{margin-bottom:24px}.section-head p{font-size:15px}.choices{grid-template-columns:1fr;margin:27px 0 44px;gap:18px}.choices article{padding:19px 0 3px}.choices h3{font-size:19px;margin-bottom:8px}
+ .choices h3 small{display:inline;margin-right:12px}.row-head{display:block}.row-head h3{font-size:23px}.filters{margin-top:14px;gap:1px}.filters button{font-size:13px;padding:8px 11px}
+ table,tbody,tr,td,tbody th{display:block;width:100%!important}thead{display:none}tbody tr{padding:20px 0;border-top:1px solid var(--rule)}
+ tbody th,tbody td{border:0;padding:0}tbody th{font-size:17px}th small{display:inline-block;margin-left:10px}
+ tbody td{margin-top:7px;font-size:14px}td:last-child{padding-left:12px;border-left:2px solid #76ad9c;margin-top:10px}table{border-bottom:1px solid var(--rule)}
+ .walk-grid,.evidence,.end .wrap{grid-template-columns:1fr;gap:0}.steps button{padding:15px 0;grid-template-columns:27px auto 20px;gap:7px}.steps b{font-size:17px}.steps button .detail{font-size:14px}
+ .screenboard{margin-top:26px}.screenboard:before{max-width:395px}.screenboard .phone{width:232px}
+ #verification .section-head{margin-bottom:32px}.evidence{margin-bottom:32px}.evidence article{padding:17px 0;border-top:1px solid var(--rule)}.evidence strong{border:0;padding:0;font-size:44px}.evidence h3{margin:14px 0 5px}
+ summary{font-size:16px}.end{padding:46px 0}.end p{font-size:15px;margin-top:18px}
+ .gallery{grid-template-columns:1fr 1fr;gap:14px}.gallery figure:first-child{grid-column:span 2}.gallery img{height:auto;max-height:405px;max-width:100%}footer>.wrap{display:grid}
+}
+@media(max-width:380px){.links a:last-child{display:none}.wrap{width:calc(100% - 32px)}.filters button{padding:8px}.actions{gap:13px}.intro{padding-top:40px}h1{font-size:42px}.sub{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+ @page{margin:14mm}
+ html,body,.hero,.end,footer,.walk{background:#fff!important;color:#163939!important;font-size:11pt}
+ .wrap{width:100%}.section,.end,.intro{padding:20px 0;min-height:auto}
+ nav,.actions,.links,.filters,.marker,.rings,.screenboard:before,footer{display:none}.intro{grid-template-columns:2fr 1fr}
+ h1,h2,h3,h1 span,.hero-copy p,.hero-copy .note,.end h2,.end p,.intro .sub{color:#124a45!important}
+ h1{font-size:34pt}h2{font-size:24pt}.stage .phone,.screenboard .phone{width:135px;box-shadow:none;transform:none;padding:3px;border-radius:16px}.phone img{border-radius:14px}
+ .choices,.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}article,figure,tr,details,.section-head{break-inside:avoid}
+ .steps .detail,.steps button .detail,details:not([open])>*{display:block!important}.steps button:after,summary:after{display:none}
+ .walk-grid{display:block}.screenboard{display:flex;gap:12px;flex-wrap:wrap}.screenboard figure[hidden]{display:block!important}.screenboard figcaption{font-size:9px}
+ th,td{padding:8px 12px 8px 0}#competitors tr[hidden]{display:table-row!important}
+}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+<div class="wrap">
+<nav aria-label="报告目录">
+  <a class="brand" href="#top"><img src="assets/app.png" width="36" height="36" alt="">SealedPocket <small>2.0</small></a>
+  <div class="links"><a href="#market">竞品对照</a><a href="#walk">产品实测</a><a href="#verification">验收与边界</a></div>
+</nav>
+<div class="intro">
+  <div class="hero-copy">
+    <div class="sub">产品调研与开发验证 · 2026.12.26</div>
+    <h1>换机之前，<br><span>先验证备份。</span></h1>
+    <p>一张车票、一段录音、一篇旅行日记。换到新手机，照片要能打开，录音要能播放，日记还要能接着写。这是我们给 2.0 设计的换机测试。</p>
+    <div class="actions">
+      <a class="primary" href="#walk">看实际操作 <span aria-hidden="true">↓</span></a>
+      <a class="light" href="#market">和 8 款产品比一比</a>
+    </div>
+    <span class="note">2.0（34） · iPhone 与 iPad 模拟器 · 未提交审核</span>
+  </div>
+  <div class="stage">
+    <svg class="rings" viewBox="0 0 800 800" fill="none" aria-hidden="true">
+      <g stroke="#99e7c6" stroke-width="1">
+        <circle cx="400" cy="400" r="221" opacity=".32"/>
+        <circle cx="400" cy="400" r="269" opacity=".23"/>
+        <circle cx="400" cy="400" r="326" opacity=".17"/>
+        <circle cx="400" cy="400" r="389" opacity=".10"/>
+        <path d="M131 400A269 269 0 0 1 400 131M726 400A326 326 0 0 1 400 726" stroke-dasharray="2 9" stroke-linecap="round" stroke-width="3" opacity=".62"/>
+      </g>
+      <circle cx="131" cy="400" r="6" fill="#96f0cb"/><circle cx="669" cy="216" r="5" fill="#f4d7ac"/>
+    </svg>
+    <div class="phone"><img src="assets/overview.png" alt="主人资料库中有六项资料，下面依次可创建备份、验证与恢复、检查资料和查看最近删除"></div>
+    <div class="marker"><b>30</b><div>天内可找回<small>主人库误删保护</small></div></div>
+  </div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="section wrap" id="market">
+  <div class="section-head">
+    <div><div class="sub eyebrow">01 · 竞争格局</div><h2>用户为什么还需要我们？</h2></div>
+    <p>系统相册已经能锁定隐藏项目、找回误删和合并重复照片。更值得投入的场景是把多种资料放在一起，只借出选中的副本，并能把整套资料带走。</p>
+  </div>
+  <div class="choices">
+    <article><h3><small>已有优势</small>同一件事，多种资料</h3><p>把照片、视频、文件、录音和图文日记放在本机。会员还能从票据图片、PDF 页和笔记正文查找文字，并给访客分配可操作的副本。</p></article>
+    <article><h3><small>2.0 补齐</small>资料放得进，也拿得回</h3><p>从 1.5 的单项和批量导出，扩展到能重新创建文件夹、恢复可编辑日记的加密备份。误删有 30 天缓冲，重复文件可先看再处理。</p></article>
+    <article><h3><small class="debt">仍有差距</small>日常便利与异地容灾</h3><p>用户仍要自己保存副本。自动备份、跨设备同步、系统分享导入、实况照片配对、面容解锁和语义搜索都值得继续验证。免费迁入还有 75 项限制。</p></article>
+  </div>
+
+  <div class="row-head">
+    <h3 id="compare-title">逐项看同行怎么做</h3>
+    <div class="filters" role="group" aria-label="按使用场景筛选竞品">
+      <button data-filter="all" aria-pressed="true">全部 8 款</button>
+      <button data-filter="restore" aria-pressed="false">找回与换机</button>
+      <button data-filter="organize" aria-pressed="false">整理与搜索</button>
+      <button data-filter="share" aria-pressed="false">出借与访问</button>
+    </div>
+  </div>
+  <table aria-labelledby="compare-title">
+    <thead><tr><th>产品与来源 ↗</th><th>公开能力</th><th>对我们的影响</th></tr></thead>
+    <tbody id="competitors">
+      <tr data-use="restore organize"><th><a href="https://support.apple.com/en-gb/104967">Apple 照片</a><small>系统基线</small></th><td>保留最近删除项目 30 天。合并重复照片时会考虑画质和有关信息。</td><td>2.0 把误删保护扩展到录音、文件和日记。整理只认同类、原件字节相同的副本。</td></tr>
+      <tr data-use="restore share"><th><a href="https://www.getkeepsafe.com/products/photo-vault/">Keepsafe</a><small>相册与协作</small></th><td>提供云备份和受保护的共享相册。<a href="https://support.getkeepsafe.com/hc/en-us/articles/360035445111-Recovering-items-from-Trash">官方说明</a>把回收站取回列为高级功能。</td><td>主人找回最近删除的项目无需付费。本机访客可用于当面出借，分享给远方亲友仍有差距。</td></tr>
+      <tr data-use="restore share"><th><a href="https://privatephotovault.com/cloud-vault-encrypted-backups/">Private Photo Vault</a><small>本地与云端</small></th><td>本地可免账号。Cloud Vault 单独设密码，允许在 iOS 与 Android 间访问。</td><td>离线和免账号已有替代。2.0 让用户选副本存放处、核验文件并按需恢复，仍需手动转移。</td></tr>
+      <tr data-use="restore organize"><th><a href="https://apps.apple.com/us/app/private-photo-secret-album/id1414244027">Private Photo</a><small>免费备份标杆</small></th><td>商店页将加密 iCloud 备份、30 天回收站和恢复短语列为免费，跨设备同步属于 Pro。</td><td>我们没有自动异地副本。备份和验证免费开放，明确提醒用户把文件存到另一处。</td></tr>
+      <tr data-use="restore share"><th><a href="https://apps.apple.com/us/app/photo-vault-vaultaire/id6758529311">Vaultaire</a><small>独立空间</small></th><td>用不同图案打开独立资料库，可共享资料库、加密备份到 iCloud，Pro 支持多设备同步。</td><td>多空间已有竞品。我们的可展示优势是访客可编辑独立副本，主人可以收回资料或暂停访问。</td></tr>
+      <tr data-use="restore organize"><th><a href="https://apps.apple.com/us/app/ente-photos/id1542026904">Ente Photos</a><small>跨平台相册</small></th><td>原始质量备份、端到端加密、本机人脸与语义搜索。区分<a href="https://help-content.ente.io/help/photos/faq/albums-and-organization">重复和相似照片</a>。</td><td>查票据和 PDF 文字可以用现有本机搜索。按人物和场景找相片仍落后，相似照片合并需防误删。</td></tr>
+      <tr data-use="restore organize"><th><a href="https://apps.apple.com/cn/app/id867586326">PV 私密相册管家</a><small>中国大陆</small></th><td>手机互传、最近删除、实况照片、系统分享导入和内置相机。云备份属于高级功能。</td><td>手动文件迁移有额外步骤。提升导入便利性时，应保留原件质量并兼顾照片和视频配对。</td></tr>
+      <tr data-use="share organize"><th><a href="https://apps.apple.com/cn/app/id6799349614">简格</a><small>中国大陆</small></th><td>基础本地存储无数量限制，支持生物识别、分级目录和文档。Pro 包含独立假密码空间。</td><td>我们的免费额度和会员目录影响首次迁入。先实际测一批用户的迁入量和完成率，再做定价决策。</td></tr>
+    </tbody>
+  </table>
+  <p class="note">按厂商帮助页和中美区商店介绍整理，筛选只标出本次关注的场景。未实测竞品，未列出的功能视为未知。<a href="https://apps.apple.com/us/app/photo-vault-sealedpocket/id6755504480">SealedPocket 美区 1.5</a> 在调研时显示一次性购买 3.99 美元，仅 2 个评分。样本不足以判断市场排名。<a href="../SealedPocket-2.0-竞品调研.md">查阅调研、用户反馈和来源</a></p>
+</section>
+
+<section class="section walk" id="walk">
+  <div class="wrap walk-grid">
+    <div>
+      <div class="sub eyebrow">02 · 2.0 操作实测</div>
+      <h2>一趟旅行，六项资料。</h2>
+      <p class="lead">两张车票图片、一段视频、一个语音备忘、一份 PDF 和一篇日记。点击步骤可切换到对应的模拟器实测画面。</p>
+      <div class="steps" role="group" aria-label="实际操作截图">
+        <button data-step="verified" aria-controls="verified" aria-pressed="true"><span class="sub">01</span><span><b>旧手机上，创建并核验备份</b><span class="detail">在设置中打开「资料保护」，重新验证主人身份。另设至少 12 个字符的备份密码。生成后会完整读回文件，验证通过后还要点「存储到‘文件’」。</span></span></button>
+        <button data-step="empty" aria-controls="empty" aria-pressed="false"><span class="sub">02</span><span><b>新机第一次打开，从空库恢复</b><span class="detail">自行把 .spbackup 文件带到新手机，设置新机登录密码。可以从空相片库直接进入恢复，也可以打开「设置 › 资料保护 › 验证与恢复」。</span></span></button>
+        <button data-step="filter" aria-controls="filter" aria-pressed="false"><span class="sub">03</span><span><b>找到想要的那一份</b><span class="detail">验证整份备份后，按文件名、笔记标题、文件夹或类别筛选。这次搜索 Winter，只找到旅行文件夹里的那张车票。恢复时跳过库里或最近删除中已有相同标识的项目。</span></span></button>
+        <button data-step="check" aria-controls="check" aria-pressed="false"><span class="sub">04</span><span><b>两张车票，原件是否相同？</b><span class="detail">文件名和位置都不同，原件内容却完全一致。应用建议保留最早导入的一份，允许预览和改选。移到最近删除后还会占用空间，彻底删除才释放。</span></span></button>
+        <button data-step="recover" aria-controls="recover" aria-pressed="false"><span class="sub">05</span><span><b>误删后，五类资料都能找回</b><span class="detail">从五个入口各删除一项，再在最近删除中一次恢复。文件夹还在时放回原处，原目录已删除时回到对应资料库的根目录。访客删除自己的副本仍是永久操作。</span></span></button>
+        <button data-step="diary" aria-controls="diary" aria-pressed="false"><span class="sub">06</span><span><b>回到日记，接着写完这趟旅程</b><span class="detail">旧手机记下了早班车。新手机上打开恢复的日记，写上晚班车到站的消息。保存、结束应用进程，再次登录，第一段的粗体和新写的第二段都还在。</span></span></button>
+      </div>
+    </div>
+    <div class="screenboard" aria-live="polite">
+      <figure id="verified"><div class="phone"><img src="assets/verified.png" alt="备份验证通过，显示六项内容、一个文件夹和保存按钮"></div><figcaption>01　已生成临时文件，等待用户保存</figcaption></figure>
+      <figure id="empty" hidden><div class="phone"><img src="assets/empty.png" alt="空相片库的从备份恢复入口"></div><figcaption>02　接收端，独立的资料库与登录密码</figcaption></figure>
+      <figure id="filter" hidden><div class="phone"><img src="assets/filter.png" alt="搜索上级文件夹，找到唯一匹配的车票"></div><figcaption>03　只选筛选结果，重新核对再恢复</figcaption></figure>
+      <figure id="check" hidden><div class="phone"><img src="assets/check.png" alt="两份车票内容相同，预计可节省 26 KB"></div><figcaption>04　建议勾选一份，至少保留一份</figcaption></figure>
+      <figure id="recover" hidden><div class="phone"><img src="assets/recover.png" alt="最近删除中选中了五项可恢复的不同类型资料"></div><figcaption>05　恢复前可查看每一项的到期时间</figcaption></figure>
+      <figure id="diary" hidden><div class="phone"><img src="assets/diary.png" alt="恢复后续写并重启，日记保留了原来的粗体首段和新写的第二段"></div><figcaption>06　重新登录后查看已续写的日记</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="verification">
+  <div class="section-head">
+    <div><div class="sub eyebrow">03 · 验收与边界</div><h2>验证到哪一步？</h2></div>
+    <p>在独立的模拟器资料库之间，只传递从系统「文件」保存的加密备份。每次在独立接收端设置登录密码并重开数据库，用合成样本逐项复查。</p>
+  </div>
+  <div class="evidence">
+    <article><strong>5 / 5</strong><h3>媒体和文件原件一致</h3><p>对照发送端与接收端的逐项 SHA-256 摘要。重新解码两张 PNG，读取 PDF 页中文字，检查音频与视频能否播放、时长是否大于零。</p></article>
+    <article><strong>1 <span>篇日记</span></strong><h3>恢复后仍可编辑</h3><p>在接收端续写，重启应用，核对两段文字和原有粗体。另用单元测试核对图片段落、收藏、日期和嵌套目录，验证旧版纯文本笔记也能迁入。</p></article>
+    <article><strong>128 <span>MiB + 509 字节</span></strong><h3>验证分块和最后一段</h3><p>对大文件分块写入、读回、重新加密，逐段核对长度和最终摘要。另测错误密码、文件损坏、取消、锁定和存储写入失败。</p></article>
+  </div>
+  <details open><summary>备份里有什么，哪些要另外处理？</summary>
+    <p>只包含主人库的原件、文件夹和已保存的笔记。访客空间、最近删除、未保存草稿、登录密码和购买权益均不包含。先处理草稿和误删内容。备份密码需要自己保管，忘记后无法通过重设登录密码打开。</p>
+    <p>应用不自动上传。选择云盘可能使用网络，存储到这台手机仍有整机丢失的风险。请把副本放在另一台设备或外部存储上，重新选取已保存的文件验证，并在接收端抽查内容后再处理旧机。</p>
+  </details>
+  <details><summary>免费用户能恢复多少？</summary>
+    <p>不额外收费。免费库有 75 个媒体和文件名额，日记不占名额。最近删除中的媒体仍保留原名额，恢复时不会重复计数。换机时若备份超出剩余额度，可保留勾选的笔记并只选能放下的最新文件，或先恢复已有的购买权益。</p>
+  </details>
+  <details><summary>查看 iPad、深色大字和额度不足时的界面</summary>
+    <p>辅助功能大字号下，分类数量改为单列。另一次测试在接收端已有 73 份资料时恢复，应用留下 1 篇已选笔记，并允许选取 2 份最新的媒体原件。点击图片可以放大。</p>
+    <div class="gallery">
+      <figure><img src="assets/ipad.png" alt="iPad 侧边导航和资料保护列表"><figcaption>iPad 侧边导航</figcaption></figure>
+      <figure><img src="assets/dark.png" alt="使用深色外观及辅助功能大号字体的资料保护界面"><figcaption>深色与辅助功能字号</figcaption></figure>
+      <figure><img src="assets/quota.png" alt="只有两个媒体名额时出现选择性恢复操作"><figcaption>接收端仅余 2 个名额</figcaption></figure>
+    </div>
+  </details>
+  <details><summary>还需要哪些验证才能上线？</summary>
+    <p>已在模拟器通过 223 项单元及集成测试，其中 12 项在专用设备上补跑。选跑的 38 项界面测试复测后全部通过，含 10 项资料保护测试。其余 53 项界面测试本次未运行。</p>
+    <p>尚需真机升级、低存储、断电、中途锁定、长视频、大型资料库和真实文件提供商测试。旧缩略图分批加密，媒体名称、目录等部分元数据仍在本地数据库。发布前还要复核隐私说明并对备份格式和权限边界做独立审查。</p>
+    <p><a href="验收记录.md">查看版本验收记录与复测办法</a></p>
+  </details>
+</section>
+<section class="end">
+  <div class="wrap">
+    <h2>下一步，用同样的任务<br>检验“领先”。</h2>
+    <p>建议邀请 8–12 位用户，分别完成迁入、借出副本、找回误删和换机。对照同类产品，记录无帮助完成率、耗时和误操作。首轮目标是至少九成用户独立完成恢复，且无人把临时文件当成已在异地保存的副本。</p>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>SealedPocket 2.0　·　产品调研与本地验证</span><div><a href="../SealedPocket-2.0-竞品调研.md">调研全文</a><a href="验收记录.md">验收记录</a><a href="#top">返回顶部 ↑</a></div></div></footer>
+<dialog id="zoom" aria-label="放大查看模拟器实测截图">
+  <img alt=""><form method="dialog"><button autofocus>关闭大图</button></form>
+</dialog>
+<script>
+const zoom = document.querySelector('#zoom');
+if (typeof zoom.showModal === 'function') {
+  document.querySelectorAll('.gallery img,.screenboard img').forEach(image => {
+    const button = document.createElement('button');
+    button.className = 'enlarge';
+    button.setAttribute('aria-label', '放大查看 · ' + image.alt);
+    button.setAttribute('aria-haspopup', 'dialog');
+    image.replaceWith(button);
+    button.append(image);
+    button.addEventListener('click', () => {
+      const target = zoom.querySelector('img');
+      target.src = image.src;
+      target.alt = image.alt;
+      zoom.showModal();
+    });
+  });
+  zoom.addEventListener('click', event => { if (event.target === zoom) zoom.close(); });
+}
+const filters = document.querySelectorAll('[data-filter]');
+const products = document.querySelectorAll('#competitors tr');
+filters.forEach(button => button.addEventListener('click', () => {
+  const scene = button.dataset.filter;
+  filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  products.forEach(row => { row.hidden = scene !== 'all' && !row.dataset.use.split(' ').includes(scene); });
+}));
+const steps = document.querySelectorAll('[data-step]');
+steps.forEach(button => button.addEventListener('click', () => {
+  steps.forEach(step => {
+    step.setAttribute('aria-pressed', String(step === button));
+    document.getElementById(step.dataset.step).hidden = step !== button;
+  });
+  if (window.matchMedia('(max-width:740px)').matches) {
+    const screen = document.getElementById(button.dataset.step);
+    if (screen.getBoundingClientRect().bottom > innerHeight) button.scrollIntoView({block:'start'});
+  }
+}));
+</script>
+</body>
+</html>

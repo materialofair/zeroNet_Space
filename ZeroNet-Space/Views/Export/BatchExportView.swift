@@ -14,10 +14,22 @@ struct BatchExportView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var authViewModel: AuthenticationViewModel
+    @ObservedObject private var guest = GuestModeManager.shared
 
-    @Query private var allItems: [MediaItem]
+    @Query private var storedItems: [MediaItem]
+    private let visibleItemIDs: Set<UUID>
 
-    @State private var selectedItems: Set<UUID> = []
+    init(visibleItemIDs: Set<UUID>, initialSelection: Set<UUID> = []) {
+        self.visibleItemIDs = visibleItemIDs
+        _selectedItems = State(initialValue: initialSelection.intersection(visibleItemIDs))
+    }
+
+    private var allItems: [MediaItem] {
+        guard guest.canShare, authViewModel.isAuthenticated, GuestWorkspace.permits(modelContext.container) else { return [] }
+        return storedItems.filter { visibleItemIDs.contains($0.id) }
+    }
+
+    @State private var selectedItems: Set<UUID>
     @State private var isExporting: Bool = false
     @State private var showShareSheet: Bool = false
     @State private var exportedURLs: [URL] = []
@@ -27,7 +39,6 @@ struct BatchExportView: View {
     @State private var exportTotalCount: Int = 0
     @State private var exportedCount: Int = 0
     @State private var exportStatusText: String = ""
-    @State private var exportErrorWasCancellation: Bool = false
 
     private let exportService = ExportService.shared
 
@@ -58,22 +69,29 @@ struct BatchExportView: View {
                         startExport()
                     }
                     .disabled(selectedItems.isEmpty || isExporting)
+                    .accessibilityIdentifier("batchExport.confirm")
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
-                exportRequestID = UUID()
-                showShareSheet = false
-                ExportService.shared.cleanupExportedFiles(exportedURLs)
-                exportedURLs.removeAll()
+            .tint(.vaultAccent)
+            .onChange(of: allItems.map(\.id), initial: true) { _, ids in
+                selectedItems.formIntersection(ids)
             }
-            .onDisappear { exportRequestID = UUID() }
-            .sheet(isPresented: $showShareSheet) {
-                ShareSheet(items: exportedURLs)
+            .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
+                revokeAccess()
+            }
+            .onChange(of: guest.canShare) { _, allowed in
+                if !allowed { revokeAccess() }
+            }
+            .onDisappear {
+                if isExporting { cancelExportOperation() }
+            }
+            .sheet(isPresented: $showShareSheet, onDismiss: clearShare) {
+                if guest.canShare { ShareSheet(items: exportedURLs) }
             }
             .alert(String(localized: "export.failed"), isPresented: $showError) {
                 Button(String(localized: "common.ok"), role: .cancel) {}
             } message: {
-                if let error = errorMessage, !exportErrorWasCancellation {
+                if let error = errorMessage {
                     Text(error)
                 }
             }
@@ -92,7 +110,7 @@ struct BatchExportView: View {
 
                 Spacer()
 
-                if !selectedItems.isEmpty {
+                if !selectedItems.isEmpty && selectedItems.count < allItems.count {
                     Button {
                         selectedItems.removeAll()
                     } label: {
@@ -111,6 +129,7 @@ struct BatchExportView: View {
                     )
                     .font(.subheadline)
                 }
+                .disabled(allItems.isEmpty)
             }
             .padding()
             .background(Color(.systemGroupedBackground))
@@ -213,12 +232,8 @@ struct BatchExportView: View {
         // 获取选中的媒体项
         let itemsToExport = allItems.filter { selectedItems.contains($0.id) }
 
-        // 包含录音/音频文件时需要 VIP 才能导出/分享
-        if itemsToExport.contains(where: { $0.type == .audio }) && !AppSettings.shared.isVIP {
-            errorMessage = String(localized: "audio.share.vipRequired.message")
-            showError = true
-            return
-        }
+        let generation = authViewModel.presentationGeneration
+        guard guest.canShare, !itemsToExport.isEmpty, authViewModel.canPresentSensitiveResult(generation) else { return }
 
         // 开始导出
         isExporting = true
@@ -241,9 +256,6 @@ struct BatchExportView: View {
         }
 
         // 执行导出
-        exportErrorWasCancellation = false
-
-        let generation = authViewModel.presentationGeneration
         let requestID = UUID()
         exportRequestID = requestID
         exportService.exportItems(
@@ -251,7 +263,7 @@ struct BatchExportView: View {
             password: password,
             progressHandler: { processed, total in
                 DispatchQueue.main.async {
-                    guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else { return }
+                    guard guest.canShare, authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else { return }
                     self.exportedCount = processed
                     if processed < total {
                         self.exportStatusText = String(
@@ -264,7 +276,7 @@ struct BatchExportView: View {
                 }
             }
         ) { result in
-            guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
+            guard guest.canShare, authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
                 if case .success(let urls) = result { exportService.cleanupExportedFiles(urls) }
                 return
             }
@@ -273,28 +285,17 @@ struct BatchExportView: View {
                 exportedURLs = urls
                 exportedCount = exportTotalCount
 
-                // 延迟显示分享界面
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
-                        exportService.cleanupExportedFiles(urls)
-                        return
-                    }
-                    isExporting = false
-                    showShareSheet = true
-                }
+                isExporting = false
+                showShareSheet = true
 
             case .failure(let error):
                 isExporting = false
                 exportedCount = 0
                 exportTotalCount = 0
                 exportStatusText = ""
-                if case .cancelled = error {
-                    exportErrorWasCancellation = true
-                } else {
-                    exportErrorWasCancellation = false
-                    errorMessage = error.localizedDescription
-                    showError = true
-                }
+                if case .cancelled = error { return }
+                errorMessage = error.localizedDescription
+                showError = true
             }
         }
     }
@@ -306,9 +307,21 @@ struct BatchExportView: View {
 }
 
 extension BatchExportView {
+    private func revokeAccess() {
+        if isExporting { cancelExportOperation() }
+        showShareSheet = false
+        clearShare()
+        dismiss()
+    }
+
+    private func clearShare() {
+        exportService.cleanupExportedFiles(exportedURLs)
+        exportedURLs.removeAll()
+    }
+
     private func cancelExportOperation() {
+        exportRequestID = UUID()
         exportService.cancelCurrentExport()
-        exportErrorWasCancellation = true
         exportStatusText = ""
         exportedCount = 0
         exportTotalCount = 0
@@ -329,23 +342,23 @@ struct ExportItemRow: View {
                 // 选择标记
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundColor(isSelected ? .blue : .gray)
+                    .foregroundColor(isSelected ? .vaultAccent : .secondary)
 
                 // 文件图标
                 Image(systemName: item.type.iconName)
                     .font(.title2)
-                    .foregroundColor(.blue)
+                    .foregroundColor(.vaultAccent)
                     .frame(width: 40)
 
                 // 文件信息
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.fileName)
+                    Text(item.fullFileName)
                         .font(.body)
                         .foregroundColor(.primary)
                         .lineLimit(1)
 
                     HStack {
-                        Text(item.type.rawValue.capitalized)
+                        Text(item.type.displayName)
                             .font(.caption)
                             .foregroundColor(.secondary)
 
@@ -361,20 +374,21 @@ struct ExportItemRow: View {
                 Spacer()
             }
             .padding()
-            .background(isSelected ? Color.blue.opacity(0.1) : Color.clear)
+            .background(isSelected ? Color.vaultAccent.opacity(0.1) : Color.clear)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("batchExport.item." + item.type.rawValue)
     }
 }
 
 // MARK: - Share Sheet
 
 struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
+    let items: [URL]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = ExportService.createShareController(for: items as! [URL])
-        return controller
+        ExportService.createShareController(for: items)
     }
 
     final class Coordinator {
@@ -382,7 +396,7 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
     func makeCoordinator() -> Coordinator {
         let coordinator = Coordinator()
-        coordinator.urls = items.compactMap { $0 as? URL }
+        coordinator.urls = items
         return coordinator
     }
     static func dismantleUIViewController(_ uiViewController: UIActivityViewController, coordinator: Coordinator) {
@@ -395,7 +409,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 #Preview {
-    BatchExportView()
+    BatchExportView(visibleItemIDs: [])
         .modelContainer(for: MediaItem.self, inMemory: true)
         .environmentObject(AuthenticationViewModel())
 }

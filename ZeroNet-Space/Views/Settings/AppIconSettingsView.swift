@@ -7,7 +7,7 @@ struct AppIconSettingsView: View {
     @StateObject private var icons = AppIconService()
     @StateObject private var settings = AppSettings.shared
     @StateObject private var purchases = PurchaseManager.shared
-    @State private var showVIPAlert = false
+    @State private var showVIP = false
     @State private var errorMessage: String?
 
     private var canChange: Bool { auth.isAuthenticated && guest.isOwnerMode }
@@ -36,14 +36,14 @@ struct AppIconSettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 8) {
                             Image(systemName: "crown")
-                                .foregroundStyle(brandColor)
+                                .foregroundStyle(Color.vaultAccent)
                             Text(String(localized: "appicon.vip.title"))
                                 .font(.subheadline.weight(.semibold))
                         }
                         Text(String(localized: "appicon.vip.summary"))
                             .font(.footnote).foregroundStyle(.secondary)
                         HStack {
-                            Button(String(localized: "appicon.unlock")) { purchase() }
+                            Button(String(localized: "appicon.unlock")) { showVIP = true }
                                 .buttonStyle(.borderedProminent)
                                 .controlSize(.small)
                             Spacer()
@@ -74,7 +74,7 @@ struct AppIconSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .tint(brandColor)
+        .tint(Color.vaultAccent)
         .toolbar(.hidden, for: .tabBar)
         .navigationTitle(String(localized: "appicon.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -82,11 +82,8 @@ struct AppIconSettingsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { icons.refresh() }
         }
-        .alert(String(localized: "appicon.vip.title"), isPresented: $showVIPAlert) {
-            Button(String(localized: "appicon.unlock")) { purchase() }
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-        } message: {
-            Text(String(localized: "appicon.vip.message"))
+        .sheet(isPresented: $showVIP) {
+            VIPPurchaseView(reason: .icons) {}
         }
         .alert(String(localized: "common.error"), isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
@@ -95,14 +92,6 @@ struct AppIconSettingsView: View {
         } message: {
             Text(errorMessage ?? "")
         }
-    }
-
-    private var brandColor: Color {
-        Color(.init { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.35, green: 0.78, blue: 0.73, alpha: 1)
-                : UIColor(red: 0.02, green: 0.38, blue: 0.38, alpha: 1)
-        })
     }
 
     private func iconRow(_ icon: AppIconOption) -> some View {
@@ -128,7 +117,7 @@ struct AppIconSettingsView: View {
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 20))
-                        .foregroundStyle(brandColor)
+                        .foregroundStyle(Color.vaultAccent)
                 } else if icon.requiresVIP {
                     Text("VIP")
                         .font(.system(size: 10, weight: .semibold))
@@ -153,7 +142,7 @@ struct AppIconSettingsView: View {
         guard canChange, !icons.isChanging, !purchases.isLoading else { return }
         guard icons.selectedIconName != icon.iconName else { return }
         guard !icon.requiresVIP || settings.isVIP else {
-            showVIPAlert = true
+            showVIP = true
             return
         }
         Task {
@@ -165,10 +154,5 @@ struct AppIconSettingsView: View {
                 errorMessage = String(localized: "appicon.error.failed")
             }
         }
-    }
-
-    private func purchase() {
-        guard canChange, !purchases.isLoading else { return }
-        Task { _ = await purchases.purchase() }
     }
 }

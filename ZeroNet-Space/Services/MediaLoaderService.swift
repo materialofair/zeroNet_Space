@@ -22,7 +22,7 @@ nonisolated final class MediaLoaderService: @unchecked Sendable {
 
     // MARK: - Services
 
-    private let storage = FileStorageService.shared
+    private var storage: FileStorageService { FileStorageService.shared }
 
     // MARK: - Cache
 

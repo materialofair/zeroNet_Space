@@ -4,7 +4,64 @@ import XCTest
 /// Checks compiled app resources, rather than relying on source catalog key counts.
 final class LocalizationCoverageTests: XCTestCase {
     private let languages = ["en", "zh-Hans", "zh-Hant", "ja", "pl", "de", "fr", "es", "pt-BR", "id"]
-    private let keys = ["setup.header.title", "login.unlock", "tab.photos", "tab.media", "tab.audio", "tab.files", "tab.secretSpace", "tab.settings", "action.cancel", "action.confirm", "filePreview.error.decrypt", "iap.restorePurchases", "iap.error.noPurchaseToRestore", "audio.share.vipRequired.message", "media.error.deleteFailed"]
+    private let keys = ["setup.header.title", "login.unlock", "tab.photos", "tab.media", "tab.audio", "tab.files", "tab.secretSpace", "tab.settings", "action.cancel", "action.confirm", "filePreview.error.decrypt", "iap.restorePurchases", "iap.error.noPurchaseToRestore", "diary.exportFiles", "media.error.deleteFailed",
+                        "iap.vipFolders", "folders.root", "folders.up", "folders.addItems", "folders.noItems", "folders.vipRequired",
+                        "folders.deleteExplanation", "folders.error.name", "folders.error.duplicate", "folders.error.cycle",
+                        "auth.passwordRange", "auth.vaultWarning", "auth.vaultOffline", "vip.folders", "vip.buy", "vip.title",
+                        "vip.diary", "vip.imports", "vip.recording", "vip.continueFree", "vip.restoreHint", "vip.benefits", "vip.extras",
+                        "export.allLibraries", "export.plainCopies", "import.savedCount", "import.stored", "import.slotsLeft", "import.chosen", "import.over", "import.first", "import.countRetry",
+                        "import.retryCount", "import.separate", "import.reselect", "import.sourceNotice", "library.searchAll",
+                        "library.moved", "library.noMatches", "importError.originalUnavailable", "importError.passwordOrDamage",
+                        "folders.error.item", "folders.error.access", "folders.error.destination",
+                        "lookup.title", "lookup.placeholder", "lookup.scope", "lookup.privacy", "lookup.enable", "lookup.vip",
+                        "lookup.sample", "lookup.sampleHint", "lookup.samplePhoto", "lookup.samplePDF", "lookup.sampleNote",
+                        "lookup.sampleText", "lookup.sampleFolder", "lookup.sampleQuery", "lookup.progress", "lookup.paused",
+                        "lookup.pause", "lookup.resume", "lookup.rebuild", "lookup.clear", "lookup.clearHint", "lookup.ready",
+                        "lookup.empty", "lookup.skipped", "lookup.noResults", "lookup.noResultsHint", "lookup.page",
+                        "lookup.manage", "lookup.error", "lookup.saveError", "lookup.clearError", "lookup.openError",
+                        "lookup.loading", "lookup.partial", "lookup.found", "lookup.hint", "lookup.scopePhoto", "lookup.scopePDF",
+                        "lookup.scopeDiary"]
+
+    func testCompiledProtectionResourcesAndPlaceholders() throws {
+        let protectionKeys = [
+            "backup.search", "backup.type", "backup.onlyMatches", "backup.clearFilter", "backup.omittedPreviews",
+            "backup.restoreFolders", "backup.restoredFolders", "backup.confirmFolders", "protection.selected",
+            "backup.build", "backup.changed", "backup.changes", "backup.checking", "backup.choose",
+            "backup.confirm", "backup.create", "backup.createHint", "backup.empty",
+            "backup.excludes", "backup.fit", "backup.folders", "backup.invalid", "backup.local",
+            "backup.mergeHint", "backup.notSaved", "backup.open", "backup.openHint",
+            "backup.password", "backup.passwordHelp", "backup.pending", "backup.preflight",
+            "backup.quota", "backup.repeat", "backup.restore", "backup.restored",
+            "backup.restoring", "backup.save", "backup.saveFailed", "backup.saved",
+            "backup.scope", "backup.separate", "backup.shortcut", "backup.size", "backup.skipped",
+            "backup.stay", "backup.unreadable", "backup.upToDate", "backup.verified",
+            "backup.verify", "backup.verifyCopy", "backup.writing", "check.group",
+            "check.help", "check.keepHint", "check.keepOldest", "check.largest",
+            "check.move", "check.moved", "check.none", "check.readable",
+            "check.run", "check.savings", "check.subtitle", "check.title",
+            "check.unreadable", "check.unreadableHint", "protection.error", "protection.library",
+            "protection.progress", "protection.summary", "protection.title", "protection.verify",
+            "trash.cleanupFailed", "trash.confirm", "trash.empty", "trash.expires",
+            "trash.failed", "trash.folderHint", "trash.help", "trash.purge",
+            "trash.quota", "trash.restore", "trash.summary", "trash.title",
+            "trash.warning"
+        ]
+        for language in languages {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in protectionKeys {
+                let value = bundle.localizedString(forKey: key, value: "", table: "Localizable")
+                XCTAssertFalse(value == key || value.isEmpty, "\(language) missing \(key)")
+                let tokens = value.components(separatedBy: "%").dropFirst().compactMap(\.first)
+                let integers = ["protection.selected", "backup.confirmFolders", "backup.onlyMatches", "backup.omittedPreviews",
+                                "backup.changes", "backup.confirm", "backup.quota", "backup.restored", "backup.skipped",
+                                "check.group", "trash.confirm", "trash.warning", "trash.quota"]
+                let pairs = ["check.readable", "protection.progress"]
+                let expected = pairs.contains(key) ? "dd" : integers.contains(key) ? "d" : key == "trash.expires" ? "@" : ""
+                XCTAssertEqual(String(tokens), expected, "\(language) \(key)")
+            }
+        }
+    }
 
     func testCompiledLanguagesAndCriticalFlows() throws {
         for language in languages {
@@ -22,6 +79,23 @@ final class LocalizationCoverageTests: XCTestCase {
             XCTAssertEqual(permissions["CFBundleDisplayName"], "SealedPocket")
             for key in ["NSMicrophoneUsageDescription", "NSPhotoLibraryUsageDescription"] {
                 XCTAssertFalse(try XCTUnwrap(permissions[key]).isEmpty)
+            }
+        }
+    }
+
+    func testSearchProgressFormatsAndSampleNumber() throws {
+        for language in languages {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["lookup.progress", "lookup.paused", "lookup.page", "lookup.found", "lookup.ready", "lookup.skipped"] {
+                let format = bundle.localizedString(forKey: key, value: nil, table: "Localizable")
+                let count = key == "lookup.progress" || key == "lookup.paused" ? 2 : 1
+                XCTAssertEqual(format.components(separatedBy: "%d").count - 1, count, "\(language): \(key)")
+                XCTAssertFalse(format.replacingOccurrences(of: "%d", with: "").contains("%"), "\(language): \(key)")
+            }
+            for key in ["lookup.sampleQuery", "lookup.sampleText"] {
+                let text = bundle.localizedString(forKey: key, value: nil, table: "Localizable")
+                XCTAssertTrue(text.contains("7316"), "\(language): \(key)")
             }
         }
     }

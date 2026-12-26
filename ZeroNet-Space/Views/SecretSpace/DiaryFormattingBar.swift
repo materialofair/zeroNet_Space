@@ -32,8 +32,10 @@ struct DiaryFormattingBar: View {
                 Divider()
             }
             HStack(spacing: 8) {
-                Button(action: addPhotos) { Image(systemName: "photo.badge.plus").frame(minWidth: 44, minHeight: 44) }
-                    .accessibilityLabel(String(localized: "diary.addPhotos")).accessibilityIdentifier("diary.addPhotos")
+                if GuestModeManager.shared.canImport {
+                    Button(action: addPhotos) { Image(systemName: "photo.badge.plus").frame(minWidth: 44, minHeight: 44) }
+                        .accessibilityLabel(String(localized: "diary.addPhotos")).accessibilityIdentifier("diary.addPhotos")
+                }
                 Button { text.focusBody(); text.refreshSelection(); expanded.toggle() } label: {
                     Text("Aa").font(.headline).frame(minWidth: 44, minHeight: 44)
                         .background(expanded ? Color.accentColor.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 10))

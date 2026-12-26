@@ -72,3 +72,165 @@ Xcode / iOS 26.5 SDK，iPhone 17 模拟器。当前机器没有 iPhone 15 模拟
 ## Public source snapshot verification — 2026-10-25
 
 SealedPocket 1.3.11 (25) Release device-SDK build passed with Xcode 27.1 and signing disabled. Fresh iPhone 17 / iOS 26.5 unit verification passed: 97 XCTest + 21 Swift Testing cases; one restart fixture skipped because this disposable vault had not been set up. Targeted UI verification and limits are recorded in [source snapshot notes](docs/source-1.3.11-build25.md). Full UI/device coverage was not rerun for this publication. Existing Swift 6 isolation/import, deprecated API and asset-catalog warnings remain; application code is preserved from the released source.
+
+## VIP 文件夹验证（2026-11-25）
+
+使用 Xcode 27.2、iOS 26.5 模拟器验证。可使用以下命令在独立测试库中复测，将设备名称替换为本机可用的模拟器。
+
+```sh
+xcodebuild test -scheme ZeroNet-Space -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -parallel-testing-enabled NO -only-testing:ZeroNet-SpaceTests \
+  -only-testing:ZeroNet-SpaceUITests/VaultFolderUITests -only-testing:ZeroNet-SpaceUITests/AudioUITests
+xcodebuild build -scheme ZeroNet-Space -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+```
+
+- 全量单元测试通过 111 项 XCTest 和 21 项 Swift Testing。另有 1 项旧版日记恢复夹具要求专用演示保险库，按其既有条件跳过。
+- 14 项新增单元及集成测试通过，覆盖 1.3.11 数据库迁移、重启、跨模块与循环移动校验、同名冲突、删除后提级、权限变化、失败写入回滚，以及 PNG、MP4、PDF 的解密打开和字节比对。
+- 6 项新增界面测试全部通过。iPhone 17 Pro 验证系统相册导入和批量移动、录制和移动后播放、笔记归档和重启、VIP 失效后访问、删除非空目录。iPad Air 11 英寸验证五模块分别创建同名文件夹、免费用户限制和访客隔离。
+- Release 真机 SDK 构建通过。使用模拟器验证权限与录音流程，未进行物理设备麦克风或正式商店购买验收。
+- 旧套件另有 39 项日记、折叠屏及隐私遮罩 UI 用例依赖预置的 SealedPocket-Demo 测试库，在普通模拟器上按条件跳过。多语言已登录导航用例在独立支持 Keychain 的测试环境补跑通过。旧版启动截图库在 166 次成功启动后主动结束，未遍历全部配置。上述文件夹用例均已运行至结束。
+
+### 1.3.13（28）已有项目与 VIP 权益说明
+
+- 在 iPhone 17 Pro / iOS 26.5 上以 1.3.11 的 SwiftData 结构预置照片、视频、旧格式音频、文件及笔记，升级后从界面新建文件夹并移入五类已有项目。重新启动后，每个项目仅出现在对应文件夹中。
+- 五个模块覆盖根目录选目标、进入已有文件夹移入项目和新建后立即移入项目。设置页在免费和已解锁状态下均展示 VIP 文件夹权益；十种语言资源均通过编译检查。
+- 运行上述单元套件和文件夹界面回归。111 项 XCTest 和 21 项 Swift Testing 通过，专用日记恢复夹具跳过。7 项文件夹界面测试及 1 项独立旧库升级界面测试通过。设置页的两项断言首次匹配到图标，改为匹配说明文本后，两项均重新运行通过。
+- 1.3.13（28）的 Release 签名归档通过校验，TestFlight 内部群组已收到此构建。
+
+### 1.3.13（29）移动前预览
+
+iPhone 17 Pro（iOS 26.5）使用两张不同颜色的照片、录音、MP4、加密 PDF 和含照片的加密笔记回归。覆盖长按或批量选中后选择目标、从目标文件夹挑选项目、查看预览后返回并保留勾选、仅移动选中项目，以及重新启动后的归属。检查了模拟器截图中的照片、视频帧、PDF 第一页和笔记附图。关闭预览后，测试库临时目录中未发现此次预览的解密文件。
+
+`xcodebuild test` 全部单元套件通过 111 项 XCTest、21 项 Swift Testing，既有专用日记恢复夹具按条件跳过。5 项针对性的 UI 用例通过。加密 PDF 用例另验证了缓存清空后用错误密码无法取回首页图。Release 签名归档通过，构建号 29。
+
+### 1.4（31）PDF 阅读回归
+
+文件详情和移动项目时的预览均使用 PDFKit 阅读器。针对连续滚动、翻页、输入页码、恢复适合宽度、旋转、返回选择列表、损坏与受密码保护的 PDF，使用真实加密的测试文件验证。自动化使用独立的模拟器保险库。
+
+```sh
+xcodebuild test -scheme ZeroNet-Space -destination 'platform=iOS Simulator,name=SealedPocket-PDF14' \
+  -parallel-testing-enabled NO -only-testing:ZeroNet-SpaceTests -only-testing:ZeroNet-SpaceUITests/PDFReaderUITests
+```
+
+首次回归发现从第 6 页旋转到横屏后显示第 5 页，以及强退后上一次阅读的解密文件可能留存。阅读器在旋转前记录位置并在布局结束后恢复。PDF 临时文件使用独立的受保护目录，关闭阅读器或锁定保险库时删除当前文件，下次启动时清理上次进程的目录。模拟器沙盒观察确认，打开期间存在的 19,056 字节测试 PDF 在上锁后清除。再次打开并强退后，重启到密码页已清除该 PDF，专属目录外的对照文件仍在。
+
+最终构建 31 使用 Xcode 27.2 在 iOS 26.5 的 iPhone 17 Pro 和 11 英寸 iPad Air 模拟器上复测。iPhone 共 143 项，142 项通过、0 项失败，1 项旧日记专用演示库准备测试按条件跳过。7 项 PDF 界面用例全部通过。iPad 的全窗口文件阅读、文件夹预览和快速连点 3 项全部通过。核对了正文页号与工具栏页码，连续点击两次从第 1 页抵达第 3 页，从第 6 页旋转后仍停在第 6 页。关闭文件夹预览后保留勾选，取消后文件仍在原处。
+
+使用 `xcrun xcresulttool get test-results summary` 核对两份结果，合计 145 项通过、0 项失败、1 项跳过。`xcodebuild archive` 成功，`codesign --verify --deep --strict` 通过，归档内版本为 1.4（31）。本次设备交互使用模拟器，未做物理设备验收。
+
+Apple 于 2026-11-25 22:27（北京时间）接受 1.4（31）审核提交，页面显示「等待审核」。送审时已核对「手动发布此版本」。TestFlight 的同一构建已关联现有 2 人内部群组「内测的小伙伴」，并已保存中英文测试说明。苹果审核提交 ID 为 `92eab704-f482-42e0-8899-7d1c95c24098`。
+
+### 2026-12-13 · SealedPocket iOS 本地 P0 回归
+
+只用 Xcode 27.2 和三台 iOS 27.2 专用模拟器的虚构库。原始工作区的额度回归用例先复现了 74 项再写入 2 项会得到 76 项且密文残留。修正后整批拒绝，仍为 74 项并清理两份密文。另测 0、6、74、75 项和删除后释放名额。界面实测 74 项时选 2 项、退出付费、调整选择、存 1 项，再选择 2 项并通过本地 StoreKit 买断，接续后只新增 2 项。
+
+- 最后一次单元批次通过 164 项（143 项 XCTest 与 21 项 Swift Testing），失败 0 项。2 个专用库准备用例在普通设备上按条件跳过，分别在日记和额度模拟器上通过。合并为 166 项，包含测试库准备。
+- 分批 UI 最终通过 35 项。合计按用例名去重 201 项，最终失败 0 项、无未处理的条件跳过。统计采用各用例最后一次实际执行结果，包含修正后复跑的文件选择器回调、日记导出及双屏模拟器后台锁定。核对过 10 种语言首设、主要页辅助功能标签、最大辅助字号日记输入、文件夹、PDF、访客、退款、恢复、商品加载失败与待批准。StoreKit 使用本地测试配置。
+- 经系统相册和“文件”导入后，免费跨库导出交给系统分享面板的 2 份 PNG、MP4、PDF、M4A 共 5 份文件名和 SHA-256 全部与虚构输入相同。另一次单库导出仅含 2 份 PNG。重复尝试损坏及空 PDF 后库存不变。只保证本次从系统取得的版本，实况照片仅保留静态图。无法补回此前转码丢失的信息。
+- 早期整套尝试因重复执行启动配置被停止，未计入上述分批结果。仍有 34 项依赖专用场景、手工操作或签名环境的 UI 用例条件跳过。旧导航定位曾导致 3 项音频用例失败，修正后导入入口已通过。未启用宿主麦克风，因此录音播放删除、文件夹录音移动播放这 2 项未复验，使用合成 WAV 和 M4A 验证了音频保存与取回。未验证真机、真实交易、iCloud 素材或其他接收应用的保存行为。
+- 未签名 Release 构建通过。仍有 Swift 6 并发兼容和弃用 API 警告。未改商品、价格、项目构建配置或发布状态，未上传。
+
+以下为分批运行的命令形式。使用隔离的模拟器及虚构样本，UI 用例按专用设备与准备顺序运行。额度库需要空库和色卡，混合导入另需本机“文件”内的 P0Batch 虚构样本。
+
+~~~sh
+xcodebuild -scheme ZeroNet-Space -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$DD" -parallel-testing-enabled NO test -only-testing:ZeroNet-SpaceTests -resultBundlePath "$RUN/unit.xcresult"
+xcodebuild -scheme ZeroNet-Space -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$DD" -parallel-testing-enabled NO test -only-testing:"ZeroNet-SpaceUITests/$CASE" -resultBundlePath "$RUN/$BATCH.xcresult"
+xcrun xcresulttool get test-results summary --path "$RUN/$BATCH.xcresult"
+xcodebuild -scheme ZeroNet-Space -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RELEASE_DD" CODE_SIGNING_ALLOWED=NO build
+git diff --check
+~~~
+
+## 2026-12-13 · 离线跨库搜索
+
+仅在隔离的 iOS 27.2 模拟器上使用虚构资料。按“测试目标、类名、方法名”去重，通用设备跳过的准备或生命周期用例以各专用设备复验结果为准。合计通过 183 项（含单元及测试库准备 174 项、界面 9 项），失败 0 项，剩余跳过 0 项。通用设备的 4 项条件跳过均已在对应设备通过。未对所有历史 UI 用例做全量遍历。Release 无签名构建和 git diff --check 通过。
+
+- 搜索专项在相片、文件和日记入口验证免费示例与付费页、主人授权、三类结果、直接打开 PDF 第 2 页、回到原图和日记、清除、重新打开和后台锁定。已有 VIP 用本地测试权益模拟。
+- 在 98 篇加密日记、1 张合成印刷照片、1 份三页文字 PDF 中执行 20 个预设查询，目标均在前三。还验证了两种密文格式、损坏与无文字材料、暂停后重开、编辑与删除后失效、移动更新路径、访客限制和锁定中断。该样本不能用于估计真实照片的 OCR 准确率。
+- 额外回归覆盖 PDF 缩放与翻页、锁定后强退再开、日记免费导出、重启恢复与访客不可见、74 / 75 调整选择、无可恢复购买提示、StoreKitTest 单次买断接续和冷启动权益。额度模拟器首次启动报告系统数据迁移异常，重启后通过系统选择器实测两批导入与交易断言。
+- 不涉及线上交易或真机。未验证超大库性能、复杂拍照环境、系统语言资源差异。每份照片或 PDF 限 32 MiB，单份 PDF 最多 500 页，每项正文最多 20 万字符，索引文字预算约 8 MiB。
+
+以下命令使用不同的空白测试设备 UUID 和可写构建目录。搜索设备命名为 SealedPocket-Search-Duo，日记设备名以 SealedPocket-Demo- 开头，额度设备为 SealedPocket-P0-Quota-Duo 并预置两张虚构色卡。日记首次启动设置测试库后再准备恢复资料。购买使用 StoreKitTest 本地配置。
+
+~~~sh
+runVaultBatch() {
+    local device="$1" buildDir="$2" batch="$3"
+    shift 3
+    xcodebuild -scheme ZeroNet-Space -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$buildDir" -parallel-testing-enabled NO test "$@" -resultBundlePath "$RUN/$batch.xcresult" &&
+        xcrun xcresulttool get test-results summary --path "$RUN/$batch.xcresult"
+}
+runVaultBatch "$PDF_DEVICE" "$READER_DD" reg1 \
+    -only-testing:ZeroNet-SpaceTests \
+    -only-testing:ZeroNet-SpaceUITests/PDFReaderUITests/testFilesReaderScrollZoomJumpAndBoundaries \
+    -only-testing:ZeroNet-SpaceUITests/PDFReaderUITests/testRapidNextTapsAdvanceTwoPages \
+    -only-testing:ZeroNet-SpaceUITests/PDFReaderUITests/testLockAndForceRelaunchCloseReader
+runVaultBatch "$SEARCH_DEVICE" "$DD" ui3 \
+    -only-testing:ZeroNet-SpaceUITests/VaultSearchUITests \
+    -only-testing:ZeroNet-SpaceTests/VaultSearchFixtureTests \
+    -only-testing:ZeroNet-SpaceTests/VaultLookupTests
+runVaultBatch "$DIARY_DEVICE" "$DD" diary1 -only-testing:ZeroNet-SpaceUITests/DiaryUITests/testFreeDiaryExportOpensShareSheetWithoutMembership
+runVaultBatch "$DIARY_DEVICE" "$DD" diary2 -only-testing:ZeroNet-SpaceTests/DiaryRestartFixtureTests -only-testing:ZeroNet-SpaceUITests/DiaryUITests/testRestartRecoveryAndGuestIsolation
+runVaultBatch "$QUOTA_DEVICE" "$READER_DD" quota1 -only-testing:ZeroNet-SpaceTests/ImportReviewTests/testPrepareFictionalQuotaVault -only-testing:ZeroNet-SpaceUITests/ImportReviewUITests/testFreeSubsetThenLocalPurchaseResumesOnce
+xcodebuild -scheme ZeroNet-Space -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RELEASE_DD" CODE_SIGNING_ALLOWED=NO build
+git diff --check
+~~~
+
+## SealedPocket iOS · Pro 多访客空间（2026-12-13）
+
+### 范围
+
+独立副本模式，仅适用于本机。沿用已有永久 VIP 商品。主人二次验证后管理、分配或保留副本。各身份使用独立的数据容器、媒体目录、加密密钥、日记恢复区和搜索索引。已有空白访客密码继续进入旧空白界面。访客复制、编辑或删除不改动主人原件。已导出的副本无法撤回。关闭外部分享会限制依赖系统快速查看的文档，PDF 仍使用内置阅读器。无法安全读取的日记草稿会阻止相关取回、撤回或销毁操作，避免无提示丢失。
+
+### 回归命令
+
+Xcode 27.2，iOS 27.2，iPhone Duo。每个变量都指向单独创建的临时模拟器编号，资料仅为虚构样本。复测时需要相应设备名，测试使用名字保护已有数据。仅使用测试包内置的 StoreKit 本地配置。运行命令如下，省略输出目录和日志重定向。
+
+~~~sh
+function runGuestSpaceRegression() {
+    local device="$1"
+    shift
+    xcodebuild -scheme ZeroNet-Space -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO test "$@"
+}
+# SealedPocket-Pro-Calculator-Duo
+runGuestSpaceRegression "$CALCULATOR" -only-testing:ZeroNet-SpaceTests -only-testing:ZeroNet-SpaceUITests/GuestCalculatorUITests
+# SealedPocket-Pro-Sandbox-Duo，管理测试前先在空模拟器准备独立的虚构库
+runGuestSpaceRegression "$MANAGEMENT" -only-testing:ZeroNet-SpaceTests/GuestSpaceFixtureTests/testPrepareSyntheticGuestSpaces
+runGuestSpaceRegression "$MANAGEMENT" -only-testing:ZeroNet-SpaceUITests/GuestManagementUITests/testOwnerManagesOnlyNewSpace
+# 另一台全新的 SealedPocket-Pro-Sandbox-Duo
+runGuestSpaceRegression "$SANDBOX" -only-testing:ZeroNet-SpaceTests -only-testing:ZeroNet-SpaceUITests/GuestSpacesUITests -only-testing:ZeroNet-SpaceUITests/GuestManagementUITests/testFreeOwnerCanKeepAndWithdrawWithoutBuying
+# SealedPocket-Search-Duo
+runGuestSpaceRegression "$SEARCH" -only-testing:ZeroNet-SpaceTests/VaultSearchFixtureTests
+# SealedPocket-P0-Quota-Duo
+runGuestSpaceRegression "$QUOTA" -only-testing:ZeroNet-SpaceTests/ImportReviewTests/testPrepareFictionalQuotaVault
+# SealedPocket-PDF14
+runGuestSpaceRegression "$READER" -only-testing:ZeroNet-SpaceTests/PDFReaderTests/testPrepareReaderUIVault
+# SealedPocket-Demo-Guests-Duo
+runGuestSpaceRegression "$DIARY" -only-testing:ZeroNet-SpaceUITests/DiaryUITests/testFreeDiaryExportOpensShareSheetWithoutMembership
+runGuestSpaceRegression "$DIARY" -only-testing:ZeroNet-SpaceTests/DiaryRestartFixtureTests -only-testing:ZeroNet-SpaceUITests/DiaryUITests/testRestartRecoveryAndGuestIsolation
+xcodebuild -scheme ZeroNet-Space -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+git diff --check
+~~~
+
+### 验证结果与边界
+
+- 按目标、类、方法去重后，184 项单元及集成测试、6 项界面测试通过，0 失败，0 未补跑跳过。两轮全量单元测试各跳过 5 项限定模拟器的用例，已分别在搜索、PDF、导入额度和日记专用模拟器通过。只针对访客相关流程和关键回归运行 UI 测试，未跑完整 UI 测试库。
+- 先后修正测试输出路径重用、同名确认按钮定位，以及 PDF 容器覆盖子控件辅助功能标识的问题。复测通过。撤回和永久删除的界面实测包含删除后旧密码被拒绝。授权损坏日记与媒体混合批次时验证回滚。已验证不同访客日记索引隔离、旧会话拒绝预览、访客副本独立和撤回后索引失效。
+- 全流程使用合成资料。照片、音频和视频的跨库测试以虚构二进制样本验证内容、归属与权限，实测 UI 分配使用生成的 PDF，日记用实际加密记录。中文免费入口测试确认本机交易记录为空。未改商品、价格、版本、发布状态或提交远端。
+- 无签名 Release 构建成功，仍有 Swift 6 并发兼容警告，包括 GuestTransfer.previewMedia 的 SwiftData 查询宏对 MediaItem 键路径的 Sendable 警告。新增文案共 69 条，每条覆盖 10 种语言。未实测所有语言的排版。
+- 未验证真机与生产交易、后台与双窗口同时切换、真实相册权限组合、超大媒体占满磁盘、断电恢复和全部外部格式预览。未把模拟器结果当作发布验收。
+
+## 2026-12-26 · SealedPocket 2.0（34）本地开发版
+
+### 测试结果
+
+- Xcode 27.3、iOS / iPadOS 27.2 模拟器。通用的 ZeroNet-SpaceTests 共 223 项，211 项通过、0 项失败、12 项按设备条件跳过。日记重启 1 项、访客 2 项、额度 1 项、PDF 1 项、资料保护 5 项、搜索 2 项另在专用模拟器全部通过。按用例去重，最终 223 项通过、0 项失败、0 项未补跑。只读库写入失败和取消文件传输的日志来自预期的异常路径。
+- 界面测试按方法去重选跑 38 项，最终 38 项通过。资料保护 10 项、五库目录 7 项、PDF 7 项、日记 4 项、检索 3 项、访客与计算器 4 项、导入 1 项、多语言及密码设置 2 项。PDF 在 iPhone、iPad 各通过 7 项。测试目录另有 53 个方法本次未运行，包括需手动折叠、特定输入法、麦克风、商店截屏准备等流程。购买仅使用本地模拟环境。
+- 两个独立模拟器之间通过系统「文件」保存并读取备份，换用不同的登录密码。五份原件在迁入及删除后找回两次比对中均与发送端逐项匹配。另验了 73 个名额已用的部分恢复、重启后续写日记和 128 MiB 加 509 字节的分块往返。
+- 在开发前源码的临时副本构建旧版，写入样本后原位升级。两个旧缩略图已封装，原件、日记的密文摘要及标识和目录不变。另测冻结的 1.5 磁盘模型。本地工程版本字段原为 1.4（34），没有用当前商店包做真机升级。
+- 通用 iOS 无签名 Release 与 arm64 模拟器 Release 构建通过。编译产物含十种语言，新增 85 条文案的格式占位符校验通过。仍有原有 PDFKit 的 Sendable、日记排版及视频播放隔离、音频选项弃用等警告。
+
+### 复测和边界
+
+- 原件完好、缩略图损坏时，旧实现会中断备份。现在省略不可用的预览并报告数量，原件损坏依然阻断。针对性测试先失败后通过。
+- 短标题日记的列表行中部曾无法点开。扩大有效点击区域后按相同位置复测，恢复、续写、保存和重新登录后阅读均通过。
+- iPad 从页面底部滑动仅唤起程序坞时，后台锁定用例不能成立。改用系统主屏幕动作，单项复测和 iPad 全部 7 项 PDF 测试通过。
+- [复测顺序、备份范围与上线前检查](docs/SealedPocket-2.0/验收记录.md)。未覆盖真实设备与交易、真实云盘和低存储断电、完整 UI 测试库及独立安全审查。未上传或发布。

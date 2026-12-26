@@ -40,12 +40,22 @@ class AppSettings: ObservableObject {
 
     private let defaults = UserDefaults.standard
 
+    private var displayPrefix = ""
+
+    func selectDisplayPreferences(_ id: UUID?) {
+        displayPrefix = id.map { $0.uuidString + "." } ?? ""
+        sortOrder = defaults.string(forKey: displayPrefix + AppConstants.UserDefaultsKeys.sortOrder)
+            .flatMap(MediaItem.SortOrder.init(rawValue:)) ?? .dateNewest
+        let count = defaults.integer(forKey: displayPrefix + AppConstants.UserDefaultsKeys.gridColumns)
+        gridColumns = count > 0 ? count : AppConstants.defaultGridColumns
+    }
+
     // MARK: - Published Properties
 
     /// 排序方式
     @Published var sortOrder: MediaItem.SortOrder {
         didSet {
-            defaults.set(sortOrder.rawValue, forKey: AppConstants.UserDefaultsKeys.sortOrder)
+            defaults.set(sortOrder.rawValue, forKey: displayPrefix + AppConstants.UserDefaultsKeys.sortOrder)
             print("📝 排序方式已更新: \(sortOrder.rawValue)")
         }
     }
@@ -60,7 +70,7 @@ class AppSettings: ObservableObject {
             if validColumns != gridColumns {
                 gridColumns = validColumns
             }
-            defaults.set(gridColumns, forKey: AppConstants.UserDefaultsKeys.gridColumns)
+            defaults.set(gridColumns, forKey: displayPrefix + AppConstants.UserDefaultsKeys.gridColumns)
             print("📝 网格列数已更新: \(gridColumns)")
         }
     }

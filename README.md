@@ -3,6 +3,14 @@
 
 SealedPocket is an iPhone and iPad vault for keeping photos, videos, files, private notes, diary entries and recordings on the device. It suits people who want an encrypted local library without an app account or automatic cloud synchronization.
 
+## 2.0 development build / 2.0 本地开发版
+
+Open **Settings → Vault Protection** as the owner to create and verify an encrypted backup, review exact duplicates, or recover deleted items for 30 days. Save the backup separately and verify the saved copy before removing anything from your old device. No automatic cloud sync. This section describes the development build.
+
+主人登录后进入 **设置 → 资料保护**，可手动创建加密备份、验证已保存的文件、找回 30 天内误删的项目，或检查完全重复、不可读的资料。备份需要单独保管密码，不包含访客空间、最近删除、草稿和购买权益。2.0 尚未提交审核。
+
+[产品与实测图解](docs/SealedPocket-2.0/index.html) · [竞品调研](docs/SealedPocket-2.0-竞品调研.md) · [使用步骤与验收记录](docs/SealedPocket-2.0/验收记录.md)
+
 ## Practical tutorial / 实用教程
 
 [Keep a photo diary private, then share a deliberate copy](docs/PHOTO_DIARY_SHARING.md) · 含中文操作要点，说明单篇 PDF 导出和本地保存的边界。

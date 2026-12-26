@@ -6,13 +6,23 @@ import UniformTypeIdentifiers
 @MainActor protocol DiarySessionProviding: AnyObject {
     var isAuthenticated: Bool { get }
     var isDiaryOwner: Bool { get }
+    var canImportDiaryPhotos: Bool { get }
+    var canShareDiary: Bool { get }
     var sessionPassword: String? { get }
     var presentationGeneration: UUID { get }
     func canPresentSensitiveResult(_ generation: UUID) -> Bool
 }
 
+extension DiarySessionProviding {
+    var canImportDiaryPhotos: Bool { isDiaryOwner }
+    var canShareDiary: Bool { isDiaryOwner }
+}
+
 extension AuthenticationViewModel: DiarySessionProviding {
-    var isDiaryOwner: Bool { GuestModeManager.shared.isOwnerMode }
+    // A profile owns the entries within its isolated container.
+    var isDiaryOwner: Bool { GuestModeManager.shared.hasLibraryAccess }
+    var canImportDiaryPhotos: Bool { GuestModeManager.shared.canImport }
+    var canShareDiary: Bool { GuestModeManager.shared.canShare }
 }
 
 @MainActor final class DiaryEditorModel: ObservableObject {
@@ -63,6 +73,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     func configure(container: ModelContainer, authentication: any DiarySessionProviding) {
+        guard GuestWorkspace.permits(container) else { return }
         self.container = container; self.authentication = authentication
         generation = authentication.presentationGeneration
         if sourceRecoveryID != nil, expectedModifiedAt != nil {
@@ -77,7 +88,8 @@ extension AuthenticationViewModel: DiarySessionProviding {
         }
     }
     var authorized: Bool {
-        !revoked && authentication?.canPresentSensitiveResult(generation) == true
+        guard let container, GuestWorkspace.permits(container) else { return false }
+        return !revoked && authentication?.canPresentSensitiveResult(generation) == true
     }
     var canRetryImport: Bool { !failedSelection.isEmpty }
 
@@ -129,12 +141,13 @@ extension AuthenticationViewModel: DiarySessionProviding {
     /// No suspension is allowed between this snapshot and the write.
     @discardableResult func flush(atLockBoundary: Bool = false, explicitCommit: Bool = true) -> Bool {
         task?.cancel()
+        guard let container, GuestWorkspace.permits(container) else { return false }
         guard authorized || (atLockBoundary && !revoked && authentication?.isAuthenticated == true
             && authentication?.isDiaryOwner == true) else { return false }
         guard dirty else { return true }
         let snapshot = snapshot()
         guard shouldPersist(snapshot) else { return true }
-        guard let password = authentication?.sessionPassword, let container else { return false }
+        guard let password = authentication?.sessionPassword else { return false }
         do {
             let encrypted = try storage.encrypt(snapshot, password: password)
             if isLegacy && (!explicitCommit || atLockBoundary) {
@@ -161,7 +174,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
         if let sourceRecoveryID { try? storage.removeRecovery(sourceRecoveryID) }
         dirty = false; isLegacy = false; forcePersistence = false
         status = String(localized: "diary.saved")
-        if clearLegacyDraft { SecretNoteDraftManager.shared.clearDraft(); clearLegacyDraft = false }
+        if clearLegacyDraft && GuestModeManager.shared.isOwnerMode { SecretNoteDraftManager.shared.clearDraft(); clearLegacyDraft = false }
     }
 
     private func reportSaveError(_ error: Error) {
@@ -182,7 +195,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     func beginImport(providers results: [NSItemProvider], at range: NSRange) {
-        guard authorized, !results.isEmpty, !importing else { return }
+        guard authorized, authentication?.canImportDiaryPhotos == true, !results.isEmpty, !importing else { return }
         // A bounded entry prevents an accidental multi-gigabyte document.
         guard snapshot().photoCount + results.count <= 20 else {
             error = String(localized: "diary.photoLimit"); return
@@ -201,7 +214,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     private func importNext(token: UUID) {
-        guard authorized, token == importToken else { return }
+        guard authorized, authentication?.canImportDiaryPhotos == true, token == importToken else { return }
         guard !pendingSelection.isEmpty else {
             importing = false
             if !failedSelection.isEmpty {

@@ -164,6 +164,10 @@ class FileReencryptionService: ObservableObject {
             password: newPassword
         )
 
+        let thumbnail = try item.thumbnailData.map {
+            try VaultThumbnail.rewrap($0, from: oldPassword, to: newPassword)
+        }
+
         // 4. 写回文件（原子操作，先写临时文件，再替换）
         let tempURL = encryptedURL.deletingLastPathComponent()
             .appendingPathComponent("temp_\(UUID().uuidString)")
@@ -173,28 +177,8 @@ class FileReencryptionService: ObservableObject {
         // 5. 替换原文件
         _ = try fileManager.replaceItemAt(encryptedURL, withItemAt: tempURL)
 
-        // 6. 处理缩略图（如果存在）
-        if let thumbnailData = item.thumbnailData {
-            do {
-                // 解密旧缩略图
-                let decryptedThumbnail = try encryptionService.decrypt(
-                    encryptedData: thumbnailData,
-                    password: oldPassword
-                )
-
-                // 用新密码加密
-                let reencryptedThumbnail = try encryptionService.encrypt(
-                    data: decryptedThumbnail,
-                    password: newPassword
-                )
-
-                // 更新缩略图
-                item.thumbnailData = reencryptedThumbnail
-            } catch {
-                print("⚠️ 缩略图重新加密失败: \(item.fileName)")
-                // 缩略图失败不影响主流程，继续
-            }
-        }
+        item.thumbnailData = thumbnail
+        item.thumbnailProtected = true
 
         print("✅ 重新加密成功: \(item.fileName)")
     }

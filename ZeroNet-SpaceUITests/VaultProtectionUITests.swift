@@ -1,0 +1,439 @@
+import XCTest
+
+/// Run only after VaultProtectionFixtureTests on a new disposable simulator.
+@MainActor
+final class VaultProtectionUITests: XCTestCase {
+    private let app = XCUIApplication()
+    private var shortcut: Bool { ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-20-Welcome" }
+    private var nearlyFull: Bool { ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-20-Limit" }
+    private var receiver: Bool { shortcut || nearlyFull || ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-20-Receiver" }
+    private var owner: String { receiver ? "Sample-Receiver-20" : "Sample-Protection-20" }
+    private let backup = "SyntheticTrip2042"
+    private var pad: Bool { ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Protection20-iPad" }
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
+        if name.contains("testWriteAfterRestoringAndReopening") {
+            try XCTSkipUnless(shortcut)
+        } else if name.contains("testRestoreWithinFreeLimit") {
+            try XCTSkipUnless(nearlyFull)
+        } else if name.contains("testRestoreOnAnotherDevice") {
+            try XCTSkipUnless(receiver && !nearlyFull)
+        } else if name.contains("testDeleteAndRecoverInEveryLibrary") {
+            try XCTSkipUnless(receiver && !shortcut && !nearlyFull)
+        } else {
+            try XCTSkipUnless(["SealedPocket-20-Protection", "SealedPocket-Protection20-iPad"].contains(device))
+        }
+    }
+
+    private func launch(chinese: Bool = false, guest: Bool = false, stayInLibrary: Bool = false, large: Bool = false) {
+        app.launchArguments = ["-AppleLanguages", chinese ? "(zh-Hans)" : "(en)", "-AppleLocale", chinese ? "zh_CN" : "en_US",
+                               "-hasUnlockedUnlimited", "NO", "-DemoModeEnabled", "NO"]
+        if large { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] }
+        app.launch()
+        let field = app.secureTextFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 15))
+        XCTAssertEqual(app.secureTextFields.count, 1, "Run the synthetic fixture first")
+        field.tap()
+        field.typeText(guest ? "47209513" : owner)
+        tap(chinese ? "解锁" : "Unlock")
+        let sidebar = app.buttons["vault.category.4"].firstMatch
+        let tab = app.buttons[chinese ? "设置" : "Settings"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 12) || sidebar.exists)
+        if guest { XCTAssertFalse(app.buttons["library.restore"].exists) }
+        if shortcut || stayInLibrary { return }
+        (sidebar.exists && sidebar.isHittable ? sidebar : tab).tap()
+    }
+
+    private func open(chinese: Bool = false) {
+        launch(chinese: chinese)
+        authenticateProtection(chinese: chinese)
+    }
+
+    private func authenticateProtection(chinese: Bool = false) {
+        tap("protection.open")
+        let field = app.secureTextFields["spaces.ownerPassword"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["backup.create"].exists)
+        capture("owner-check")
+        field.tap()
+        field.typeText(owner + "\n")
+        XCTAssertTrue(element("protection.total").waitForExistence(timeout: 8), app.debugDescription)
+        let heading = element("protection.library")
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(heading.frame.width, 40)
+        XCTAssertLessThan(heading.frame.height, 90)
+        capture(chinese ? "protection-zh" : "protection-en")
+    }
+
+    func testDeleteAndRecoverInEveryLibrary() {
+        launch(stayInLibrary: true)
+        tap("Photos")
+        let original = app.buttons.matching(NSPredicate(format: "value BEGINSWITH 'Rail ticket'")).firstMatch
+        XCTAssertTrue(original.waitForExistence(timeout: 10), app.debugDescription)
+        original.tap()
+        XCTAssertTrue(element("vault.photo.loaded").waitForExistence(timeout: 12))
+        tap("trash")
+        confirmRemoval(of: original)
+        tap("Media")
+        let movies = app.segmentedControls.buttons["Videos"]
+        XCTAssertTrue(movies.waitForExistence(timeout: 8))
+        movies.tap()
+        let movie = app.buttons.matching(NSPredicate(format: "value == 'Clip'")).firstMatch
+        XCTAssertTrue(movie.waitForExistence(timeout: 8), app.debugDescription)
+        movie.press(forDuration: 1)
+        tap("Delete")
+        confirmRemoval(of: movie)
+        app.segmentedControls.buttons["Audio"].tap()
+        let audio = app.staticTexts["Voice memo"].firstMatch
+        XCTAssertTrue(audio.waitForExistence(timeout: 8), app.debugDescription)
+        audio.press(forDuration: 1)
+        tap("Delete")
+        confirmRemoval(of: audio)
+        tap("Files")
+        let pdf = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Itinerary'")).firstMatch
+        XCTAssertTrue(pdf.waitForExistence(timeout: 8), app.debugDescription)
+        pdf.swipeLeft()
+        tap("Delete")
+        confirmRemoval(of: pdf)
+        tap("Notes")
+        let note = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mountain journal'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 8), app.debugDescription)
+        note.swipeLeft()
+        tap("diary.deleteRequest")
+        confirmRemoval(of: note)
+        tap("Settings")
+        authenticateProtection(chinese: false)
+        XCTAssertTrue(element("protection.total").label.contains("1"))
+        tap("trash.open")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'trash.row.'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertEqual(rows.count, 5)
+        tap("trash.selectAll")
+        capture("all-five-recovery")
+        tap("trash.restore")
+        XCTAssertTrue(app.staticTexts["No recently deleted items"].waitForExistence(timeout: 15), app.debugDescription)
+        goBack()
+        XCTAssertTrue(element("protection.total").waitForExistence(timeout: 8))
+        XCTAssertTrue(element("protection.total").label.contains("6"))
+    }
+
+    private func confirmRemoval(of element: XCUIElement) {
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS '30'")).firstMatch.exists)
+        tapAlert("Delete")
+        XCTAssertTrue(element.waitForNonExistence(timeout: 10), app.debugDescription)
+    }
+
+    func testDuplicateReviewRecoveryAndCancelledPurge() {
+        open()
+        tap("check.open")
+        tap("check.run")
+        XCTAssertTrue(element("check.result").waitForExistence(timeout: 20))
+        XCTAssertTrue(element("check.savings").exists)
+        XCTAssertFalse(app.buttons["check.move"].exists)
+        tap("check.suggest")
+        XCTAssertTrue(app.buttons["check.move"].waitForExistence(timeout: 6))
+        let matches = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'check.select.'"))
+        XCTAssertEqual(matches.count, 2)
+        XCTAssertEqual(matches.allElementsBoundByIndex.filter(\.isEnabled).count, 1)
+        capture("check-selected")
+        tap("check.move")
+        tapAlert("Delete")
+        XCTAssertTrue(element("check.moved").waitForExistence(timeout: 10), app.debugDescription)
+        goBack()
+        tap("trash.open")
+        tap("trash.selectAll")
+        capture("trash-selected")
+        tap("trash.purge")
+        tapAlert("Cancel")
+        XCTAssertTrue(app.buttons["trash.restore"].waitForExistence(timeout: 6))
+        tap("trash.restore")
+        XCTAssertTrue(app.staticTexts["No recently deleted items"].waitForExistence(timeout: 10), app.debugDescription)
+        goBack()
+        tap("check.open")
+        tap("check.run")
+        XCTAssertTrue(element("check.savings").waitForExistence(timeout: 20))
+    }
+
+    private func createBackup(chinese: Bool = false) {
+        open(chinese: chinese)
+        tap("backup.create")
+        let secret = app.secureTextFields["backup.password"].firstMatch
+        XCTAssertTrue(secret.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons["backup.build"].isEnabled)
+        capture(chinese ? "backup-create-zh" : "backup-create")
+        secret.tap()
+        secret.typeText(backup + "\n")
+        let confirm = app.secureTextFields["backup.repeat"].firstMatch
+        confirm.tap()
+        confirm.typeText(backup + "\n")
+        tap("backup.build")
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 18), app.debugDescription)
+        XCTAssertFalse(element("backup.completed").exists)
+        capture(chinese ? "backup-verified-zh" : "backup-verified")
+    }
+
+    func testChineseBackupCancelDoesNotClaimFileWasSaved() {
+        createBackup(chinese: true)
+        tap("backup.save")
+        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "取消"])).firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 12), app.debugDescription)
+        cancel.tap()
+        XCTAssertTrue(app.buttons["backup.save"].waitForExistence(timeout: 10))
+        XCTAssertTrue(element("backup.verified").exists)
+        XCTAssertFalse(element("backup.completed").exists)
+        goBack()
+        tap("backup.create")
+        XCTAssertTrue(element("backup.password").waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons["backup.build"].isEnabled)
+        XCTAssertFalse(element("backup.verified").exists)
+    }
+
+    func testLargeTypeAndSeparatePasswordRequired() {
+        launch(chinese: true, large: true)
+        tap("protection.open")
+        let field = app.secureTextFields["spaces.ownerPassword"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap()
+        field.typeText("Sample-Incorrect-2042\n")
+        XCTAssertTrue(app.buttons["spaces.verify"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["spaces.verify"].isEnabled)
+        XCTAssertFalse(element("protection.total").exists)
+        field.tap()
+        field.typeText(owner + "\n")
+        let heading = element("protection.library")
+        XCTAssertTrue(heading.waitForExistence(timeout: 8))
+        XCTAssertGreaterThan(heading.frame.height, 25)
+        capture("protection-large-zh")
+        tap("backup.create")
+        let password = app.secureTextFields["backup.password"].firstMatch
+        XCTAssertTrue(password.waitForExistence(timeout: 6))
+        if !password.isHittable { app.swipeUp() }
+        password.tap()
+        password.typeText(owner + "\n")
+        let confirmation = app.secureTextFields["backup.repeat"].firstMatch
+        confirmation.tap()
+        confirmation.typeText(owner + "\n")
+        let action = app.buttons["backup.build"].firstMatch
+        if !action.isHittable { app.swipeUp() }
+        XCTAssertTrue(action.waitForExistence(timeout: 6))
+        XCTAssertFalse(action.isEnabled)
+        XCTAssertFalse(element("backup.verified").exists)
+    }
+
+    func testRestoreWithinFreeLimit() {
+        open()
+        tap("backup.open")
+        chooseAndVerify()
+        let quota = element("backup.quota")
+        XCTAssertTrue(quota.waitForExistence(timeout: 15))
+        XCTAssertTrue(quota.label.contains("2"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        capture("backup-quota")
+        tap("backup.fit")
+        XCTAssertTrue(element("backup.selected").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("backup.selected").label.contains("3"))
+        XCTAssertTrue(app.buttons["backup.restore"].isEnabled)
+        tap("backup.restore")
+        tapAlert("Restore Selection")
+        XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20))
+        XCTAssertTrue(element("backup.completed").label.contains("3"))
+    }
+
+    func testCreateSaveAndReadBackUsingFiles() {
+        createBackup()
+        tap("backup.save")
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 15), app.debugDescription)
+        capture("files-destination")
+        save.tap()
+        XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20), app.debugDescription)
+        capture("backup-saved")
+        tap("backup.verifyCopy")
+        chooseAndVerify()
+        XCTAssertTrue(element("backup.upToDate").waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(element("backup.skipped").exists)
+        XCTAssertFalse(app.buttons["backup.restore"].exists)
+        capture("backup-no-overwrite")
+    }
+
+    func testRestoreOnAnotherDevice() {
+        if shortcut {
+            launch()
+            capture("empty-restore")
+            tap("library.restore")
+            let field = app.secureTextFields["spaces.ownerPassword"].firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 8))
+            XCTAssertFalse(app.buttons["backup.choose"].exists)
+            field.tap()
+            field.typeText(owner + "\n")
+        } else {
+            open()
+            XCTAssertFalse(app.buttons["backup.create"].isEnabled)
+            tap("backup.open")
+        }
+        chooseAndVerify()
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(element("backup.skipped").exists)
+        capture("backup-available")
+        tap("backup.selectAll")
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        if shortcut {
+            let search = app.textFields["backup.search"].firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: 6))
+            search.tap()
+            search.typeText("winter\n")
+            let only = app.buttons["backup.onlyMatches"].firstMatch
+            XCTAssertTrue(only.waitForExistence(timeout: 5))
+            XCTAssertTrue(only.label.contains("1"))
+            XCTAssertFalse(app.buttons["backup.restore"].exists)
+            capture("backup-filter")
+            only.tap()
+            XCTAssertTrue(element("backup.selected").waitForExistence(timeout: 6))
+            XCTAssertTrue(element("backup.selected").label.contains("1"))
+            XCTAssertTrue(app.buttons["backup.restore"].isEnabled)
+        }
+        tap("backup.selectAll")
+        tap("backup.restore")
+        tapAlert("Cancel")
+        XCTAssertTrue(app.buttons["backup.restore"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["backup.restore"].isEnabled)
+        XCTAssertFalse(element("backup.completed").exists)
+        tap("backup.restore")
+        tapAlert("Restore Selection")
+        XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(element("backup.completed").label.contains("6"))
+        capture("backup-received")
+        goBack()
+        if shortcut {
+            XCTAssertTrue(app.buttons["Photos"].firstMatch.waitForExistence(timeout: 10))
+            XCTAssertFalse(app.buttons["library.restore"].exists)
+            capture("restored-grid")
+            return
+        }
+        XCTAssertTrue(element("protection.total").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("protection.total").label.contains("6"))
+        tap("check.open")
+        tap("check.run")
+        XCTAssertTrue(element("check.savings").waitForExistence(timeout: 20))
+    }
+
+    private func chooseAndVerify() {
+        tap("backup.choose")
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'SealedPocket-2'")).firstMatch
+        if !file.waitForExistence(timeout: 4) && receiver {
+            let browse = app.buttons["Browse"].firstMatch
+            if browse.exists { browse.tap() }
+            let local = app.staticTexts["On My iPhone"].firstMatch
+            if local.waitForExistence(timeout: 4) { local.tap() }
+        } else if !file.exists {
+            let recents = app.buttons["Recents"].firstMatch
+            if recents.exists { recents.tap() }
+        }
+        XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
+        file.tap()
+        let openButton = app.buttons["Open"].firstMatch
+        if openButton.exists && openButton.isHittable { openButton.tap() }
+        let field = app.secureTextFields["backup.password"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        if shortcut {
+            field.tap()
+            field.typeText("Sample-Incorrect-2042\n")
+            tap("backup.verify")
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 15))
+            alert.buttons.firstMatch.tap()
+            XCTAssertFalse(element("backup.verified").exists)
+            XCTAssertFalse(app.buttons["backup.restore"].exists)
+            XCTAssertFalse(app.buttons["backup.verify"].isEnabled)
+        }
+        field.tap()
+        field.typeText(backup + "\n")
+        tap("backup.verify")
+    }
+
+    func testChineseProtectionAndLockClearsSelection() {
+        open(chinese: true)
+        tap("check.open")
+        tap("check.run")
+        XCTAssertTrue(element("check.savings").waitForExistence(timeout: 20))
+        tap("check.suggest")
+        capture("check-zh")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(app.secureTextFields["请输入密码"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(element("check.result").exists)
+        XCTAssertFalse(element("check.move").exists)
+    }
+
+    func testGuestCannotAccessProtection() {
+        launch(guest: true)
+        XCTAssertFalse(element("protection.open").exists)
+        XCTAssertFalse(element("backup.open").exists)
+        XCTAssertFalse(element("trash.open").exists)
+        XCTAssertFalse(element("check.open").exists)
+    }
+
+    /// Run last on the synthetic Welcome device. This intentionally edits the
+    /// receiving copy after the byte-for-byte and rich-text comparisons.
+    func testWriteAfterRestoringAndReopening() {
+        let continuation = "The evening train arrived."
+        func openRestoredDiary() -> XCUIElement {
+            launch(stayInLibrary: true)
+            tap("Notes")
+            let note = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mountain journal'")).firstMatch
+            XCTAssertTrue(note.waitForExistence(timeout: 10))
+            note.tap()
+            let body = app.textViews["diary.body"].firstMatch
+            XCTAssertTrue(body.waitForExistence(timeout: 10))
+            XCTAssertTrue((body.value as? String ?? "").contains("The early train"))
+            return body
+        }
+
+        let body = openRestoredDiary()
+        tap("diary.editDone")
+        body.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.65)).tap()
+        body.typeText("\n" + continuation)
+        XCTAssertTrue(app.staticTexts["Saved on this device"].waitForExistence(timeout: 12))
+        tap("diary.editDone")
+        goBack()
+        XCTAssertTrue(app.buttons["diary.new"].waitForExistence(timeout: 8))
+        app.terminate()
+        let reopened = openRestoredDiary()
+        XCTAssertTrue((reopened.value as? String ?? "").contains(continuation))
+        capture("restored-diary-edited")
+    }
+
+    private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any)[id].firstMatch
+    }
+
+    private func goBack() {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 8))
+        back.tap()
+    }
+
+    private func tap(_ id: String) {
+        let button = app.buttons[id].firstMatch
+        if !button.waitForExistence(timeout: 4) || !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(button.waitForExistence(timeout: 6) && button.isHittable, "Missing \(id)\n" + app.debugDescription)
+        button.tap()
+    }
+
+    private func tapAlert(_ title: String) {
+        let button = app.alerts.buttons[title].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 8), app.debugDescription)
+        button.tap()
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = (pad ? "iPad-" : "iPhone-") + name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

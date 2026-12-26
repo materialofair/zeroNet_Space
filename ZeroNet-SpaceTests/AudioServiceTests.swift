@@ -94,7 +94,7 @@ final class AudioServiceTests: XCTestCase {
         XCTAssertNil(controller.playingID)
     }
 
-    func testAudioSharingVIPRestriction() async throws {
+    func testAudioOriginalIsFreeAndByteIdenticalWithEitherEntitlement() async throws {
         let previousVIP = AppSettings.shared.isVIP
         defer { AppSettings.shared.isVIP = previousVIP }
 
@@ -104,25 +104,18 @@ final class AudioServiceTests: XCTestCase {
         let item = try await AudioImportService.importFile(url: url, password: "vip-test-password")
         defer { try? FileStorageService.shared.deleteFile(path: item.encryptedPath) }
 
-        // 1. 非 VIP 会员禁止分享录音
-        AppSettings.shared.isVIP = false
-        XCTAssertFalse(AppSettings.shared.isVIP)
-
-        // 2. VIP 会员允许解密并导出分享
-        AppSettings.shared.isVIP = true
-        XCTAssertTrue(AppSettings.shared.isVIP)
-
-        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "test_share_\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: tempDir) }
-
-        let shareURL = tempDir.appendingPathComponent(item.fullFileName)
-        let sourceURL = FileStorageService.shared.getFileURL(for: item.encryptedPath)
-        try EncryptionService.shared.decryptFile(inputURL: sourceURL, to: shareURL, password: "vip-test-password")
-
-        XCTAssertTrue(FileManager.default.fileExists(atPath: shareURL.path))
-        XCTAssertEqual(try Data(contentsOf: shareURL), originalData)
+        for vip in [false, true] {
+            AppSettings.shared.isVIP = vip
+            let result = await withCheckedContinuation { continuation in
+                ExportService.shared.exportItems([item], password: "vip-test-password") {
+                    continuation.resume(returning: $0)
+                }
+            }
+            let urls = try result.get()
+            defer { ExportService.shared.cleanupExportedFiles(urls) }
+            XCTAssertEqual(urls.count, 1)
+            XCTAssertEqual(try Data(contentsOf: XCTUnwrap(urls.first)), originalData)
+        }
     }
 
     private func makeAudioFile() throws -> URL {

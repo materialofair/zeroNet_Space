@@ -25,18 +25,25 @@ struct PhotosView: View {
         sort: \MediaItem.createdAt,
         order: .reverse
     )
-    private var photos: [MediaItem]
+    private var storedPhotos: [MediaItem]
+    private var folders = MediaFolderScope()
+
+    private var photos: [MediaItem] { storedPhotos.filter(folders.includes) }
 
     // MARK: - State
 
-    @StateObject private var viewModel = PhotosViewModel()
+    @ObservedObject private var settings = AppSettings.shared
+    @Query private var libraryFolders: [VaultFolder]
+    private var canAccess: Bool {
+        authViewModel.isAuthenticated && guestModeManager.hasLibraryAccess && GuestWorkspace.permits(modelContext.container)
+    }
     @EnvironmentObject private var guestModeManager: GuestModeManager
-    @State private var showImportView = false
-    @State private var showExportView = false
+    @State private var pendingOperation: GuestDeletion?
+    @State private var importRequest: MediaImportRequest?
+    @State private var exportScope: MediaExportScope?
     @State private var selectedPhoto: MediaItem?
     @State private var photoToDelete: MediaItem?
-    @State private var deleteErrorMessage: String?
-    @State private var searchText = ""
+    @State private var search = MediaNameSearch()
     @State private var isSelectionMode = false
     @State private var selectedPhotoIDs: Set<UUID> = []
     @State private var batchPhotosToDelete: [MediaItem] = []
@@ -49,31 +56,48 @@ struct PhotosView: View {
     // MARK: - Body
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                // 访客模式下始终显示空状态
-                if guestModeManager.isGuestMode || photos.isEmpty {
-                    ScrollView { emptyStateView.frame(maxWidth: .infinity).padding(.vertical) }
-                } else if filteredPhotos.isEmpty {
-                    searchEmptyView
+        let visible = search.results(in: storedPhotos, type: .photo, owner: canAccess,
+                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID,
+                                     sort: settings.sortOrder)
+        let paths = search.paths(in: libraryFolders, module: .photo, enabled: canAccess && folders.isEnabled)
+        let selected: [MediaItem] = selectedPhotoIDs.isEmpty ? [] : visible.filter { selectedPhotoIDs.contains($0.id) }
+        return NavigationStack {
+            VStack(spacing: 0) {
+                if canAccess && folders.isEnabled {
+                    MediaSearchHeader(search: $search, folderID: folders.$folderID, paths: paths)
+                }
+                if visible.isEmpty {
+                    MediaLibraryEmptyState(photo: true, owner: canAccess, hasOtherItems: canAccess && !storedPhotos.isEmpty,
+                                           search: $search, request: $importRequest)
                 } else {
-                    photoGridView
+                    photoGridView(visible, paths: paths)
                 }
             }
-            .toolbar(usesSidebar ? .hidden : .visible, for: .tabBar)
+            .mediaFolderNavigation(.photo, scope: folders, onImported: { search = MediaNameSearch() }, onMoved: { id in
+                search.lastMove = .init(id: id)
+            }) {
+                search.lastMove = nil
+                search.acrossFolders = true
+                resetSelection()
+            }
+            .toolbar(usesSidebar ? .hidden : .automatic, for: .tabBar)
             .navigationTitle(String(localized: "photos.title"))
+            .vaultRestoreDestination()
             .searchable(
-                text: $searchText,
+                text: $search.text, isPresented: $search.presented,
                 placement: .navigationBarDrawer(displayMode: .automatic),
-                prompt: String(localized: "gallery.search.placeholder")
+                prompt: Text(String(localized: "gallery.search.placeholder"))
             )
             .toolbar {
+                if canAccess && !isSelectionMode {
+                    ToolbarItem(placement: .topBarLeading) { VaultSearchButton() }
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
-                    if isSelectionMode && !filteredPhotos.isEmpty {
-                        selectAllButton
-                    } else if !photos.isEmpty {
+                    if isSelectionMode && !visible.isEmpty {
+                        selectAllButton(visible)
+                    } else if guestModeManager.canShare && !visible.isEmpty {
                         Button {
-                            showExportView = true
+                            exportScope = MediaExportScope(visible, type: .photo)
                         } label: {
                             Label(
                                 String(localized: "photos.export"),
@@ -85,44 +109,47 @@ struct PhotosView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if isSelectionMode {
                         cancelButton
-                    } else if guestModeManager.isOwnerMode {
+                    } else if canAccess {
                         HStack(spacing: 16) {
-                            if !photos.isEmpty {
+                            if !visible.isEmpty {
                                 selectButton
                             }
-                            Button {
-                                showImportView = true
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .accessibilityLabel(String(localized: "import.title"))
-                                    .font(.title3)
-                                    .symbolRenderingMode(.hierarchical)
+                            if guestModeManager.canImport {
+                                Button {
+                                    importRequest = .init()
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .accessibilityLabel(String(localized: "import.title"))
+                                        .font(.title3)
+                                        .symbolRenderingMode(.hierarchical)
+                                }
                             }
                         }
                     }
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if isSelectionMode && !selectedPhotoIDs.isEmpty {
-                    batchActionsToolbar
+                if isSelectionMode && !selected.isEmpty {
+                    batchActionsToolbar(selected)
                 }
             }
-            .sheet(isPresented: $showImportView) {
-                ImportButtonsView(onImportComplete: { items in
+            .sheet(item: $importRequest) { request in
+                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { items in
                     print("✅ 导入完成: \(items.count) 张相片")
                 })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
-            .sheet(isPresented: $showExportView) {
-                BatchExportView()
+            .sheet(item: $exportScope) { scope in
+                BatchExportView(visibleItemIDs: scope.ids, initialSelection: scope.initialSelection)
                     .environment(\.modelContext, modelContext)
                     .environmentObject(authViewModel)
             }
             .fullScreenCover(item: $selectedPhoto) { photo in
-                PhotoDetailView(photo: photo, allPhotos: filteredPhotos)
+                PhotoDetailView(photo: photo, allPhotos: visible)
                     .environmentObject(authViewModel)
             }
+            .guestDeletionConfirmation($pendingOperation)
             .alert(
                 String(localized: "photo.delete.confirmTitle"),
                 isPresented: Binding(
@@ -132,194 +159,113 @@ struct PhotosView: View {
                 presenting: photoToDelete
             ) { photo in
                 Button(String(localized: "common.delete"), role: .destructive) {
-                    deletePhoto(photo)
+                    pendingOperation = GuestDeletion(ids: [photo.id])
                 }
                 Button(String(localized: "common.cancel"), role: .cancel) {}
             } message: { _ in
-                Text(String(localized: "photo.delete.confirmMessage"))
+                Text(GuestDeletion.message(String(localized: "photo.delete.confirmMessage")))
             }
             .alert(
                 String(localized: "photo.delete.confirmTitle"),
                 isPresented: $showBatchDeleteConfirmation
             ) {
                 Button(String(localized: "common.delete"), role: .destructive) {
-                    deletePhotos(batchPhotosToDelete)
+                    pendingOperation = GuestDeletion(ids: Set(batchPhotosToDelete.map(\.id)), didRemove: resetSelection)
                 }
                 Button(String(localized: "common.cancel"), role: .cancel) {}
             } message: {
-                Text(
-                    String(
-                        format: String(localized: "photos.delete.multipleMessage"),
-                        batchPhotosToDelete.count))
+                let count = batchPhotosToDelete.count
+                Text(GuestDeletion.message(String(format: String(localized: "photos.delete.multipleMessage"), count),
+                                           count: count))
             }
-            .alert(
-                String(localized: "common.error"),
-                isPresented: Binding(
-                    get: { deleteErrorMessage != nil },
-                    set: { if !$0 { deleteErrorMessage = nil } }
-                )
-            ) {
-                Button(String(localized: "common.ok"), role: .cancel) {}
-            } message: {
-                Text(deleteErrorMessage ?? "")
-            }
-            .onChange(of: searchText) { _, _ in
-                // 搜索条件变化后清除选择，避免"已选择 N 项"与实际可见结果不一致
+            .onChange(of: search.text) { _, _ in
+                if search.query.isEmpty { search.acrossFolders = true }
+                search.lastMove = nil
                 selectedPhotoIDs.removeAll()
             }
-            .task {
-                cleanupInvalidPhotos()
-            }
+            .onChange(of: search.acrossFolders) { _, _ in selectedPhotoIDs.removeAll() }
+            .onChange(of: canAccess) { _, active in if !active { resetSession() } }
+            .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in resetSession() }
         }
+        .tint(.vaultAccent)
     }
 
-    // MARK: - Cleanup
-
-    /// 清理失效的图片记录
-    private func cleanupInvalidPhotos() {
-        let storage = FileStorageService.shared
-        var removedCount = 0
-
-        for photo in photos {
-            if !storage.fileExists(path: photo.encryptedPath) {
-                modelContext.delete(photo)
-                removedCount += 1
-            }
-        }
-
-        if removedCount > 0 {
-            do {
-                try modelContext.save()
-                print("🗑️ 已清理 \(removedCount) 条失效的图片记录")
-            } catch {
-                print("❌ 清理失效记录失败: \(error)")
-            }
-        }
+    private func resetSelection() {
+        isSelectionMode = false
+        selectedPhotoIDs.removeAll()
+        selectedPhoto = nil
+        photoToDelete = nil
+        batchPhotosToDelete = []
+        showBatchDeleteConfirmation = false
+        exportScope = nil
     }
 
-    // MARK: - Empty State
-
-    private var emptyStateView: some View {
-        VStack(spacing: 24) {
-            // 渐变图标
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [.blue.opacity(0.2), .purple.opacity(0.2)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 140, height: 140)
-
-                Image(systemName: "photo.stack")
-                    .accessibilityHidden(true)
-                    .font(.system(size: 60))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.blue, .purple],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            }
-
-            VStack(spacing: 8) {
-                Text(String(localized: "photos.empty.title"))
-                    .font(.title2)
-                    .fontWeight(.bold)
-
-                Text(String(localized: "photos.empty.subtitle"))
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-
-            Button {
-                showImportView = true
-            } label: {
-                Label(String(localized: "photos.startImport"), systemImage: "photo.badge.plus")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 16)
-                    .background(
-                        LinearGradient(
-                            colors: [.blue, .purple],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .cornerRadius(16)
-                    .shadow(color: .blue.opacity(0.3), radius: 10, x: 0, y: 5)
-            }
-            .padding(.top, 8)
-        }
-    }
-
-    // MARK: - Search Empty State
-
-    private var searchEmptyView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 50))
-                .foregroundColor(.secondary)
-
-            Text(String(localized: "photos.search.noResults"))
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
+    private func resetSession() {
+        resetSelection()
+        search = MediaNameSearch()
+        importRequest = nil
     }
 
     // MARK: - Photo Grid
 
-    private var photoGridView: some View {
+    static func gridColumns(preferred: Int, width: CGFloat, accessibility: Bool) -> Int {
+        let range = AppConstants.gridColumnsRange
+        let columns = min(range.upperBound, max(range.lowerBound, preferred))
+        return accessibility ? min(columns, AdaptiveVaultLayout.photoColumns(width: width, accessibility: true)) : columns
+    }
+
+    private func photoGridView(_ photos: [MediaItem], paths: [UUID: String]) -> some View {
         GeometryReader { geometry in
+            let count = Self.gridColumns(preferred: settings.gridColumns, width: geometry.size.width,
+                                         accessibility: typeSize.isAccessibilitySize)
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4),
-                                         count: AdaptiveVaultLayout.photoColumns(width: geometry.size.width,
-                                                                                accessibility: typeSize.isAccessibilitySize)), spacing: 4) {
-                    ForEach(filteredPhotos) { photo in
-                        if isSelectionMode {
-                            // 选择模式：点击切换选择状态
-                            Button {
-                                toggleSelection(for: photo)
-                            } label: {
-                                GridItemView(
-                                    mediaItem: photo,
-                                    isSelectionMode: true,
-                                    isSelected: selectedPhotoIDs.contains(photo.id)
-                                )
-                                .aspectRatio(1, contentMode: .fill)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(photo.type.displayName)
-                            .accessibilityValue(photo.fileName)
-                            .accessibilityAddTraits(selectedPhotoIDs.contains(photo.id) ? .isSelected : [])
-                        } else {
-                            // 正常模式：点击预览
-                            Button { selectedPhoto = photo } label: {
-                                GridItemView(mediaItem: photo)
-                                    .aspectRatio(1, contentMode: .fill)
-                            }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(photo.type.displayName)
-                            .accessibilityValue(photo.fileName)
-                                .accessibilityIdentifier("vault.photo.\(photo.id)")
-                                .contextMenu {
-                                    Button(role: .destructive) {
-                                        photoToDelete = photo
-                                    } label: {
-                                        Label(
-                                            String(localized: "common.delete"),
-                                            systemImage: "trash")
-                                    }
-                                }
-                        }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: count),
+                          alignment: .leading, spacing: 6) {
+                    ForEach(photos) { photo in
+                        tile(photo, location: search.location(for: photo.folderID, paths: paths))
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+            }
+        }
+    }
+
+    private func tile(_ photo: MediaItem, location: String?) -> some View {
+        let selected = selectedPhotoIDs.contains(photo.id)
+        return Button {
+            if isSelectionMode { toggleSelection(for: photo) }
+            else { selectedPhoto = photo }
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                GridItemView(mediaItem: photo, isSelectionMode: isSelectionMode, isSelected: selected)
+                if !search.query.isEmpty {
+                    Text(photo.fullFileName)
+                        .font(.caption.weight(.medium))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if let location {
+                        Label(location, systemImage: "folder")
+                            .font(.caption2)
+                            .lineLimit(2)
+                            .truncationMode(.middle)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(photo.type.displayName)
+        .accessibilityValue(location.map { photo.fileName + ", " + $0 } ?? photo.fileName)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("vault.photo.\(photo.id)")
+        .contextMenu {
+            if !isSelectionMode {
+                folders.moveAction(for: photo)
+                folders.assignAction(for: [photo.id])
+                Button(role: .destructive) { photoToDelete = photo } label: {
+                    Label(String(localized: "common.delete"), systemImage: "trash")
+                }
             }
         }
     }
@@ -334,7 +280,7 @@ struct PhotosView: View {
         }
     }
 
-    private var selectAllButton: some View {
+    private func selectAllButton(_ filteredPhotos: [MediaItem]) -> some View {
         Button {
             if selectedPhotoIDs.count == filteredPhotos.count {
                 selectedPhotoIDs.removeAll()
@@ -360,46 +306,47 @@ struct PhotosView: View {
 
     // MARK: - Batch Actions Toolbar
 
-    private var batchActionsToolbar: some View {
+    private func batchActionsToolbar(_ selected: [MediaItem]) -> some View {
         VStack(spacing: 0) {
             Divider()
 
-            HStack(spacing: 20) {
+            HStack(spacing: 12) {
                 Text(
                     String(
                         format: String(localized: "gallery.selectedCount"),
-                        selectedPhotoIDs.count)
+                        selected.count)
                 )
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
                 Spacer()
 
-                Button(role: .destructive) {
-                    batchPhotosToDelete = filteredPhotos.filter {
-                        selectedPhotoIDs.contains($0.id)
+                if guestModeManager.canShare {
+                    Button { exportScope = MediaExportScope(selected, type: .photo, preselect: true) } label: {
+                        Label(String(localized: "photos.export"), systemImage: "square.and.arrow.up")
                     }
+                    .accessibilityIdentifier("photos.exportSelected")
+                }
+                folders.assignAction(for: Set(selected.map(\.id)))
+                if folders.isEnabled {
+                    VaultItemMoveButton(module: .photo, media: selected) {
+                        if let first = selected.first { search.lastMove = .init(id: first.folderID) }
+                        resetSelection()
+                    }
+                }
+                Button(role: .destructive) {
+                    batchPhotosToDelete = selected
                     showBatchDeleteConfirmation = true
                 } label: {
                     Label(String(localized: "common.delete"), systemImage: "trash")
-                        .font(.subheadline)
                 }
             }
-            .padding()
+            .labelStyle(.iconOnly)
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
             .background(.ultraThinMaterial)
-        }
-    }
-
-    // MARK: - Computed Properties
-
-    /// 按搜索关键词过滤后的相片列表
-    private var filteredPhotos: [MediaItem] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return photos }
-
-        return photos.filter { item in
-            item.fileName.localizedCaseInsensitiveContains(query)
-                || item.fileExtension.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -413,66 +360,6 @@ struct PhotosView: View {
         }
     }
 
-    private func deletePhoto(_ photo: MediaItem) {
-        let encryptedPath = photo.encryptedPath
-
-        // 先提交数据库删除，成功后再删文件，
-        // 避免 save 失败时留下指向已删除文件的记录
-        modelContext.delete(photo)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            deleteErrorMessage = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            return
-        }
-
-        do {
-            try FileStorageService.shared.deleteFile(path: encryptedPath)
-        } catch {
-            // 记录已删除，文件删除失败只会残留无引用的加密文件
-            print("⚠️ 加密文件删除失败: \(error)")
-        }
-    }
-
-    /// 批量删除选中的相片
-    private func deletePhotos(_ items: [MediaItem]) {
-        guard !items.isEmpty else { return }
-
-        let encryptedPaths = items.map { $0.encryptedPath }
-
-        // 先提交数据库删除，成功后再删文件，
-        // 避免 save 失败时留下指向已删除文件的记录
-        for item in items {
-            modelContext.delete(item)
-        }
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            deleteErrorMessage = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            return
-        }
-
-        for path in encryptedPaths {
-            do {
-                try FileStorageService.shared.deleteFile(path: path)
-            } catch {
-                // 记录已删除，文件删除失败只会残留无引用的加密文件
-                print("⚠️ 加密文件删除失败: \(path) - \(error)")
-            }
-        }
-
-        // 退出选择模式并清空选择
-        isSelectionMode = false
-        selectedPhotoIDs.removeAll()
-        batchPhotosToDelete = []
-        showBatchDeleteConfirmation = false
-    }
 }
 
 // MARK: - Photo Thumbnail View
@@ -495,7 +382,5 @@ struct PhotoThumbnailView: View {
 // MARK: - Preview
 
 #Preview {
-    PhotosView()
-        .modelContainer(for: MediaItem.self, inMemory: true)
-        .environmentObject(AuthenticationViewModel())
+    PhotosView().vaultPreviewEnvironment()
 }

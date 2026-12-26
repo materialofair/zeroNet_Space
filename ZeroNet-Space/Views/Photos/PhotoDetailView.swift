@@ -16,14 +16,14 @@ struct PhotoDetailView: View {
 
     @EnvironmentObject var authViewModel: AuthenticationViewModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
 
     // 本地副本：删除成功后先从数组移除，避免 dismiss 动画期间渲染已删除的对象
+    @ObservedObject private var guest = GuestModeManager.shared
+    @State private var pendingOperation: GuestDeletion?
     @State private var photos: [MediaItem]
     @State private var currentIndex: Int
     @State private var showControls = true
     @State private var showDeleteAlert = false
-    @State private var isDeleting = false
     @State private var isExporting = false
     @State private var exportedURLs: [URL] = []
     @State private var exportRequestID = UUID()
@@ -88,15 +88,19 @@ struct PhotoDetailView: View {
                 showControls.toggle()
             }
         }
+        .guestDeletionConfirmation($pendingOperation)
         .alert(String(localized: "photo.delete.confirmTitle"), isPresented: $showDeleteAlert) {
             Button(String(localized: "common.cancel"), role: .cancel) {}
             Button(String(localized: "common.delete"), role: .destructive) {
-                Task {
-                    await deletePhoto()
+                if let photo = currentPhoto {
+                    pendingOperation = GuestDeletion(ids: [photo.id]) {
+                        photos.removeAll()
+                        dismiss()
+                    }
                 }
             }
         } message: {
-            Text(String(localized: "photo.delete.confirmMessage"))
+            Text(GuestDeletion.message(String(localized: "photo.delete.confirmMessage")))
         }
         .alert(String(localized: "export.failed"), isPresented: $showExportError) {
             Button(String(localized: "common.ok"), role: .cancel) {}
@@ -117,12 +121,10 @@ struct PhotoDetailView: View {
                 exportedURLs.removeAll()
             }
         ) {
-            ShareSheet(items: exportedURLs)
+            if guest.canShare { ShareSheet(items: exportedURLs) }
         }
         .loadingOverlay(
-            isShowing: isDeleting || isExporting,
-            message: isDeleting
-                ? String(localized: "photo.deleting") : String(localized: "photo.decrypting")
+            isShowing: isExporting, message: String(localized: "photo.decrypting")
         )
     }
 
@@ -150,20 +152,22 @@ struct PhotoDetailView: View {
 
             // 操作按钮
             HStack(spacing: 16) {
-                // 分享按钮
-                Button {
-                    sharePhoto()
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title3)
-                        .foregroundColor(isExporting ? .gray.opacity(0.6) : .white)
-                        .frame(width: 44, height: 44)
-                        .background(Color.black.opacity(0.6))
-                        .clipShape(Circle())
+                if guest.canShare {
+                    // 分享按钮
+                    Button {
+                        sharePhoto()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.title3)
+                            .foregroundColor(isExporting ? .gray.opacity(0.6) : .white)
+                            .frame(width: 44, height: 44)
+                            .background(Color.black.opacity(0.6))
+                            .clipShape(Circle())
+                    }
+                    .disabled(isExporting)
+                    .accessibilityLabel(String(localized: "common.share"))
+                    .accessibilityIdentifier("square.and.arrow.up")
                 }
-                .disabled(isExporting)
-                .accessibilityLabel(String(localized: "common.share"))
-                .accessibilityIdentifier("square.and.arrow.up")
 
                 // 删除按钮
                 Button(role: .destructive) {
@@ -256,7 +260,7 @@ struct PhotoDetailView: View {
     // MARK: - Methods
 
     private func sharePhoto() {
-        guard !isExporting else { return }
+        guard guest.canShare, !isExporting else { return }
         guard let item = currentPhoto else { return }
 
         guard let password = authViewModel.sessionPassword, !password.isEmpty else {
@@ -271,7 +275,7 @@ struct PhotoDetailView: View {
         let requestID = UUID()
         exportRequestID = requestID
         ExportService.shared.exportItems([item], password: password) { result in
-            guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
+            guard guest.canShare, authViewModel.canPresentSensitiveResult(generation), exportRequestID == requestID else {
                 if case .success(let urls) = result { ExportService.shared.cleanupExportedFiles(urls) }
                 return
             }
@@ -286,46 +290,6 @@ struct PhotoDetailView: View {
 
             isExporting = false
         }
-    }
-
-    private func deletePhoto() async {
-        guard let photoToDelete = currentPhoto else { return }
-        isDeleting = true
-
-        let encryptedPath = photoToDelete.encryptedPath
-
-        // 先提交数据库删除，成功后再关页面、删文件；
-        // 失败时留在页面上提示，而不是无声地 dismiss
-        modelContext.delete(photoToDelete)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            isDeleting = false
-            exportError = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            showExportError = true
-            return
-        }
-
-        // 从本地数组移除，避免 dismiss 动画期间渲染已删除的对象
-        if let index = photos.firstIndex(where: { $0.id == photoToDelete.id }) {
-            photos.remove(at: index)
-            if currentIndex >= photos.count {
-                currentIndex = max(photos.count - 1, 0)
-            }
-        }
-
-        do {
-            try FileStorageService.shared.deleteFile(path: encryptedPath)
-        } catch {
-            // 记录已删除，文件删除失败只会残留无引用的加密文件
-            print("⚠️ 加密文件删除失败: \(error)")
-        }
-
-        isDeleting = false
-        dismiss()
     }
 
     private func formatFileSize(_ bytes: Int64) -> String {
@@ -365,6 +329,8 @@ struct ZoomableImageView: View {
                     Image(uiImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
+                        .accessibilityLabel(String(localized: "mediaType.photo"))
+                        .accessibilityIdentifier("vault.photo.loaded")
                 } else if isLoading {
                     // 加载中
                     ProgressView()

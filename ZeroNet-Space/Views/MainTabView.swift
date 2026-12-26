@@ -8,12 +8,23 @@
 
 import SwiftUI
 
+struct ImportedLocation: Equatable {
+    let type: MediaType
+    let folderID: UUID?
+}
+
+extension EnvironmentValues {
+    @Entry var importedLocation: Binding<ImportedLocation?> = .constant(nil)
+}
+
 struct MainTabView: View {
 
     // MARK: - Environment
 
     @EnvironmentObject var authViewModel: AuthenticationViewModel
     @State private var selectedTab = 0
+    @State private var mediaSection = 0
+    @State private var imported: ImportedLocation?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     // MARK: - Body
@@ -33,7 +44,19 @@ struct MainTabView: View {
                     .environment(\.vaultUsesSidebar, expanded)
             }
         }
-        .tint(.blue)
+        .tint(.vaultAccent)
+        .environment(\.importedLocation, $imported)
+        .onChange(of: imported) { _, destination in
+            guard let destination else { return }
+            switch destination.type {
+            case .photo: selectedTab = 0
+            case .video, .audio:
+                mediaSection = destination.type == .audio ? 1 : 0
+                selectedTab = 1
+            case .document: selectedTab = 2
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in imported = nil }
     }
 
     // Keep this TabView at the same structural location when width changes. Moving
@@ -51,7 +74,7 @@ struct MainTabView: View {
                 .tag(0)
 
             // 影音标签（合并视频与音频）
-            MediaView()
+            MediaView(selectedSection: $mediaSection)
                 .environmentObject(authViewModel)
                 .tabItem {
                     Label(
@@ -134,6 +157,5 @@ struct MainTabView: View {
 // MARK: - Preview
 
 #Preview {
-    MainTabView()
-        .environmentObject(AuthenticationViewModel())
+    MainTabView().vaultPreviewEnvironment()
 }

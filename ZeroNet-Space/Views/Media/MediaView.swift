@@ -16,7 +16,7 @@ struct MediaView: View {
 
     // MARK: - State
 
-    @State private var selectedSection = 0
+    @Binding var selectedSection: Int
 
     // MARK: - Body
 
@@ -50,6 +50,5 @@ struct MediaView: View {
 // MARK: - Preview
 
 #Preview {
-    MediaView()
-        .environmentObject(AuthenticationViewModel())
+    MediaView(selectedSection: .constant(0)).vaultPreviewEnvironment()
 }

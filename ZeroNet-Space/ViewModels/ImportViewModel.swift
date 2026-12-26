@@ -1,398 +1,185 @@
-//
-//  ImportViewModel.swift
-//  ZeroNet-Space
-//
-//  导入视图模型
-//  管理媒体导入流程
-//
-
 internal import Combine
 import Foundation
 import PhotosUI
 import SwiftData
-import SwiftUI
+import UniformTypeIdentifiers
 
-/// 导入视图模型
+/// Keep provider handles only for the lifetime of the authenticated sheet.
+enum ImportBatch {
+    case photos([PHPickerResult])
+    case files([URL])
+
+    var count: Int {
+        switch self {
+        case .photos(let picks): picks.count
+        case .files(let urls): urls.count
+        }
+    }
+
+    func name(at index: Int) -> String {
+        switch self {
+        case .files(let urls): return urls[index].lastPathComponent
+        case .photos(let picks):
+            let provider = picks[index].itemProvider
+            let video = provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier)
+            return provider.suggestedName ?? (video ? MediaType.video : .photo).displayName
+        }
+    }
+
+    func subset(_ indices: Set<Int>) -> ImportBatch {
+        let ordered = indices.filter { (0..<count).contains($0) }.sorted()
+        switch self {
+        case .photos(let picks): return .photos(ordered.map { picks[$0] })
+        case .files(let urls): return .files(ordered.map { urls[$0] })
+        }
+    }
+
+    var encryptedFile: URL? {
+        guard case .files(let urls) = self else { return nil }
+        return urls.first { $0.pathExtension.lowercased() == "encrypted" }
+    }
+
+    var needsSeparation: Bool { count > 1 && encryptedFile != nil }
+}
+
 @MainActor
-class ImportViewModel: ObservableObject {
-    // MARK: - Published Properties
+final class ImportViewModel: ObservableObject {
+    @Published private(set) var quota: ImportQuota?
+    @Published private(set) var batch: ImportBatch?
+    @Published var selection = Set<Int>()
+    @Published private(set) var saved: [MediaItem] = []
+    @Published private(set) var failures: [Int: String] = [:]
+    @Published private(set) var errorMessage: String?
+    @Published private(set) var isImporting = false
+    @Published private(set) var progress: ImportProgress?
+    @Published var showPassword = false
 
-    /// 是否正在导入
-    @Published var isImporting: Bool = false
+    private weak var authentication: AuthenticationViewModel?
+    private var generation: UUID?
+    private var context: ModelContext?
+    private var folderID: UUID?
+    private var task: Task<Void, Never>?
+    private var onComplete: (([MediaItem]) -> Void)?
 
-    /// 导入进度
-    @Published var importProgress: ImportProgress?
+    var selected: ImportBatch? { batch?.subset(selection) }
 
-    /// 错误消息
-    @Published var errorMessage: String?
-
-    /// 是否显示照片选择器
-    @Published var showPhotoPicker: Bool = false
-
-    /// 是否显示文件选择器
-    @Published var showFilePicker: Bool = false
-
-    /// 是否显示音频选择器
-    @Published var showAudioPicker: Bool = false
-
-    /// 导入成功的数量
-    @Published var importedCount: Int = 0
-
-    /// 是否显示导入限制提示
-    @Published var showLimitAlert: Bool = false
-
-    /// 导入限制提示消息
-    @Published var limitAlertMessage: String = ""
-
-    /// 是否显示加密文件密码输入对话框
-    @Published var showEncryptedPasswordInput: Bool = false
-
-    /// 当前待处理的加密文件信息
-    @Published var pendingEncryptedFile: (fileName: String, url: URL)?
-
-    // MARK: - Services
-
-    private let importService = MediaImportService.shared
-    private let keychainService = KeychainService.shared
-    let appSettings = AppSettings.shared
-
-    // MARK: - Properties
-
-    var modelContext: ModelContext?
-    var onImportComplete: (([MediaItem]) -> Void)?
-
-    /// 认证视图模型（用于获取会话密码）
-    var authViewModel: AuthenticationViewModel?
-
-    private var currentImportTask: Task<Void, Never>?
-
-    // MARK: - Import Limit Checking
-
-    /// 获取当前导入总数（照片+视频+文件）
-    func getCurrentMediaCount() -> Int {
-        guard let context = modelContext else { return 0 }
-        let descriptor = FetchDescriptor<MediaItem>()
-        return (try? context.fetchCount(descriptor)) ?? 0
+    func configure(context: ModelContext, auth: AuthenticationViewModel, folderID: UUID?,
+                   onComplete: @escaping ([MediaItem]) -> Void) {
+        guard generation == nil else { return }
+        self.context = context
+        authentication = auth
+        generation = auth.presentationGeneration
+        self.folderID = folderID
+        self.onComplete = onComplete
+        refresh()
     }
 
-    /// 获取剩余可导入数量
-    func getRemainingImports() -> Int {
-        if appSettings.hasUnlockedUnlimited {
-            return Int.max
-        }
-        let currentCount = getCurrentMediaCount()
-        return max(0, AppConstants.freeImportLimit - currentCount)
+    func refresh() {
+        guard active, let context else { return }
+        quota = try? ImportQuota(in: context)
     }
 
-    /// 检查是否可以导入指定数量的项目
-    func canImport(itemCount: Int) -> Bool {
-        let remaining = getRemainingImports()
-        return remaining >= itemCount || appSettings.hasUnlockedUnlimited
+    private var active: Bool {
+        guard let generation, let context, GuestWorkspace.permits(context.container) else { return false }
+        return GuestModeManager.shared.canImport && authentication?.canPresentSensitiveResult(generation) == true
     }
 
-    /// 检查并显示限制提示（返回true表示可以继续导入）
-    func checkImportLimit(itemCount: Int) -> Bool {
-        if appSettings.hasUnlockedUnlimited {
-            return true
-        }
-
-        let currentCount = getCurrentMediaCount()
-        let remaining = getRemainingImports()
-
-        if remaining <= 0 {
-            // 已达到限制
-            limitAlertMessage = String(localized: "iap.limitReached.message")
-            showLimitAlert = true
-            return false
-        } else if itemCount > remaining {
-            // 本次导入会超过限制
-            limitAlertMessage = String(localized: "iap.limitExceeded.message")
-                .replacingOccurrences(of: "{count}", with: "\(remaining)")
-            showLimitAlert = true
-            return false
-        }
-
-        return true
+    func receive(_ picks: ImportBatch) {
+        guard active, !isImporting, picks.count > 0 else { return }
+        batch = picks
+        selection = Set(0..<picks.count)
+        // Let the picker finish dismissing before the user opens the password sheet.
+        if picks.encryptedFile == nil { submit() }
     }
 
-    // MARK: - Public Methods
-
-    /// 从照片库导入
-    func importFromPhotoLibrary(results: [PHPickerResult]) {
-        guard !isImporting else { return }
-        guard !results.isEmpty else { return }
-
-        guard checkImportLimit(itemCount: results.count) else {
+    func submit(originalPassword: String? = nil) {
+        guard active, !isImporting, let selected, selected.count > 0, !selected.needsSeparation,
+              let context, let auth = authentication, let generation else { return }
+        refresh()
+        guard AppSettings.shared.isVIP || selected.count <= (quota?.remaining ?? 0) else { return }
+        if selected.encryptedFile != nil && originalPassword == nil {
+            showPassword = true
             return
         }
-
-        errorMessage = nil
-        isImporting = true
-        importedCount = 0
-
-        startImportTask {
-            try await self.importService.importMedia(
-                from: results,
-                password: $0
-            ) { [weak self] progress in
-                DispatchQueue.main.async {
-                    self?.importProgress = progress
-                }
-            }
-        }
-    }
-
-    /// 从文件导入
-    func importFromFiles(urls: [URL]) {
-        guard !isImporting else { return }
-        guard !urls.isEmpty else { return }
-
-        guard checkImportLimit(itemCount: urls.count) else {
+        guard let password = auth.sessionPassword else {
+            errorMessage = String(localized: "import.error.noPassword")
             return
         }
-
-        // 检测是否有加密文件
-        let encryptedFiles = urls.filter { $0.pathExtension == "encrypted" }
-
-        if !encryptedFiles.isEmpty {
-            // 如果有加密文件，优先处理第一个加密文件
-            let firstEncryptedFile = encryptedFiles[0]
-            pendingEncryptedFile = (
-                fileName: firstEncryptedFile.lastPathComponent,
-                url: firstEncryptedFile
-            )
-            isImporting = true
-            showEncryptedPasswordInput = true
-
-            // 如果有多个文件，暂时只处理加密文件
-            // TODO: 可以支持批量处理混合文件类型
-            return
-        }
-
-        // 正常导入非加密文件
-        errorMessage = nil
-        isImporting = true
-        importedCount = 0
-
-        startImportTask {
-            try await self.importService.importFiles(
-                from: urls,
-                password: $0
-            ) { [weak self] progress in
-                DispatchQueue.main.async {
-                    self?.importProgress = progress
-                }
-            }
-        }
-    }
-
-    /// 显示照片选择器
-    func selectPhotos() {
-        showPhotoPicker = true
-    }
-
-    /// 显示文件选择器
-    func selectFiles() {
-        showFilePicker = true
-    }
-
-    /// 显示音频选择器
-    func selectAudio() {
-        showAudioPicker = true
-    }
-
-    /// 取消导入
-    func cancelImport() {
-        currentImportTask?.cancel()
-        currentImportTask = nil
-        isImporting = false
-        importProgress = nil
-        errorMessage = nil
-    }
-
-    // MARK: - Private Methods
-
-    /// 获取当前用户密码
-    /// 从AuthenticationViewModel获取会话中的密码
-    private func getCurrentPassword() async -> String? {
-        return authViewModel?.sessionPassword
-    }
-
-    /// 统一封装导入流程，负责密码获取、任务管理与状态更新
-    private func startImportTask(
-        operation: @escaping (_ password: String) async throws -> [MediaItem]
-    ) {
-        currentImportTask?.cancel()
-
-        currentImportTask = Task { [weak self] in
-            guard let self else { return }
-            await self.performImport(operation: operation)
-        }
-    }
-
-    @MainActor
-    private func performImport(
-        operation: @escaping (_ password: String) async throws -> [MediaItem]
-    ) async {
-        do {
-            guard let password = await getCurrentPassword() else {
-                throw ImportError.permissionDenied
-            }
-
-            let items = try await operation(password)
-
-            for item in items {
-                modelContext?.insert(item)
-            }
-
-            try modelContext?.save()
-
-            importedCount = items.count
-            importProgress = nil
-            isImporting = false
-
-            onImportComplete?(items)
-
-            print("✅ 导入完成: \(items.count) 个项目")
-        } catch is CancellationError {
-            errorMessage = nil
-            importProgress = nil
-            isImporting = false
-        } catch {
-            // 回滚未提交的插入，避免残留变更被后续 save 意外持久化
-            modelContext?.rollback()
-            errorMessage = String(
-                format: String(localized: "import.error.failedWithReason"),
-                error.localizedDescription)
-            importProgress = nil
-            isImporting = false
-            print("❌ 导入失败: \(error)")
-        }
-
-        currentImportTask = nil
-    }
-}
-
-// MARK: - Import Progress Extension
-
-extension ImportViewModel {
-    /// 格式化的进度文本
-    var progressText: String {
-        guard let progress = importProgress else {
-            return isImporting ? String(localized: "import.status.preparing") : ""
-        }
-        return String(
-            format: String(localized: "import.status.progress"),
-            progress.current,
-            progress.total,
-            progress.currentFileName)
-    }
-
-    /// 进度百分比
-    var progressPercentage: Double {
-        importProgress?.percentage ?? 0
-    }
-}
-
-// MARK: - Encrypted File Password Handling
-
-extension ImportViewModel {
-    /// 处理加密文件密码输入确认
-    func handleEncryptedFilePassword(_ password: String) {
-        guard let pendingFile = pendingEncryptedFile else { return }
-
-        // 清空待处理文件
-        pendingEncryptedFile = nil
-
-        // 使用输入的密码重新导入文件
-        importEncryptedFileWithPassword(url: pendingFile.url, originalPassword: password)
-    }
-
-    /// 取消加密文件密码输入
-    func cancelEncryptedFilePasswordInput() {
-        pendingEncryptedFile = nil
-        showEncryptedPasswordInput = false
-        isImporting = false
-        errorMessage = String(localized: "import.encryptedFile.cancelled")
-    }
-
-    /// 使用原始密码导入加密文件并用新密码重新加密
-    private func importEncryptedFileWithPassword(url: URL, originalPassword: String) {
         isImporting = true
         errorMessage = nil
-
-        currentImportTask = Task { [weak self] in
-            guard let self else { return }
-
-            // 安全作用域访问必须覆盖真正读取文件的异步过程；
-            // 若放在外层同步函数中，defer 会在 Task 执行前就释放访问权限
-            guard url.startAccessingSecurityScopedResource() else {
-                await MainActor.run {
-                    self.errorMessage = String(localized: "import.error.accessDenied")
-                    self.showEncryptedPasswordInput = false
-                    self.isImporting = false
-                }
-                return
-            }
+        failures.removeAll()
+        let destination = folderID
+        let files = FileStorageService.shared
+        let service = MediaImportService.shared
+        task = Task {
             defer {
-                url.stopAccessingSecurityScopedResource()
+                task = nil
+                progress = nil
+                isImporting = false
+                if active { refresh() }
             }
-
             do {
-                // 获取当前会话密码（用于重新加密）
-                guard let newPassword = await self.getCurrentPassword() else {
-                    await MainActor.run {
-                        self.errorMessage = String(localized: "import.error.noPassword")
-                        self.isImporting = false
-                    }
-                    return
+                guard active, !Task.isCancelled else { return }
+                var failed = [Int: String]()
+                let failure: (Int, Error) -> Void = { failed[$0] = $1.localizedDescription }
+                let update: (ImportProgress) -> Void = { step in
+                    if self.active { self.progress = step }
                 }
-
-                // 使用原始密码导入并用新密码重新加密
-                let items = try await self.importService.importEncryptedFileWithReencryption(
-                    url: url,
-                    originalPassword: originalPassword,
-                    newPassword: newPassword
-                )
-
-                await MainActor.run {
-                    // 保存到数据库
-                    for item in items {
-                        self.modelContext?.insert(item)
+                let items: [MediaItem]
+                if let url = selected.encryptedFile, let originalPassword {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    guard url.isFileURL, scoped || FileManager.default.isReadableFile(atPath: url.path) else {
+                        throw ImportError.permissionDenied
                     }
-                    do {
-                        try self.modelContext?.save()
-                    } catch {
-                        self.modelContext?.rollback()
-                        self.errorMessage = String(
-                            format: String(localized: "import.error.failedWithReason"),
-                            error.localizedDescription)
+                    items = try await service.importEncryptedFileWithReencryption(
+                        url: url, originalPassword: originalPassword, newPassword: password)
+                } else {
+                    switch selected {
+                    case .photos(let picks):
+                        items = try await service.importMedia(from: picks, password: password,
+                                                             onFailure: failure, progress: update)
+                    case .files(let urls):
+                        items = try await service.importFiles(from: urls, password: password,
+                                                             onFailure: failure, progress: update)
                     }
-
-                    self.importedCount = items.count
-                    self.isImporting = false
-                    self.showEncryptedPasswordInput = false
-
-                    self.onImportComplete?(items)
-
-                    print("✅ 加密文件导入成功: \(items.count) 个项目")
                 }
+                // Persist also owns cleanup of uncommitted ciphertext on lock, stop or quota races.
+                if !items.isEmpty {
+                    try MediaImportService.persist(items, in: context, folderID: destination,
+                                                   authentication: auth, generation: generation, files: files)
+                }
+                guard active else { return }
+                let retry = failed.keys.sorted()
+                batch = retry.isEmpty ? nil : selected.subset(Set(retry))
+                selection = Set(retry.indices)
+                for (next, original) in retry.enumerated() { failures[next] = failed[original] }
+                if !items.isEmpty {
+                    saved.append(contentsOf: items)
+                    onComplete?(items)
+                }
+            } catch is CancellationError {
+                // Keep the selection for a user-initiated stop. Lock clears it in invalidate().
             } catch {
-                await MainActor.run {
-                    if error is EncryptionError {
-                        // 解密失败，可能是密码错误
-                        self.errorMessage = String(localized: "import.encryptedFile.wrongPassword")
-                    } else {
-                        self.errorMessage = String(
-                            format: String(localized: "import.error.failedWithReason"),
-                            error.localizedDescription)
-                    }
-                    self.isImporting = false
-                    self.showEncryptedPasswordInput = false
-
-                    print("❌ 加密文件导入失败: \(error)")
-                }
+                guard active else { return }
+                errorMessage = originalPassword != nil && error is EncryptionError
+                    ? String(localized: "importError.passwordOrDamage") : error.localizedDescription
             }
         }
+    }
+
+    func stop() { task?.cancel() }
+
+    func invalidate() {
+        generation = nil
+        stop()
+        showPassword = false
+        batch = nil
+        selection.removeAll()
+        saved.removeAll()
+        failures.removeAll()
+        errorMessage = nil
+        progress = nil
+        onComplete = nil
     }
 }

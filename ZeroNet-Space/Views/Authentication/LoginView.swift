@@ -9,65 +9,16 @@
 import SwiftUI
 
 struct LoginView: View {
-
-    // MARK: - Properties
-
     @EnvironmentObject private var viewModel: AuthenticationViewModel
-    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isPasswordFocused: Bool
 
-    // MARK: - Body
-
     var body: some View {
-        NavigationStack {
-            GeometryReader { geometry in
-                ZStack {
-                    // 背景色
-                    ColorTheme.primaryBackground
-                        .ignoresSafeArea()
-
-                    // 装饰性渐变 (浅色模式)
-                    LinearGradient(
-                        colors: [ColorTheme.accent.opacity(0.1), Color.purple.opacity(0.1)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .ignoresSafeArea()
-                    .opacity(colorScheme == .light ? 1 : 0.3)
-
-                    ScrollView {
-                        VStack(spacing: 24) {
-                            Spacer()
-
-                            // 头部图标
-                            headerSection
-
-                            // 零网络隐私提醒
-                            privacyNotice
-
-                            // 密码输入区域
-                            passwordSection
-
-                            // 登录按钮
-                            loginButton
-
-                            // 隐私保护声明（紧凑版）
-                            privacyStatement
-
-                            Spacer()
-
-                            // 忘记密码提示（底部）
-                            forgotPasswordHint
-                        }
-                        .padding()
-                        .frame(maxWidth: 600, minHeight: geometry.size.height)
-                        .frame(maxWidth: .infinity)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                    .clipped()
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
+        VaultAuthenticationScreen(setup: false, submit: unlock) {
+            VaultPasswordField(placeholder: String(localized: "login.passwordPlaceholder"),
+                               text: $viewModel.password, setup: false)
+                .focused($isPasswordFocused)
+                .submitLabel(.go)
+                .onSubmit(unlock)
         }
         .loadingOverlay(
             isShowing: viewModel.isProcessing,
@@ -75,257 +26,167 @@ struct LoginView: View {
         )
     }
 
-    // MARK: - View Components
+    private func unlock() {
+        guard viewModel.isLoginButtonEnabled else { return }
+        isPasswordFocused = false
+        viewModel.login()
+    }
+}
 
-    /// 头部区域
-    private var headerSection: some View {
-        VStack(spacing: 12) {
-            // 应用图标（缩小）
+// MARK: - Shared authentication controls
+
+struct VaultPasswordField: View {
+    @EnvironmentObject private var viewModel: AuthenticationViewModel
+    let placeholder: String
+    @Binding var text: String
+    let setup: Bool
+    var confirming = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: confirming ? "lock.rotation" : "lock")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Group {
+                if viewModel.showPassword {
+                    TextField(placeholder, text: $text)
+                } else {
+                    SecureField(placeholder, text: $text)
+                }
+            }
+            .textContentType(setup ? .newPassword : .password)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .modifier(VaultPrivateInput())
+            .privacySensitive()
+            .frame(minHeight: 48)
+
+            if !confirming {
+                Button(action: viewModel.togglePasswordVisibility) {
+                    Image(systemName: viewModel.showPassword ? "eye.slash" : "eye")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(String(localized: viewModel.showPassword
+                                           ? "setup.hidePassword" : "setup.showPassword"))
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, confirming ? 14 : 4)
+        .padding(.vertical, 2)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(viewModel.errorMessage == nil ? Color(.separator) : .red, lineWidth: 1)
+        }
+    }
+}
+
+struct VaultAuthenticationScreen<Fields: View>: View {
+    @EnvironmentObject private var viewModel: AuthenticationViewModel
+    @Environment(\.scenePhase) private var phase
+    let setup: Bool
+    let submit: () -> Void
+    @ViewBuilder let fields: Fields
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(spacing: 18) {
+                        header(compact: geometry.size.height < 620)
+                        VStack(alignment: .leading, spacing: 10) {
+                            fields
+                            if let error = viewModel.errorMessage {
+                                Label(error, systemImage: "exclamationmark.circle.fill")
+                                    .foregroundStyle(.red)
+                                    .font(.subheadline)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .disabled(viewModel.isProcessing)
+                        if setup { warning }
+                        submitButton
+                        if !setup { warning }
+                        Text(String(localized: "auth.vaultOffline"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(maxWidth: 500, minHeight: geometry.size.height)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .clipped()
+            }
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .tint(.vaultAccent)
+        .onChange(of: phase) { _, phase in
+            if phase != .active { viewModel.showPassword = false }
+        }
+        .onDisappear { viewModel.showPassword = false }
+    }
+
+    private func header(compact: Bool) -> some View {
+        VStack(spacing: 6) {
             Image("AppIconDisplay")
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 100, height: 100)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: .black.opacity(0.15), radius: 15, y: 8)
-
-            VStack(spacing: 4) {
-                Text(String(localized: "login.title"))
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(ColorTheme.primaryText)
-
-                Text(String(localized: "login.subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(ColorTheme.secondaryText)
-                    .multilineTextAlignment(.center)
-            }
+                .scaledToFit()
+                .frame(width: compact ? 42 : 64, height: compact ? 42 : 64)
+                .clipShape(RoundedRectangle(cornerRadius: compact ? 10 : 15, style: .continuous))
+                .accessibilityHidden(true)
+            Text(String(localized: setup ? "setup.header.title" : "login.title"))
+                .font(.title.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text(String(localized: setup ? "setup.header.subtitle" : "login.subtitle"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// 零网络隐私提醒
-    private var privacyNotice: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "network.slash")
-                .font(.title2)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.green, .blue],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
+    private var warning: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "key")
+                .foregroundStyle(Color.vaultAccent)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(localized: "login.privacy.zeronetwork"))
-                    .font(.headline)
-                    .foregroundStyle(ColorTheme.primaryText)
-
-                Text(String(localized: "login.privacy.networkNotice"))
-                    .font(.caption)
-                    .foregroundStyle(ColorTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer()
-        }
-        .padding()
-        .background(Color.green.opacity(0.1))
-        .cornerRadius(12)
-        .padding(.horizontal)
-    }
-
-    /// 密码输入区域
-    private var passwordSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // 密码输入框
-            HStack {
-                Image(systemName: "lock.fill")
-                    .foregroundColor(.gray)
-                    .frame(width: 20)
-
-                if viewModel.showPassword {
-                    TextField(
-                        String(localized: "login.passwordPlaceholder"),
-                        text: $viewModel.password
-                    )
-                    .textContentType(.password)
-                    .focused($isPasswordFocused)
-                    .submitLabel(.go)
-                    .onSubmit {
-                        if viewModel.isLoginButtonEnabled {
-                            viewModel.login()
-                        }
-                    }
-                } else {
-                    SecureField(
-                        String(localized: "login.passwordPlaceholder"),
-                        text: $viewModel.password
-                    )
-                    .textContentType(.password)
-                    .focused($isPasswordFocused)
-                    .submitLabel(.go)
-                    .onSubmit {
-                        if viewModel.isLoginButtonEnabled {
-                            viewModel.login()
-                        }
-                    }
-                }
-
-                // 显示/隐藏密码按钮
-                Button(action: {
-                    viewModel.togglePasswordVisibility()
-                }) {
-                    Image(systemName: viewModel.showPassword ? "eye.slash.fill" : "eye.fill")
-                        .foregroundColor(.gray)
-                }
-            }
-            .padding()
-            .background(ColorTheme.secondaryBackground)
-            .cornerRadius(12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(
-                        viewModel.errorMessage != nil
-                            ? ColorTheme.destructive : ColorTheme.border,
-                        lineWidth: 1)
-            )
-
-            // 错误消息
-            if let errorMessage = viewModel.errorMessage {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                    Text(errorMessage)
-                    Spacer()
-                }
-                .font(.caption2)
-                .foregroundStyle(ColorTheme.destructive)
-                .padding(.horizontal, 4)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                Text(String(localized: setup ? "setup.requirement.important" : "login.forgotPassword"))
+                    .font(.subheadline.weight(.semibold))
+                Text(String(localized: "auth.vaultWarning"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal)
-        .animation(.easeInOut, value: viewModel.errorMessage)
-        .disabled(viewModel.isProcessing)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.vaultAccent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
     }
 
-    /// 登录按钮
-    private var loginButton: some View {
-        Button(action: {
-            isPasswordFocused = false  // 收起键盘
-            viewModel.login()
-        }) {
-            HStack(spacing: 10) {
+    private var submitButton: some View {
+        Button(action: submit) {
+            Group {
                 if viewModel.isProcessing {
                     ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 } else {
-                    Image(systemName: "arrow.right.circle.fill")
-                        .font(.body)
-                    Text(String(localized: "login.unlock"))
-                        .fontWeight(.semibold)
+                    Text(String(localized: setup ? "setup.finish" : "login.unlock"))
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 50)
-            .background(
-                viewModel.isLoginButtonEnabled
-                    ? LinearGradient(
-                        colors: [.blue, .purple],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    : LinearGradient(
-                        colors: [.gray, .gray],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-            )
-            .foregroundColor(.white)
-            .cornerRadius(14)
-            .shadow(
-                color: viewModel.isLoginButtonEnabled ? .blue.opacity(0.3) : .clear,
-                radius: 8,
-                x: 0,
-                y: 4
-            )
+            .frame(maxWidth: .infinity, minHeight: 24)
         }
-        .disabled(!viewModel.isLoginButtonEnabled || viewModel.isProcessing)
-        .padding(.horizontal)
-    }
-
-    /// 忘记密码提示（紧凑版）
-    private var forgotPasswordHint: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 4) {
-                Image(systemName: "info.circle.fill")
-                    .font(.caption2)
-                    .foregroundStyle(ColorTheme.warning)
-                Text(String(localized: "login.forgotPassword"))
-                    .font(.caption2)
-                    .fontWeight(.medium)
-                    .foregroundStyle(ColorTheme.secondaryText)
-            }
-
-            Text(String(localized: "login.forgotPasswordWarning"))
-                .font(.caption2)
-                .foregroundStyle(ColorTheme.secondaryText.opacity(0.8))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal)
-    }
-
-    /// 隐私保护声明（紧凑版）
-    private var privacyStatement: some View {
-        VStack(spacing: 10) {
-            // 核心价值观 - 横向紧凑布局
-            HStack(spacing: 12) {
-                // 开源
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.left.forwardslash.chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.blue)
-                    Text(String(localized: "login.privacy.opensource"))
-                        .font(.caption2)
-                        .fontWeight(.medium)
-                }
-
-                Text("•")
-                    .foregroundStyle(ColorTheme.secondaryText.opacity(0.5))
-                    .font(.caption2)
-
-                // 零网络
-                HStack(spacing: 4) {
-                    Image(systemName: "network.slash")
-                        .font(.caption)
-                        .foregroundStyle(.purple)
-                    Text(String(localized: "login.privacy.zeronetwork"))
-                        .font(.caption2)
-                        .fontWeight(.medium)
-                }
-
-                Text("•")
-                    .foregroundStyle(ColorTheme.secondaryText.opacity(0.5))
-                    .font(.caption2)
-
-                // 隐私优先
-                HStack(spacing: 4) {
-                    Image(systemName: "lock.shield.fill")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                    Text(String(localized: "login.privacy.privacyfirst"))
-                        .font(.caption2)
-                        .fontWeight(.medium)
-                }
-            }
-            .foregroundStyle(ColorTheme.primaryText)
-
-            // 隐私承诺文字
-            Text(String(localized: "login.privacy.description"))
-                .font(.caption2)
-                .foregroundStyle(ColorTheme.secondaryText.opacity(0.8))
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal)
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(setup ? !viewModel.isSetupButtonEnabled : !viewModel.isLoginButtonEnabled)
     }
 }
 

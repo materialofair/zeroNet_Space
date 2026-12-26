@@ -27,38 +27,77 @@ struct FilesView: View {
     )
     private var storedFiles: [MediaItem]
 
-    private var files: [MediaItem] { storedFiles.filter { $0.type != .audio } }
+    @Query private var libraryFolders: [VaultFolder]
+    private var folders = MediaFolderScope()
+    private var canAccess: Bool {
+        authViewModel.isAuthenticated && guestModeManager.hasLibraryAccess && GuestWorkspace.permits(modelContext.container)
+    }
+
+    private var files: [MediaItem] {
+        storedFiles.filter { $0.type != .audio && folders.includes($0) }
+    }
 
     // MARK: - State
 
     @EnvironmentObject private var guestModeManager: GuestModeManager
-    @State private var showImportView = false
+    @State private var pendingOperation: GuestDeletion?
+    @State private var importRequest: MediaImportRequest?
+    @State private var exportScope: MediaExportScope?
     @State private var selectedFile: MediaItem?
-    @State private var searchText = ""
+    @State private var search = MediaNameSearch()
     @State private var fileToDelete: MediaItem?
-    @State private var deleteErrorMessage: String?
 
     // MARK: - Body
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                // 访客模式下始终显示空状态
-                if guestModeManager.isGuestMode || files.isEmpty {
-                    ScrollView { emptyStateView.frame(maxWidth: .infinity).padding(.vertical) }
+        let visible = search.results(in: storedFiles, type: .document, owner: canAccess,
+                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID)
+        let paths = search.paths(in: libraryFolders, module: .document, enabled: canAccess && folders.isEnabled)
+        return NavigationStack {
+            VStack(spacing: 0) {
+                if canAccess && folders.isEnabled {
+                    MediaSearchHeader(search: $search, folderID: folders.$folderID, paths: paths)
+                }
+                if visible.isEmpty {
+                    MediaLibraryEmptyState(photo: false, owner: canAccess,
+                                           hasOtherItems: canAccess && storedFiles.contains { $0.type == .document },
+                                           search: $search, request: $importRequest)
                 } else {
-                    fileListView
+                    fileListView(visible, paths: paths)
                 }
             }
-            .toolbar(usesSidebar ? .hidden : .visible, for: .tabBar)
+            .mediaFolderNavigation(.document, scope: folders, onImported: { search = MediaNameSearch() }, onMoved: { id in
+                search.lastMove = .init(id: id)
+            }) {
+                search.lastMove = nil
+                search.acrossFolders = true
+                exportScope = nil
+                selectedFile = nil
+                fileToDelete = nil
+            }
+            .toolbar(usesSidebar ? .hidden : .automatic, for: .tabBar)
             .navigationTitle(String(localized: "files.title"))
-            .searchable(text: $searchText, prompt: String(localized: "files.search.placeholder"))
+            .vaultRestoreDestination()
+            .searchable(text: $search.text, isPresented: $search.presented,
+                        prompt: Text(String(localized: "gallery.search.placeholder")))
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    // 访客模式下隐藏导入按钮
-                    if guestModeManager.isOwnerMode {
+                if canAccess {
+                    ToolbarItem(placement: .topBarLeading) { VaultSearchButton() }
+                }
+                ToolbarItem(placement: .navigationBarLeading) {
+                    if guestModeManager.canShare && !visible.isEmpty {
                         Button {
-                            showImportView = true
+                            exportScope = MediaExportScope(visible, type: .document)
+                        } label: {
+                            Label(String(localized: "common.export"), systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("files.export")
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if guestModeManager.canImport {
+                        Button {
+                            importRequest = .init()
                         } label: {
                             Image(systemName: "plus.circle.fill")
                                     .accessibilityLabel(String(localized: "import.title"))
@@ -68,21 +107,27 @@ struct FilesView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showImportView) {
-                ImportButtonsView(onImportComplete: { items in
+            .sheet(item: $exportScope) { scope in
+                BatchExportView(visibleItemIDs: scope.ids)
+                    .environment(\.modelContext, modelContext)
+                    .environmentObject(authViewModel)
+            }
+            .sheet(item: $importRequest) { request in
+                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { items in
                     print("✅ 导入完成: \(items.count) 个文件")
                 })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
-            .sheet(item: $selectedFile) { file in
+            .vaultMediaPreview(item: $selectedFile) { file in
                 NavigationStack {
                     // 翻页容器：在多个文件之间左右滑动切换预览
-                    FilePagerView(files: filteredFiles, initialFile: file)
+                    FilePagerView(files: visible, initialFile: file)
                 }
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
+            .guestDeletionConfirmation($pendingOperation)
             .alert(
                 String(localized: "media.delete.title"),
                 isPresented: Binding(
@@ -92,119 +137,36 @@ struct FilesView: View {
                 presenting: fileToDelete
             ) { file in
                 Button(String(localized: "common.delete"), role: .destructive) {
-                    deleteFile(file)
+                    pendingOperation = GuestDeletion(ids: [file.id])
                 }
                 Button(String(localized: "common.cancel"), role: .cancel) {}
             } message: { _ in
-                Text(String(localized: "media.delete.confirmation"))
+                Text(GuestDeletion.message(String(localized: "media.delete.confirmation")))
             }
-            .alert(
-                String(localized: "common.error"),
-                isPresented: Binding(
-                    get: { deleteErrorMessage != nil },
-                    set: { if !$0 { deleteErrorMessage = nil } }
-                )
-            ) {
-                Button(String(localized: "common.ok"), role: .cancel) {}
-            } message: {
-                Text(deleteErrorMessage ?? "")
+            .onChange(of: search.text) { _, _ in
+                if search.query.isEmpty { search.acrossFolders = true }
+                search.lastMove = nil
             }
-            .task {
-                cleanupInvalidFiles()
-            }
+            .onChange(of: canAccess) { _, active in if !active { resetSession() } }
+            .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in resetSession() }
         }
+        .tint(.vaultAccent)
     }
 
-    // MARK: - Cleanup
-
-    /// 清理失效的文件记录
-    private func cleanupInvalidFiles() {
-        let storage = FileStorageService.shared
-        var removedCount = 0
-
-        for file in files {
-            if !storage.fileExists(path: file.encryptedPath) {
-                modelContext.delete(file)
-                removedCount += 1
-            }
-        }
-
-        if removedCount > 0 {
-            do {
-                try modelContext.save()
-                print("🗑️ 已清理 \(removedCount) 条失效的文件记录")
-            } catch {
-                print("❌ 清理失效记录失败: \(error)")
-            }
-        }
-    }
-
-    // MARK: - Empty State
-
-    private var emptyStateView: some View {
-        VStack(spacing: 24) {
-            // 渐变图标
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [.green.opacity(0.2), .teal.opacity(0.2)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 140, height: 140)
-
-                Image(systemName: "doc.text.fill")
-                .accessibilityHidden(true)
-                    .font(.system(size: 60))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.green, .teal],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            }
-
-            VStack(spacing: 8) {
-                Text(String(localized: "files.empty.title"))
-                    .font(.title2)
-                    .fontWeight(.bold)
-
-                Text(String(localized: "files.empty.subtitle"))
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-
-            Button {
-                showImportView = true
-            } label: {
-                Label(String(localized: "files.import.start"), systemImage: "doc.badge.plus")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 16)
-                    .background(
-                        LinearGradient(
-                            colors: [.green, .teal],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .cornerRadius(16)
-                    .shadow(color: .green.opacity(0.3), radius: 10, x: 0, y: 5)
-            }
-            .padding(.top, 8)
-        }
+    private func resetSession() {
+        search = MediaNameSearch()
+        exportScope = nil
+        importRequest = nil
+        selectedFile = nil
+        fileToDelete = nil
     }
 
     // MARK: - File List
 
-    private var fileListView: some View {
+    private func fileListView(_ files: [MediaItem], paths: [UUID: String]) -> some View {
         List {
-            ForEach(filteredFiles) { file in
-                FileRowView(file: file)
+            ForEach(files) { file in
+                FileRowView(file: file, location: search.location(for: file.folderID, paths: paths))
                     .contentShape(Rectangle())
                     .onTapGesture {
                         selectedFile = file
@@ -212,12 +174,17 @@ struct FilesView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { selectedFile = file }
+                    .contextMenu {
+                        folders.moveAction(for: file)
+                        folders.assignAction(for: [file.id])
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             fileToDelete = file
                         } label: {
                             Label(String(localized: "common.delete"), systemImage: "trash")
                         }
+                        folders.moveAction(for: file)
                     }
             }
         }
@@ -226,48 +193,13 @@ struct FilesView: View {
             .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Computed Properties
-
-    private var filteredFiles: [MediaItem] {
-        if searchText.isEmpty {
-            return files
-        }
-        return files.filter { file in
-            file.fileName.localizedCaseInsensitiveContains(searchText)
-        }
-    }
-
-    // MARK: - Methods
-
-    private func deleteFile(_ file: MediaItem) {
-        let encryptedPath = file.encryptedPath
-
-        // 先提交数据库删除，成功后再删文件，
-        // 避免 save 失败时留下指向已删除文件的记录
-        modelContext.delete(file)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            deleteErrorMessage = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            return
-        }
-
-        do {
-            try FileStorageService.shared.deleteFile(path: encryptedPath)
-        } catch {
-            // 记录已删除，文件删除失败只会残留无引用的加密文件
-            print("⚠️ 加密文件删除失败: \(error)")
-        }
-    }
 }
 
 // MARK: - File Row View
 
 struct FileRowView: View {
     let file: MediaItem
+    var location: String? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -283,7 +215,16 @@ struct FileRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(file.fileName)
                     .font(.headline)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+
+                if let location {
+                    Label(location, systemImage: "folder")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                }
 
                 HStack(spacing: 12) {
                     Text(file.fileExtension.uppercased())
@@ -401,7 +342,5 @@ struct FilePagerView: View {
 // MARK: - Preview
 
 #Preview {
-    FilesView()
-        .modelContainer(for: MediaItem.self, inMemory: true)
-        .environmentObject(AuthenticationViewModel())
+    FilesView().vaultPreviewEnvironment()
 }

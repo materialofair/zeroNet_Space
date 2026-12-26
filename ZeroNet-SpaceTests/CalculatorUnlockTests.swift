@@ -75,6 +75,22 @@ struct CalculatorUnlockTests {
     }
 
     @Test
+    func ordinaryArithmeticDoesNotRequestUnlock() throws {
+        let keychain = KeychainService(service: "calculator-unlock-test-" + UUID().uuidString)
+        defer { keychain.clearAllKeychainData() }
+        try keychain.savePassword("123456")
+        let calculator = CalculatorViewModel(keychainService: keychain)
+        for digit in 1...3 { calculator.numberPressed(digit) }
+        calculator.operationPressed(.add)
+        for digit in 4...6 { calculator.numberPressed(digit) }
+        calculator.equalsPressed()
+        #expect(!calculator.shouldUnlock)
+        #expect(calculator.state.displayValue == "579")
+        enter("123456", into: calculator)
+        #expect(calculator.shouldUnlock)
+    }
+
+    @Test
     func decimalOwnerPasswordUnlocksWithoutDisguiseCopy() throws {
         let keychain = KeychainService(service: "calculator-unlock-test-" + UUID().uuidString)
         defer { keychain.clearAllKeychainData() }

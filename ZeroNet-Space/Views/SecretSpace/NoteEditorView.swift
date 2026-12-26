@@ -19,6 +19,14 @@ struct NoteEditorView: View {
     @State private var photoActions = false
     @State private var fullPhoto: DiaryDocument.Photo?
     @State private var moving: UUID?
+    @State private var freeShare: DiaryFileShare?
+    @State private var pendingPDFGeneration: UUID?
+
+    private struct DiaryFileShare: Identifiable {
+        let id = UUID()
+        let document: DiaryDocument
+        let generation: UUID
+    }
 
     init(document: DiaryDocument, editing: Bool = false, legacy: Bool = false, legacyDraft: Bool = false,
          expectedModifiedAt: Date? = nil, sourceRecoveryID: UUID? = nil) {
@@ -71,7 +79,7 @@ struct NoteEditorView: View {
                 if model.editing { editingToolbar }
             }
         }
-        .modifier(DiaryPrivateInput())
+        .modifier(VaultPrivateInput())
         .background(scheme == .dark ? Color(uiColor: .systemBackground) : Color(red: 1, green: 0.99, blue: 0.97))
         .navigationBarTitleDisplayMode(.inline)
         .background(DiaryBackGesture(canLeave: {
@@ -80,15 +88,29 @@ struct NoteEditorView: View {
             return model.flush()
         }, onBack: { dismiss() }).frame(width: 0, height: 0))
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    guard model.authorized else { return }
-                    model.text.hideKeyboard()
-                    pdf.start(model.snapshot())
-                } label: { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel(String(localized: "diary.pdf.export"))
-                    .accessibilityIdentifier("diary.exportPDF")
+            if guest.canShare {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button {
+                            exportDiary(asPDF: false)
+                        } label: {
+                            Label(String(localized: "diary.exportFiles"), systemImage: "doc.on.doc")
+                        }
+                        .accessibilityIdentifier("diary.exportFiles")
+                        if guest.isOwnerMode || settings.isVIP {
+                            Button {
+                                exportDiary(asPDF: true)
+                            } label: {
+                                Label(String(localized: "diary.pdf.export") + (settings.isVIP ? "" : " · VIP"),
+                                      systemImage: "doc.richtext")
+                            }
+                            .accessibilityIdentifier("diary.exportPDF")
+                        }
+                    } label: { Image(systemName: "square.and.arrow.up") }
+                    .accessibilityLabel(String(localized: "common.share"))
+                    .accessibilityIdentifier("diary.share")
                     .disabled(model.importing || model.revoked || pdf.generating)
+                }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: model.editing ? "common.done" : "diary.edit")) {
@@ -99,18 +121,33 @@ struct NoteEditorView: View {
             }
         }
         .sheet(isPresented: $picker) {
-            DiaryPhotoPicker(limit: max(1, 20 - model.snapshot().photoCount)) { results in
-                picker = false
-                if results.isEmpty, model.authorized {
-                    model.text.view?.selectedRange = insertion
-                    model.text.view?.becomeFirstResponder()
+            if guest.canImport {
+                DiaryPhotoPicker(limit: max(1, 20 - model.snapshot().photoCount)) { results in
+                    picker = false
+                    if results.isEmpty, model.authorized {
+                        model.text.view?.selectedRange = insertion
+                        model.text.view?.becomeFirstResponder()
+                    }
+                    model.beginImport(results, at: insertion)
                 }
-                model.beginImport(results, at: insertion)
             }
         }
-        .sheet(isPresented: $pdf.needsVIP) { DiaryPDFVIPView() }
+        .sheet(isPresented: $pdf.needsVIP, onDismiss: resumePDF) {
+            if guest.isOwnerMode {
+                VIPPurchaseView(reason: .diary) {
+                    guard model.authorized, settings.isVIP else { return }
+                    pendingPDFGeneration = authentication.presentationGeneration
+                }
+            }
+        }
         .sheet(item: $pdf.share) { item in
-            DiaryPDFShareSheet(item: item, isAllowed: { pdf.canShare(item) }, finished: { pdf.cancel() })
+            DiaryPDFShareSheet(makeProviders: { [DiaryPDFShareSheet.provider(for: item)] },
+                               isAllowed: { pdf.canShare(item) }, finished: { pdf.cancel() })
+        }
+        .sheet(item: $freeShare) { item in
+            DiaryPDFShareSheet(makeProviders: { DiaryPDFShareSheet.fileProviders(for: item.document) },
+                               isAllowed: { guest.canShare && model.authorized && authentication.canPresentSensitiveResult(item.generation) },
+                               finished: { if $freeShare.wrappedValue?.id == item.id { freeShare = nil } })
         }
         .fullScreenCover(item: $fullPhoto) { photo in
             DiaryFullPhotoView(photo: photo)
@@ -127,7 +164,7 @@ struct NoteEditorView: View {
         }
         .alert(String(localized: "common.error"), isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
             if model.conflicted { Button(String(localized: "diary.saveCopy")) { _ = model.saveAsCopy() } }
-            if model.canRetryImport { Button(String(localized: "diary.retry")) { model.retryImport() } }
+            if guest.canImport && model.canRetryImport { Button(String(localized: "diary.retry")) { model.retryImport() } }
             Button(String(localized: "common.ok"), role: .cancel) { model.error = nil }
         } message: { Text(model.error ?? "") }
         .onAppear {
@@ -135,30 +172,51 @@ struct NoteEditorView: View {
             pdf.configure(session: authentication, isVIP: { AppSettings.shared.isVIP })
         }
         .onChange(of: pdf.error) { _, error in if let error { model.error = error } }
-        .onChange(of: settings.hasUnlockedUnlimited) { _, value in if !value { pdf.cancel() } }
+        .onChange(of: settings.hasUnlockedUnlimited) { _, value in
+            if !value { pendingPDFGeneration = nil; pdf.cancel() }
+        }
         .onChange(of: model.document.title) { _, _ in model.changed() }
-        .onChange(of: guest.currentMode) { _, mode in
-            if mode != .owner {
+        .onChange(of: guest.currentMode) { _, _ in
+            if !guest.hasLibraryAccess {
                 picker = false; photoActions = false; fullPhoto = nil; selectedPhoto = nil; moving = nil
-                model.revoke()
+                freeShare = nil; pendingPDFGeneration = nil; model.revoke()
                 pdf.cancel()
             }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 _ = model.flush(explicitCommit: false)
-                if pdf.share == nil { pdf.cancel() }
+                if pdf.share == nil && !pdf.needsVIP { pdf.cancel() }
             }
         }
         .onDisappear {
             _ = model.flush(explicitCommit: false); model.cancelImport()
-            if pdf.share == nil { pdf.cancel() }
+            if pdf.share == nil && !pdf.needsVIP { pdf.cancel() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
             picker = false; photoActions = false; fullPhoto = nil; selectedPhoto = nil; moving = nil
-            model.revoke()
+            freeShare = nil; pendingPDFGeneration = nil; model.revoke()
             pdf.cancel()
         }
+    }
+
+    private func exportDiary(asPDF: Bool) {
+        guard guest.canShare, model.authorized, !model.importing, !pdf.generating else { return }
+        model.text.hideKeyboard()
+        let snapshot = model.snapshot()
+        guard !snapshot.isEmpty else { model.error = String(localized: "diary.exportEmpty"); return }
+        if asPDF {
+            guard settings.isVIP || guest.isOwnerMode else { return }
+            pdf.start(snapshot)
+        }
+        else { freeShare = DiaryFileShare(document: snapshot, generation: authentication.presentationGeneration) }
+    }
+
+    private func resumePDF() {
+        guard let generation = pendingPDFGeneration else { return }
+        pendingPDFGeneration = nil
+        guard authentication.canPresentSensitiveResult(generation), settings.isVIP else { return }
+        exportDiary(asPDF: true)
     }
 
     private var heading: some View {
@@ -179,7 +237,7 @@ struct NoteEditorView: View {
 
     private var editingToolbar: some View {
         DiaryFormattingBar(text: model.text, status: model.status, addPhotos: {
-            guard model.snapshot().photoCount < 20 else { return }
+            guard guest.canImport, model.snapshot().photoCount < 20 else { return }
             insertion = model.text.selection
             model.text.hideKeyboard(); picker = true
         }, importing: model.importing)
@@ -187,7 +245,7 @@ struct NoteEditorView: View {
 
 }
 
-private struct DiaryFullPhotoView: View {
+struct DiaryFullPhotoView: View {
     let photo: DiaryDocument.Photo
     @Environment(\.dismiss) private var dismiss
     @State private var revoked = false
@@ -210,7 +268,7 @@ private struct DiaryFullPhotoView: View {
     }
 }
 
-private struct DiaryPrivateInput: ViewModifier {
+struct VaultPrivateInput: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if #available(iOS 18.0, *) { content.writingToolsBehavior(.disabled) }
         else { content }

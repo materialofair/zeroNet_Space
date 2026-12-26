@@ -1,3 +1,4 @@
+import StoreKitTest
 import XCTest
 import UIKit
 
@@ -51,8 +52,8 @@ final class DuoAdaptiveUITests: XCTestCase {
         let add = app.navigationBars.buttons["Add"].firstMatch
         if done.exists && done.isHittable { XCTAssertTrue(done.isEnabled); done.tap() }
         else { XCTAssertTrue(add.isEnabled && add.isHittable); add.tap() }
-        XCTAssertTrue(app.alerts.buttons["OK"].waitForExistence(timeout: 20), app.debugDescription)
-        app.alerts.buttons["OK"].tap()
+        XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["import.done"].tap()
         XCTAssertTrue(app.buttons["Select"].waitForExistence(timeout: 10)); capture(app, "photos-imported")
     }
     @MainActor func testBrowseDraftAndRotation() {
@@ -186,8 +187,8 @@ final class DuoAdaptiveUITests: XCTestCase {
             XCTAssertTrue(file.waitForExistence(timeout: 5), app.debugDescription); file.tap()
             let open = app.buttons["Open"].firstMatch
             if open.exists && open.isHittable { open.tap() }
-            XCTAssertTrue(app.alerts.buttons["OK"].waitForExistence(timeout: 15), app.debugDescription)
-            app.alerts.buttons["OK"].tap()
+            XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 15), app.debugDescription)
+            app.buttons["import.done"].tap()
         }
         XCTAssertTrue(row.waitForExistence(timeout: 5)); row.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "FICTIONAL TEST FILE")).firstMatch.waitForExistence(timeout: 5), app.debugDescription)
@@ -258,8 +259,8 @@ final class DuoAdaptiveUITests: XCTestCase {
         XCTAssertTrue(file.waitForExistence(timeout: 8), app.debugDescription); file.tap()
         let open = app.buttons["Open"].firstMatch
         if open.exists && open.isHittable { open.tap() }
-        XCTAssertTrue(app.alerts.buttons["OK"].waitForExistence(timeout: 20), app.debugDescription)
-        app.alerts.buttons["OK"].tap()
+        XCTAssertTrue(app.buttons["import.done"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["import.done"].tap()
     }
 
     @MainActor private func assertLockedWithoutPresentation(_ app: XCUIApplication, name: String) {
@@ -459,4 +460,220 @@ final class DuoAdaptiveUITests: XCTestCase {
         verifySwitcherFromNestedShare(app, name: "video")
     }
 
+}
+
+extension DuoAdaptiveUITests {
+    @MainActor func testFolderPaywallRetriesAndPendingPurchaseNeverGrantAccess() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
+        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires local StoreKit error simulation") }
+        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "DiaryProducts", withExtension: "storekit"))
+        let store = try SKTestSession(contentsOf: config)
+        store.disableDialogs = true
+        guard store.disableDialogs else { return XCTFail("Local StoreKit session required") }
+        store.clearTransactions()
+        defer { store.resetToDefaultState(); store.clearTransactions() }
+        try await store.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .loadProducts)
+        let app = login()
+        category("Photos", 0, app)
+        let open = app.buttons["folders.open.photo"]
+        XCTAssertTrue(open.waitForExistence(timeout: 6))
+        open.tap()
+        let retry = app.buttons["vip.retry"]
+        let error = app.staticTexts["vip.error"]
+        let buy = app.buttons["vip.purchase"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 12), app.debugDescription)
+        XCTAssertFalse(buy.exists)
+        XCTAssertEqual(error.label, "Failed to load products")
+        capture(app, "product-retry")
+        try await store.setSimulatedError(nil, forAPI: .loadProducts)
+        retry.tap()
+        XCTAssertTrue(buy.waitForExistence(timeout: 12))
+        try await store.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .appStoreSync)
+        app.buttons["vip.restore"].tap()
+        XCTAssertTrue(error.wait(for: \.label, toEqual: "Failed to restore purchases", timeout: 12))
+        try await store.setSimulatedError(nil, forAPI: .appStoreSync)
+        try await store.setSimulatedError(.generic(.unknown), forAPI: .purchase)
+        buy.tap()
+        XCTAssertTrue(error.wait(for: \.label, toEqual: "Purchase failed", timeout: 12))
+        try await store.setSimulatedError(nil, forAPI: .purchase)
+        store.askToBuyEnabled = true
+        buy.tap()
+        XCTAssertTrue(error.wait(for: \.label, toEqual: "Purchase pending approval", timeout: 12))
+        XCTAssertFalse(buy.isEnabled)
+        XCTAssertTrue(app.buttons["vip.restore"].isEnabled)
+        capture(app, "purchase-pending")
+        app.buttons["vip.close"].tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["folders.create"].exists)
+        open.tap()
+        XCTAssertTrue(app.buttons["vip.restore"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["folders.create"].exists)
+    }
+
+    /// Fixture directory contains a synthetic PDF, MP4, M4A, an empty PDF and a damaged PDF.
+    @MainActor func testMixedFileImportRetryAndFreeAudioShare() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
+        let app = login()
+        category("Photos", 0, app)
+        let entry = app.buttons["library.pickFiles"].firstMatch
+        if entry.exists {
+            entry.tap()
+        } else {
+            app.buttons["Import Media"].firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "From Files")).firstMatch.tap()
+        }
+        func item(_ name: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        }
+        let browse = app.buttons["Browse"].firstMatch
+        if browse.waitForExistence(timeout: 15), browse.isHittable { browse.tap() }
+        let local = item("On My iPhone")
+        if local.waitForExistence(timeout: 7), local.isHittable { local.tap() }
+        let folder = item("P0Batch")
+        if folder.waitForExistence(timeout: 4) { folder.tap() }
+        let receipt = item("Receipt-SP7513")
+        XCTAssertTrue(receipt.waitForExistence(timeout: 6), app.debugDescription)
+        for file in [receipt, item("Clip-SP7513"), item("Tone-SP7513"), item("Damaged"), item("Empty")] {
+            XCTAssertTrue(file.waitForExistence(timeout: 5), app.debugDescription)
+            file.tap()
+        }
+        capture(app, "mixed-file-picker")
+        let open = app.buttons["Open"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 5), app.debugDescription)
+        open.tap()
+        let result = app.staticTexts["import.result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 25), app.debugDescription)
+        XCTAssertTrue(result.label.contains("3"), result.label)
+        for type in ["document", "video", "audio"] {
+            XCTAssertTrue(app.buttons["import.destination." + type].exists)
+        }
+        capture(app, "mixed-success")
+        let inventory = app.staticTexts["import.inventory"]
+        let used = inventory.label
+        let failure = app.staticTexts["import.failures"]
+        let lastFailure = app.buttons["import.pick.1"]
+        for _ in 0..<3 where !lastFailure.isHittable { app.swipeUp() }
+        XCTAssertTrue(failure.label.contains("2"), app.debugDescription)
+        let descriptions = [app.buttons["import.pick.0"].label, lastFailure.label]
+        XCTAssertTrue(descriptions.contains { $0.contains("Damaged.pdf") && $0.contains("Unable to open this PDF") })
+        XCTAssertTrue(descriptions.contains { $0.contains("Empty.pdf") && $0.contains("This file is empty") })
+        capture(app, "mixed-failed")
+        let retry = app.buttons["import.confirm"]
+        XCTAssertTrue(retry.exists)
+        retry.tap()
+        XCTAssertTrue(failure.waitForExistence(timeout: 8))
+        let audio = app.buttons["import.destination.audio"]
+        for _ in 0..<3 where !audio.isHittable { app.swipeDown() }
+        XCTAssertTrue(result.label.contains("3"))
+        XCTAssertEqual(inventory.label, used, "Retry must not duplicate the three successful imports")
+        audio.tap()
+        let title = app.staticTexts["Tone-SP7513"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 12), app.debugDescription)
+        let share = app.buttons["audio.share"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 8))
+        share.tap()
+        let close = app.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 12), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
+        capture(app, "free-audio-share")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
+        app.buttons["audio.batchExport"].tap()
+        let confirm = app.buttons["batchExport.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+        XCTAssertFalse(confirm.isEnabled)
+        XCTAssertTrue(app.buttons["batchExport.item.audio"].firstMatch.exists)
+        for type in ["photo", "video", "document"] { XCTAssertFalse(app.buttons["batchExport.item." + type].firstMatch.exists) }
+        app.buttons["Select All"].tap()
+        XCTAssertTrue(confirm.isEnabled)
+        confirm.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 12), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
+        capture(app, "free-batch-audio-share")
+        close.tap()
+    }
+}
+
+extension DuoAdaptiveUITests {
+    /// Run after the mixed-file test. Owner explicitly opts into cross-library selection.
+    @MainActor func testOwnerChoosesMediaAcrossLibrariesInSettings() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
+        let app = login()
+        category("Settings", 4, app)
+        let inventory = app.descendants(matching: .any)["settings.inventory"].firstMatch
+        XCTAssertTrue(inventory.waitForExistence(timeout: 6), app.debugDescription)
+        let buy = app.buttons["settings.vip"].firstMatch
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        capture(app, "settings-inventory")
+        buy.tap()
+        XCTAssertTrue(app.buttons["vip.restore"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["vip.title"].exists)
+        app.buttons["vip.close"].tap()
+        XCTAssertTrue(app.buttons["vip.close"].waitForNonExistence(timeout: 8))
+        let open = app.buttons["settings.exportAll"]
+        for _ in 0..<4 where !open.isHittable { app.swipeUp() }
+        XCTAssertTrue(open.isHittable, app.debugDescription)
+        open.tap()
+        let confirm = app.buttons["batchExport.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+        XCTAssertFalse(confirm.isEnabled)
+        for type in ["audio", "video", "document"] {
+            XCTAssertTrue(app.buttons["batchExport.item." + type].firstMatch.exists, app.debugDescription)
+        }
+        capture(app, "settings-all-libraries")
+        app.buttons["Select All"].tap()
+        XCTAssertTrue(confirm.isEnabled)
+        confirm.tap()
+        let close = app.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
+        capture(app, "mixed-free-share")
+        close.tap()
+    }
+}
+
+extension DuoAdaptiveUITests {
+    /// The demo simulator contains only generated color cards and synthetic files.
+    @MainActor func testFreePhotoRetrievalExcludesOtherMedia() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Demo-P0-Duo")
+        let app = login()
+        category("Photos", 0, app)
+        let entry = app.buttons["library.pickPhotos"].firstMatch
+        if entry.exists {
+            entry.tap()
+        } else {
+            app.buttons["Import Media"].firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "From Photos")).firstMatch.tap()
+        }
+        let grid = app.images.matching(identifier: "PXGGridLayout-Info")
+        XCTAssertTrue(grid.element(boundBy: 1).waitForExistence(timeout: 15))
+        for i in 0..<2 {
+            grid.element(boundBy: i).coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+        }
+        let done = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add", "Done", "添加", "完成"])).firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 6))
+        done.tap()
+        let destination = app.buttons["import.destination.photo"]
+        XCTAssertTrue(destination.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["import.result"].label.contains("2"))
+        destination.tap()
+        let export = app.buttons["Export"].firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout: 10))
+        export.tap()
+        let confirm = app.buttons["batchExport.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+        XCTAssertFalse(confirm.isEnabled)
+        XCTAssertGreaterThanOrEqual(app.buttons.matching(identifier: "batchExport.item.photo").count, 2)
+        for type in ["audio", "video", "document"] {
+            XCTAssertFalse(app.buttons["batchExport.item." + type].firstMatch.exists)
+        }
+        app.buttons["Select All"].tap()
+        capture(app, "photo-scope")
+        confirm.tap()
+        let close = app.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["vip.title"].exists)
+        capture(app, "photo-free-share")
+        close.tap()
+    }
 }
