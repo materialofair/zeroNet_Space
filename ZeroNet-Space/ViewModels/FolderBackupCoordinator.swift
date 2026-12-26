@@ -111,9 +111,10 @@ final class FolderBackupCoordinator: ObservableObject {
                     let loaded = try await service.settings()
                     if self.token == id { self.report = FolderBackupReport(loaded) }
                 }
-                let plan = try await service.run(forceCheck: manual) { state in
+                let update = BackupProgress.forDisplay { state in
                     if self.token == id { self.progress = state }
                 }
+                let plan = try await service.run(forceCheck: manual, progress: update)
                 _ = try library.key()
                 if self.token == id { self.report = FolderBackupReport(plan) }
             } catch {

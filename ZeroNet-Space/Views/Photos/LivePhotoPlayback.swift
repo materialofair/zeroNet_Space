@@ -26,7 +26,7 @@ nonisolated final class LivePhotoFiles: Sendable {
             guard let count = try package.resourceValues(forKeys: [.fileSizeKey]).fileSize,
                   count == size
             else { throw LivePhotoPair.Problem.incomplete }
-            var used = Set<String>()
+            var used = ExportService.Names()
             let result = try LivePhotoPair.extract(package, named: "Live", in: directory, used: &used)
             if password != nil { try files.removeItem(at: package) }
             folder = directory

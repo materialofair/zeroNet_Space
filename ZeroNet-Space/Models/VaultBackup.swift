@@ -120,4 +120,22 @@ nonisolated struct BackupProgress: Sendable {
     let completed: Int
     let total: Int
     var fraction: Double { Double(completed) / Double(max(total, 1)) }
+
+    /// Preserve every service checkpoint for cancellation and session checks.
+    /// Only coalesce UI changes, always publishing phase boundaries and completion.
+    @MainActor static func forDisplay(
+        now: @escaping () -> ContinuousClock.Instant = { .now },
+        _ receive: @escaping OwnerLibrary.Progress
+    ) -> OwnerLibrary.Progress {
+        var phase: Phase?
+        var nextRefresh = now()
+        return { state in
+            let instant = now()
+            guard state.completed == 0 || state.completed >= state.total ||
+                    phase != state.phase || instant >= nextRefresh else { return }
+            phase = state.phase
+            nextRefresh = instant.advanced(by: .milliseconds(100))
+            receive(state)
+        }
+    }
 }

@@ -72,7 +72,7 @@ extension OwnerLibrary {
 /// across both original attachments and media without following archive paths.
 private actor OriginalWriter {
     let directory: URL
-    private var used = Set<String>()
+    private var used = ExportService.Names()
     private(set) var urls = [URL]()
 
     init(directory: URL) { self.directory = directory }

@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-hpHfqjCornrIs5aPaGWuq2PcoCXliJbHxRzBApMJqMg=' 'sha256-5Ereb4Aq+iVaX66k+qtcUCbg57SDDP5dY6TEcQCW54M=' 'sha256-O+IdAOilu5XLqz6oInvzZZQkaQsI9DBYALbp2TNTvqY='; style-src 'sha256-v1+jAFbaGps/heEsmWq6wWUHdQ8kmemwwrL+SrhOmhM='; img-src blob: data:; media-src blob:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-vdH/0D+8Xe5sKXXeDDOBt/kp5gXeyejYKqvX98qHG+4=' 'sha256-5Ereb4Aq+iVaX66k+qtcUCbg57SDDP5dY6TEcQCW54M=' 'sha256-O+IdAOilu5XLqz6oInvzZZQkaQsI9DBYALbp2TNTvqY='; style-src 'sha256-v1+jAFbaGps/heEsmWq6wWUHdQ8kmemwwrL+SrhOmhM='; img-src blob: data:; media-src blob:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -464,12 +464,27 @@ const PocketArchive = (() => {
         check(signal)
         function reader(start = 21, ordinal = 0) {
             let cursor = start
+            // Coalesce short sequential reads of encrypted bytes during the
+            // initial scan. A later extraction always starts a fresh reader.
+            const sequential = ordinal === 0
+            const windowSize = 256 * 1024
+            let windowStart = 0, buffered = new Uint8Array()
             async function take(n, abort) {
                 check(signal)
                 check(abort)
                 valid(Number.isSafeInteger(n) && n >= 0 && cursor + n <= file.size)
-                const data = new Uint8Array(await file.slice(cursor, cursor + n).arrayBuffer())
-                valid(data.length === n)
+                const end = cursor + n
+                if (cursor < windowStart || end > windowStart + buffered.length) {
+                    const readEnd = sequential && ordinal > 0 && n < windowSize
+                        ? Math.min(file.size, cursor + windowSize) : end
+                    const bytes = await file.slice(cursor, readEnd).arrayBuffer()
+                    check(signal)
+                    check(abort)
+                    valid(bytes.byteLength === readEnd - cursor)
+                    windowStart = cursor
+                    buffered = new Uint8Array(bytes)
+                }
+                const data = buffered.subarray(cursor - windowStart, end - windowStart)
                 cursor += n
                 return data
             }

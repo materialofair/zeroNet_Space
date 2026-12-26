@@ -120,7 +120,7 @@ nonisolated struct LivePhotoPair: Sendable {
     /// The caller owns the private staging directory. No path or file extension
     /// from a backup is trusted as a resource type. Both files keep the same stem.
     static func extract(_ package: URL, named name: String, in directory: URL,
-                        used: inout Set<String>, cancelled: () -> Bool = { false }) throws -> (photo: URL, movie: URL) {
+                        used: inout ExportService.Names, cancelled: () -> Bool = { false }) throws -> (photo: URL, movie: URL) {
         let size = try fileSize(package)
         let input = try FileHandle(forReadingFrom: package)
         defer { try? input.close() }
@@ -136,7 +136,7 @@ nonisolated struct LivePhotoPair: Sendable {
             try Task.checkCancellation()
             photo = try ExportService.destination(named: name + "." + ext, in: directory, used: &used)
             movie = photo.deletingPathExtension().appendingPathExtension("mov")
-        } while files.fileExists(atPath: movie.path) || !used.insert(movie.lastPathComponent.lowercased()).inserted
+        } while files.fileExists(atPath: movie.path) || !used.reserve(movie.lastPathComponent)
         try image.write(to: photo, options: [.withoutOverwriting, .completeFileProtection])
         var keep = false
         var created = false

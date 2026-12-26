@@ -9,12 +9,13 @@ struct BackupFilter {
     private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     var active: Bool { module != nil || !query.isEmpty }
 
-    func matches(in backup: VerifiedBackup, eligible: Set<UUID>) -> [VaultEntry] {
+    func matches(in backup: VerifiedBackup, eligible: Set<UUID>? = nil) -> [VaultEntry] {
         matches(in: backup.manifest, titles: backup.diaryTitles, eligible: eligible)
     }
 
-    func matches(in manifest: BackupManifest, titles: [UUID: String], eligible: Set<UUID>) -> [VaultEntry] {
+    func matches(in manifest: BackupManifest, titles: [UUID: String], eligible: Set<UUID>?) -> [VaultEntry] {
         let query = query
+        if eligible == nil, module == nil, query.isEmpty { return manifest.entries }
         var folders = Set<UUID>()
         if !query.isEmpty {
             let all = manifest.folders
@@ -27,7 +28,7 @@ struct BackupFilter {
             }
         }
         return manifest.entries.filter { entry in
-            guard eligible.contains(entry.id), module == nil || entry.kind == module?.rawValue else { return false }
+            guard eligible?.contains(entry.id) != false, module == nil || entry.kind == module?.rawValue else { return false }
             return query.isEmpty || entry.folderID.map(folders.contains) == true ||
                 (titles[entry.id] ?? entry.filename).localizedStandardContains(query)
         }
@@ -66,6 +67,18 @@ struct BackupAvailability {
 }
 
 extension OwnerLibrary {
+    /// Only the review screen can fall back to read-only access. Restore and
+    /// synchronization still require a successful comparison at commit time.
+    func restoreOptions(for verified: VerifiedBackup) throws -> BackupAvailability? {
+        do {
+            return try availability(for: verified)
+        } catch {
+            _ = try key()
+            guard !verified.manifest.entries.isEmpty else { throw error }
+            return nil
+        }
+    }
+
     func availability(for backup: VerifiedBackup) throws -> BackupAvailability {
         let reader = try writer()
         let current = try VaultInventory(reader).manifest

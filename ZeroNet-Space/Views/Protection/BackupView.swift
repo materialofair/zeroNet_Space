@@ -71,7 +71,7 @@ struct BackupView: View {
     }
 
     var body: some View {
-        let results = matchingEntries()
+        let results = work == nil ? matchingEntries() : []
         Form {
             if saved || restored != nil {
                 completion
@@ -123,6 +123,13 @@ struct BackupView: View {
                     }
                 } else if let availability {
                     review(preview, availability: availability, results: results)
+                } else {
+                    Section {
+                        Text(String(localized: "versions.unavailable"))
+                            .accessibilityIdentifier("backup.readOnly")
+                        browseOriginals
+                        Button(String(localized: "backup.choose")) { clear(); choosing = true }
+                    }
                 }
             } else {
                 setup
@@ -430,18 +437,22 @@ struct BackupView: View {
         }
     }
 
+    private var browseOriginals: some View {
+        Button {
+            field = nil
+            browsing = true
+        } label: {
+            Label(String(localized: "originals.browse"), systemImage: "folder.badge.magnifyingglass")
+                .font(.body.weight(.medium))
+        }
+        .accessibilityIdentifier("originals.browse")
+    }
+
     @ViewBuilder private func review(_ backup: VerifiedBackup, availability: BackupAvailability, results: [VaultEntry]) -> some View {
         let available = availability.eligible
         Section {
             if !backup.manifest.entries.isEmpty {
-                Button {
-                    field = nil
-                    browsing = true
-                } label: {
-                    Label(String(localized: "originals.browse"), systemImage: "folder.badge.magnifyingglass")
-                        .font(.body.weight(.medium))
-                }
-                .accessibilityIdentifier("originals.browse")
+                browseOriginals
             }
             if availability.localDifferences > 0 {
                 Label(String(format: String(localized: "backup.changes"), availability.localDifferences),
@@ -523,8 +534,8 @@ struct BackupView: View {
     private func create() {
         guard let login = auth.sessionLoginPassword, login != password else { return }
         let secret = password, items = sharedItems
-        run { library, token in
-            let (url, result) = try await library.makeBackup(password: secret, sharing: items) { update($0, token) }
+        run { library, token, update in
+            let (url, result) = try await library.makeBackup(password: secret, sharing: items, progress: update)
             guard request == token, !Task.isCancelled else { BackupStorage.discard(url); return }
             output = url
             preview = result
@@ -536,12 +547,12 @@ struct BackupView: View {
     private func verify() {
         guard let input else { return }
         let secret = password
-        run { library, token in
-            let result = try await library.verifyBackup(input, password: secret) { update($0, token) }
+        run { library, token, update in
+            let result = try await library.verifyBackup(input, password: secret, progress: update)
             guard request == token, !Task.isCancelled else { return }
-            let available = try library.availability(for: result)
+            let available = try library.restoreOptions(for: result)
             availability = available
-            selection = available.eligible
+            selection = available?.eligible ?? []
             preview = result
         }
     }
@@ -549,9 +560,9 @@ struct BackupView: View {
     private func restore() {
         guard let input, let preview else { return }
         let secret = password, chosen = selection
-        run { library, token in
+        run { library, token, update in
             let count = try await library.restoreBackup(input, password: secret, preview: preview,
-                                                        selected: chosen, progress: { update($0, token) })
+                                                        selected: chosen, progress: update)
             guard request == token else { return }
             clear()
             restored = chosen.isEmpty ? String(localized: "backup.restoredFolders") :
@@ -559,11 +570,7 @@ struct BackupView: View {
         }
     }
 
-    private func update(_ state: BackupProgress, _ token: UUID) {
-        if request == token { progress = state }
-    }
-
-    private func run(_ action: @escaping @MainActor (OwnerLibrary, UUID) async throws -> Void) {
+    private func run(_ action: @escaping @MainActor (OwnerLibrary, UUID, OwnerLibrary.Progress) async throws -> Void) {
         guard work == nil else { return }
         field = nil
         let token = UUID()
@@ -574,7 +581,10 @@ struct BackupView: View {
             defer { if token == request { work = nil } }
             do {
                 guard auth.canPresentSensitiveResult(generation) else { return }
-                try await action(OwnerLibrary(context: context, auth: auth), token)
+                let update = BackupProgress.forDisplay { state in
+                    if request == token { progress = state }
+                }
+                try await action(OwnerLibrary(context: context, auth: auth), token, update)
             } catch {
                 guard !Task.isCancelled, request == token, auth.canPresentSensitiveResult(generation) else { return }
                 if let issue = error as? BackupProblem { self.error = issue.localizedDescription }

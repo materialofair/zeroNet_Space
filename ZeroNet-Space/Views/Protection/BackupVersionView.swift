@@ -151,10 +151,9 @@ struct BackupVersionView: View {
             defer { copying = nil }
             do {
                 let library = try OwnerLibrary(context: context, auth: auth)
+                let update = BackupProgress.forDisplay { completed = $0.completed }
                 try await library.restoreBackup(input, password: password, preview: backup,
-                                                selected: [archived.id], copying: local, progress: {
-                    completed = $0.completed
-                })
+                                                selected: [archived.id], copying: local, progress: update)
                 guard !Task.isCancelled, auth.canPresentSensitiveResult(generation) else { return }
                 saved = true
                 didSave()

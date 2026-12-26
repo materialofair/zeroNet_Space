@@ -2,7 +2,8 @@
 // Requires Node 22+ and the synthetic attachments from BackupReaderTests.
 // Include BackupRetrievalTests in the same run to also check the 82-item backup.
 // xcrun xcresulttool export attachments --path tests.xcresult --output-path attachments
-// node scripts/test-backup-reader.cjs attachments
+// Pass a second attachment directory from BackupScaleTests for the 10,000-item case.
+// node scripts/test-backup-reader.cjs attachments [scale-attachments]
 const assert = require("node:assert/strict")
 const { createHash, webcrypto } = require("node:crypto")
 const { readFileSync } = require("node:fs")
@@ -15,10 +16,10 @@ assert(directory, "Supply a directory of exported XCTest attachments")
 const records = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
 const record = records.find(item => item.testIdentifier === "BackupReaderTests/testPortableReaderFixture()")
 assert(record, "Run BackupReaderTests/testPortableReaderFixture first")
-function fixture(name, source = record) {
+function fixture(name, source = record, folder = directory) {
     const item = source.attachments.find(file => file.suggestedHumanReadableName.startsWith(name + "_"))
     assert(item && /^[A-F0-9-]+(?:\.\w+)?$/i.test(item.exportedFileName), "Missing fixture " + name)
-    return readFileSync(join(directory, item.exportedFileName))
+    return readFileSync(join(folder, item.exportedFileName))
 }
 
 const project = join(__dirname, "..")
@@ -141,10 +142,11 @@ async function check() {
     await assert.rejects(vault.extract(live))
     console.log("PASS  Reader CSP, Swift interoperability, rejection, lock, ZIP and folder exports (7 originals)")
 
+    const testArchivePassword = "SyntheticTrip2042"
     const overLimit = records.find(item => item.testIdentifier.startsWith("BackupRetrievalTests/testFreeOwnerCanReadAndExportAll82Originals"))
     if (overLimit) {
         const backup = new Blob([fixture("OverLimitFixture", overLimit)])
-        const large = await archive.open(backup, "SyntheticTrip2042", signal)
+        const large = await archive.open(backup, testArchivePassword, signal)
         assert.equal(large.entries.length, 82)
         const all = await output.downloadable(large, large.entries, signal, () => {})
         const contents = unpack(Buffer.from(await all.blob.arrayBuffer()))
@@ -157,6 +159,30 @@ async function check() {
         console.log("PASS  Read and export 82 originals from the same Swift backup without an import quota")
     } else {
         console.log("SKIP  Add BackupRetrievalTests for the 82-item fixture")
+    }
+    const scaleDirectory = process.argv[3] ?? directory
+    const scaleRecords = JSON.parse(readFileSync(join(scaleDirectory, "manifest.json"), "utf8"))
+    const scale = scaleRecords.find(item => item.testIdentifier.startsWith("BackupScaleTests/testVerifySearchAndExtract"))
+    if (scale) {
+        const blob = new Blob([fixture("ScaleFixture", scale, scaleDirectory)])
+        const slice = blob.slice.bind(blob)
+        let reads = 0
+        blob.slice = (...args) => { reads++; return slice(...args) }
+        const big = await archive.open(blob, testArchivePassword, signal)
+        assert.equal(big.entries.length, 10_000)
+        assert(output.large(big.entries))
+        const initialReads = reads
+        const [end] = await big.extract(big.entries.at(-1))
+        assert.equal(end.name, "Coast-10000.txt")
+        assert.deepEqual(Buffer.from(end.bytes), Buffer.from("Last train · 海岸 · 10000\n"))
+        assert(reads > initialReads, "Saving must reread the selected record")
+        const [first] = await big.extract(big.entries[0])
+        assert.deepEqual(Buffer.from(first.bytes), Buffer.from("Train ticket\n"))
+        big.close()
+        assert(initialReads < 20, "Small records needed " + initialReads + " file slices")
+        console.log("PASS  Verified 10,000 items in " + initialReads + " file slices and reread both ends")
+    } else if (process.argv[3]) {
+        assert.fail("Missing the requested 10,000-item Swift fixture")
     }
 }
 check().catch(error => { console.error(error.message); process.exitCode = 1 })

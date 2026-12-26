@@ -29,8 +29,6 @@ struct BackupBrowser: View {
 
     var body: some View {
         let items = backup.manifest.entries
-        let eligible = differingOnly ? Set(versions.keys) : Set(items.map(\.id))
-        let matches = filter.matches(in: backup, eligible: eligible)
         NavigationStack {
             Group {
                 if work != nil {
@@ -42,7 +40,8 @@ struct BackupBrowser: View {
                     }
                     .padding(30)
                 } else {
-                    results(matches)
+                    let eligible = differingOnly ? Set(versions.keys) : nil
+                    results(filter.matches(in: backup, eligible: eligible))
                 }
             }
             .navigationTitle(String(localized: "originals.title"))
@@ -241,9 +240,11 @@ struct BackupBrowser: View {
             defer { if token == request { work = nil } }
             do {
                 let library = try OwnerLibrary(context: context, auth: auth)
-                let result = try await library.retrieveBackup(input, password: password, preview: backup, selected: ids) {
+                let update = BackupProgress.forDisplay {
                     if token == request { completed = $0.completed }
                 }
+                let result = try await library.retrieveBackup(input, password: password, preview: backup,
+                                                              selected: ids, progress: update)
                 guard !Task.isCancelled, token == request, auth.canPresentSensitiveResult(generation) else {
                     result.discard()
                     return

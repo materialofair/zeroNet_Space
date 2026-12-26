@@ -103,7 +103,7 @@ final class LivePhotoPairTests: XCTestCase {
         try Data([2]).write(to: existing)
         var package = Data()
         try pair.write { package.append($0) }
-        var used = Set<String>()
+        var used = ExportService.Names()
         for data in [Data(), Data(package.prefix(10)), Data(package.dropLast()), package + Data([3]),
                      Data(package.prefix(8)) + Data(repeating: 255, count: 8) + Data(package.dropFirst(16))] {
             try data.write(to: url)

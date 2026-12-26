@@ -95,7 +95,7 @@ class ExportService {
                     at: directory, withIntermediateDirectories: true,
                     attributes: [.protectionKey: FileProtectionType.complete])
                 var exported: [URL] = []
-                var usedNames: Set<String> = []
+                var usedNames = Names()
                 for (index, source) in sources.enumerated() {
                     guard !progress.isCancelled else { throw ExportError.cancelled }
                     let input = source.url.resolvingSymlinksInPath()
@@ -148,9 +148,20 @@ class ExportService {
         }
     }
 
+    /// Reservations belong to one export directory. Remember the next suffix
+    /// so thousands of identically named originals do not rescan every sibling.
+    nonisolated struct Names {
+        private var reserved = Set<String>()
+        fileprivate var next = [String: Int]()
+
+        mutating func reserve(_ name: String) -> Bool {
+            reserved.insert(name.lowercased()).inserted
+        }
+    }
+
     /// The filename is display metadata, never a relative path.
     nonisolated static func destination(
-        named name: String, in directory: URL, used: inout Set<String>
+        named name: String, in directory: URL, used: inout Names
     ) throws -> URL {
         let invalid = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/\\"))
         var leaf = name.components(separatedBy: invalid).joined(separator: "_")
@@ -159,19 +170,25 @@ class ExportService {
         let ext = (leaf as NSString).pathExtension
         let suffix = ext.isEmpty ? "" : "." + ext
         var base = String(leaf.dropLast(suffix.count))
-        var counter = 1
+        while !base.isEmpty && base.utf8.count + suffix.utf8.count > 255 { base.removeLast() }
+        let key = (base + suffix).lowercased()
+        var counter = used.next[key] ?? 1
         while true {
+            try Task.checkCancellation()
             let ending = (counter == 1 ? "" : " (\(counter))") + suffix
             while !base.isEmpty && base.utf8.count + ending.utf8.count > 255 { base.removeLast() }
             guard !base.isEmpty else { throw ExportError.exportFailed }
             let candidate = base + ending
+            counter += 1
+            guard used.reserve(candidate) else { continue }
             let destination = directory.appendingPathComponent(candidate, isDirectory: false)
             guard destination.standardizedFileURL.deletingLastPathComponent() == directory.standardizedFileURL else {
                 throw ExportError.exportFailed
             }
-            if used.insert(candidate.lowercased()).inserted,
-               !FileManager.default.fileExists(atPath: destination.path) { return destination }
-            counter += 1
+            if !FileManager.default.fileExists(atPath: destination.path) {
+                used.next[key] = counter
+                return destination
+            }
         }
     }
 
