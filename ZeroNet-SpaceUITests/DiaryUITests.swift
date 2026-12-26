@@ -30,11 +30,13 @@ final class DiaryUITests: XCTestCase {
     @MainActor private func login(_ app: XCUIApplication, password: String = "Pocket7391") {
         let field = app.secureTextFields["Enter password"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap(); field.typeText(password)
-        if app.secureTextFields["Re-enter password"].exists {
+        let fresh = app.secureTextFields["Re-enter password"].exists
+        field.tap()
+        field.typeText(fresh ? password : password + "\n")
+        if fresh {
             app.secureTextFields["Re-enter password"].tap(); app.secureTextFields["Re-enter password"].typeText("Pocket7391")
             app.buttons["Finish Setup"].tap()
-        } else { app.buttons["Unlock"].tap() }
+        }
         XCTAssertTrue(app.buttons["Photos"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
     }
     @MainActor private func launch(largeType: Bool = false) -> XCUIApplication {
@@ -59,7 +61,16 @@ final class DiaryUITests: XCTestCase {
         let actual = field.value as? String ?? title
         let body = app.textViews["diary.body"]
         body.swipeUp()
-        body.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.9)).tap()
+        // A wrapping title can occupy the entire viewport at accessibility
+        // sizes. Keep the intended tap below the title, even with the keyboard.
+        for _ in 0..<3 where field.frame.maxY + 40 > body.frame.maxY {
+            body.swipeUp()
+        }
+        let belowTitle = max(body.frame.minY + 30, field.frame.maxY + 28)
+        XCTAssertLessThan(belowTitle, body.frame.maxY)
+        body.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: body.frame.width * 0.8, dy: belowTitle - body.frame.minY)
+        ).tap()
         return actual
     }
     @MainActor private func tapFirstPhoto(_ body: XCUIElement) {
@@ -68,10 +79,13 @@ final class DiaryUITests: XCTestCase {
         if let photo {
             photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         } else {
-            // Editable UITextView exposes the document as one accessibility node.
-            // Return to its opening paragraph and tap the actual first image region.
+            // TextKit can expose the entire body as a single accessibility
+            // node. The title has different identifiers in read and edit mode.
             body.swipeDown(); body.swipeDown()
-            let title = body.descendants(matching: .any)["diary.title"].firstMatch
+            let title = body.descendants(matching: .any).matching(
+                NSPredicate(format: "identifier IN %@", ["diary.title", "diary.title.read"])
+            ).firstMatch
+            XCTAssertTrue(title.waitForExistence(timeout: 5))
             let y = min(body.frame.height - 30, max(30, title.frame.maxY - body.frame.minY + 100))
             body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: body.frame.width / 2, dy: y)).tap()
         }
@@ -385,6 +399,16 @@ final class DiaryUITests: XCTestCase {
         let body = app.textViews["diary.body"]
         app.buttons["diary.format"].tap()
         paragraph("heading", in: app); body.typeText("Spring walk 🌿\n")
+        // XCTest switches keyboards to type the emoji, then slides the
+        // original keyboard back over the toolbar's previous coordinates.
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let keyboard = app.keyboards.firstMatch
+            let button = app.buttons["diary.format.bold"]
+            return button.isHittable && (!keyboard.exists || (
+                keyboard.frame.intersects(app.frame) && button.frame.maxY <= keyboard.frame.minY
+            ))
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 8), .completed)
         capture(app, "rich-after-heading-return")
         XCTAssertTrue(app.buttons["diary.paragraph.body"].isSelected)
         XCTAssertEqual(app.buttons["diary.format.bold"].value as? String, "Off")
@@ -478,10 +502,22 @@ final class DiaryUITests: XCTestCase {
         app.staticTexts["Fictional native edge verification"].firstMatch.tap()
         XCTAssertTrue(body.waitForExistence(timeout: 5)); XCTAssertTrue((body.value as? String ?? "").contains("Button save."))
     }
+    @MainActor private func showSettingsFromNotes(_ app: XCUIApplication) {
+        let sidebar = app.buttons["vault.category.4"]
+        if sidebar.exists, sidebar.isHittable {
+            sidebar.tap()
+        } else {
+            app.buttons["Settings"].firstMatch.tapWhenStable()
+        }
+        let entry = app.buttons["settings.appIcon"]
+        for _ in 0..<4 where !entry.exists || !entry.isHittable { app.swipeUp() }
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+    }
+
     @MainActor func testStandardSettingsNavigationEdgeControl() {
         let app = launch()
-        app.buttons["vault.category.4"].tap()
-        app.buttons["settings.appIcon"].tap()
+        showSettingsFromNotes(app)
+        app.buttons["settings.appIcon"].tapWhenStable()
         XCTAssertTrue(app.buttons["appicon.primary"].waitForExistence(timeout: 5))
         capture(app, "native-settings-control-before-edge")
         let frame = app.navigationBars.firstMatch.frame
@@ -495,28 +531,52 @@ final class DiaryUITests: XCTestCase {
     }
     @MainActor func testDuoExpandedButtonAndCategoryPersistence() {
         let app = launch()
+        func dismissKeyboard() {
+            let hide = app.buttons["diary.hideKeyboard"]
+            hide.tapWhenStable()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 6))
+        }
         let name = "Fictional Duo navigation " + String(Int(Date().timeIntervalSince1970))
         newEntry(app, title: name)
         let body = app.textViews["diary.body"]
         body.typeText("Saved before system Back. 中文🌿")
         importTwoPhotos(app)
         body.typeText(" Category draft.")
-        app.buttons["diary.hideKeyboard"].tap()
+        dismissKeyboard()
         let before = body.value as? String
         back(app)
         XCTAssertTrue(app.buttons["diary.new"].waitForExistence(timeout: 5))
         let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
         entry.tap(); XCTAssertTrue(body.waitForExistence(timeout: 5)); XCTAssertEqual(body.value as? String, before)
         app.buttons["diary.editDone"].tap()
-        body.coordinate(withNormalizedOffset: CGVector(dx:0.8,dy:0.9)).tap(); body.typeText(" Retained across categories.")
-        app.buttons["diary.hideKeyboard"].tap()
+        // A tap near the bottom of a compact editor can open a photo's menu.
+        // Use the formatting control to focus the body without picking a photo.
+        let format = app.buttons["diary.format"]
+        format.tapWhenStable()
+        XCTAssertTrue(app.buttons["diary.format.bold"].waitForExistence(timeout: 5))
+        format.tapWhenStable()
+        XCTAssertTrue(app.buttons["diary.format.bold"].waitForNonExistence(timeout: 5))
+        body.typeText(" Retained across categories.")
+        dismissKeyboard()
         let draft = body.value as? String
-        app.buttons["vault.category.4"].tap(); XCTAssertTrue(app.buttons["settings.appIcon"].waitForExistence(timeout:5))
-        app.buttons["vault.category.3"].tap(); XCTAssertTrue(body.waitForExistence(timeout:5)); XCTAssertEqual(body.value as? String,draft)
+        XCTAssertTrue(draft?.contains("Retained across categories.") == true)
+        showSettingsFromNotes(app)
+        let sidebar = app.buttons["vault.category.3"]
+        if sidebar.exists, sidebar.isHittable { sidebar.tap() } else { app.buttons["Notes"].firstMatch.tap() }
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertEqual(body.value as? String, draft)
         XCTAssertTrue(app.buttons["diary.undo"].isEnabled)
-        app.buttons["diary.undo"].tap(); app.buttons["diary.redo"].tap(); XCTAssertEqual(body.value as? String,draft)
+        app.buttons["diary.undo"].tap()
+        XCTAssertNotEqual(body.value as? String, draft)
+        XCTAssertTrue(app.buttons["diary.redo"].isEnabled)
+        app.buttons["diary.redo"].tap()
+        XCTAssertEqual(body.value as? String, draft)
+        let status = app.staticTexts["diary.status"]
+        XCTAssertTrue(status.wait(for: \.label, toEqual: "Saved on this device", timeout: 12))
         app.terminate(); app.launch(); login(app); notes(app); entry.tap()
-        XCTAssertTrue(body.waitForExistence(timeout:5)); XCTAssertEqual(body.value as? String,draft)
+        XCTAssertTrue(body.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["diary.title.read"].label, name)
+        XCTAssertEqual(body.value as? String, draft)
         XCTAssertEqual((body.value as? String ?? "").filter { $0 == "\u{fffc}" }.count,2)
         capture(app,"duo-expanded-system-back-category-and-restart")
     }
@@ -604,10 +664,13 @@ final class DiaryUITests: XCTestCase {
         newEntry(app, title: "Two lines of a fictional title\nA quiet afternoon")
         let body = app.textViews["diary.body"]
         body.typeText("Large text remains editable.\nSecond paragraph.")
+        XCTAssertTrue((body.value as? String ?? "").contains("Large text remains editable."))
         app.buttons["diary.format"].tap()
         XCTAssertTrue(app.buttons["diary.format.bold"].isHittable)
         XCTAssertLessThanOrEqual(app.buttons["diary.addPhotos"].frame.maxX, app.buttons["diary.format"].frame.minX)
-        app.buttons["diary.format.bold"].tap(); body.typeText(" Bold typing.")
+        app.buttons["diary.format.bold"].tap()
+        XCTAssertEqual(app.buttons["diary.format.bold"].value as? String, "On")
+        body.typeText(" Bold typing.")
         capture(app, "rich-maximum-type-aa")
         app.buttons["diary.format"].tap(); app.buttons["diary.hideKeyboard"].tap()
         body.swipeDown(); body.swipeDown()

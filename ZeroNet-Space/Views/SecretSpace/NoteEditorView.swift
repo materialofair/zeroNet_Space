@@ -236,7 +236,7 @@ struct NoteEditorView: View {
     }
 
     private var editingToolbar: some View {
-        DiaryFormattingBar(text: model.text, status: model.status, addPhotos: {
+        DiaryFormattingBar(text: model.text, status: model.status, applyHistory: model.applyHistory, addPhotos: {
             guard guest.canImport, model.snapshot().photoCount < 20 else { return }
             insertion = model.text.selection
             model.text.hideKeyboard(); picker = true

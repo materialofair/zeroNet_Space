@@ -94,13 +94,42 @@ extension AuthenticationViewModel: DiarySessionProviding {
     var canRetryImport: Bool { !failedSelection.isEmpty }
 
     func changed() {
+        scheduleAutosave(afterTyping: true)
+    }
+
+    enum HistoryAction { case undo, redo }
+
+    func applyHistory(_ action: HistoryAction) {
+        guard authorized, editing, !importing, let manager = text.view?.undoManager else { return }
+        switch action {
+        case .undo:
+            guard manager.canUndo else { return }
+            manager.undo()
+        case .redo:
+            guard manager.canRedo else { return }
+            manager.redo()
+        }
+        text.refreshSelection()
+        // UIKit and custom rich-text edits can both schedule a typing save during
+        // the action. Replace it with the final snapshot without the typing delay.
+        scheduleAutosave(afterTyping: false)
+    }
+
+    private func scheduleAutosave(afterTyping: Bool) {
         guard authorized else { return }
         dirty = true; revision += 1
         document.updatedAt = Date()
         status = String(localized: "diary.saving")
-        task?.cancel()
+        let previous = task
+        previous?.cancel()
         task = Task { @MainActor [weak self] in
-            do { try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+            // Detached encryption can outlive cancellation. Serialize autosaves so
+            // rapid history changes cannot encrypt several image-heavy copies at once.
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            if afterTyping {
+                do { try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+            }
             guard let self, self.authorized else { return }
             await self.saveInBackground()
         }

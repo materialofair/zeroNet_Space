@@ -79,6 +79,34 @@ import ImageIO
         let note = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<SecretNote>()).first)
         XCTAssertTrue(try storage.decrypt(try XCTUnwrap(note.encryptedDiary), password: session.sessionPassword!).isEmpty)
     }
+    func testRapidUndoRedoCommitsOnlyTheRestoredFormatting() async throws {
+        var writes = 0
+        let saved = expectation(description: "History autosaved")
+        let (model, view) = editor(document()) { context in
+            try context.save()
+            writes += 1
+            saved.fulfill()
+        }
+        view.selectedRange = NSRange(location: 0, length: 6)
+        model.text.toggle(.bold)
+        let formatted = model.snapshot().runs
+        XCTAssertEqual(formatted.first?.bold, true)
+        model.applyHistory(.undo)
+        XCTAssertEqual(model.snapshot().runs.first?.bold, false)
+        model.applyHistory(.redo)
+        XCTAssertEqual(model.snapshot().runs, formatted)
+        await fulfillment(of: [saved], timeout: 5)
+        XCTAssertEqual(model.status, String(localized: "diary.saved"))
+        let note = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<SecretNote>()).first)
+        let encrypted = try XCTUnwrap(note.encryptedDiary)
+        let restored = try storage.decrypt(encrypted, password: XCTUnwrap(session.sessionPassword))
+        XCTAssertEqual(restored.runs, formatted)
+        model.applyHistory(.redo) // Empty redo stack must not dirty the saved entry.
+        XCTAssertTrue(model.flush())
+        XCTAssertEqual(writes, 1)
+        withExtendedLifetime(view) {}
+    }
+
     func testUntouchedNewBlankEntryDoesNotCreateNote() throws {
         let blank = DiaryDocument.legacy(id: UUID(), title: "", content: "", date: Date())
         let (model, view) = editor(blank); model.changed(); XCTAssertTrue(model.flush())
