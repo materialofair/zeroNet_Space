@@ -73,7 +73,7 @@ final class DiaryUITests: XCTestCase {
         ).tap()
         return actual
     }
-    @MainActor private func tapFirstPhoto(_ body: XCUIElement) {
+    @MainActor private func tapFirstPhoto(_ body: XCUIElement, fallbackBelowTitle: CGFloat = 100) {
         body.swipeDown(); body.swipeDown()
         let photo = body.staticTexts.allElementsBoundByIndex.first { $0.label.isEmpty && $0.frame.height > 40 }
         if let photo {
@@ -86,7 +86,7 @@ final class DiaryUITests: XCTestCase {
                 NSPredicate(format: "identifier IN %@", ["diary.title", "diary.title.read"])
             ).firstMatch
             XCTAssertTrue(title.waitForExistence(timeout: 5))
-            let y = min(body.frame.height - 30, max(30, title.frame.maxY - body.frame.minY + 100))
+            let y = min(body.frame.height - 30, max(30, title.frame.maxY - body.frame.minY + fallbackBelowTitle))
             body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: body.frame.width / 2, dy: y)).tap()
         }
     }
@@ -346,24 +346,23 @@ final class DiaryUITests: XCTestCase {
         app.buttons["diary.format.bold"].tap(); app.buttons["diary.format.italic"].tap()
         body.typeText("\n"); paragraph("bullet", in: app); body.typeText("Slow steps\nSoft light\n\n")
         app.buttons["diary.format"].tap()
-        app.buttons["diary.addPhotos"].tap()
-        let fixtures = app.images.matching(NSPredicate(format: "identifier == %@", "PXGGridLayout-Info"))
-        XCTAssertTrue(fixtures.firstMatch.waitForExistence(timeout: 25), app.debugDescription)
-        fixtures.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        fixtures.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        finishPhotoSelection(app)
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.buttons["diary.editDone"].isEnabled }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
-        app.buttons["diary.editDone"].tap()
-        body.swipeDown(); body.swipeDown()
-        let visiblePhoto = body.staticTexts.allElementsBoundByIndex.first { $0.label.isEmpty && $0.frame.height > 40 }
-        guard let visiblePhoto else { XCTFail("Expected the actual first photo accessibility frame"); return }
-        let photoPoint = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: visiblePhoto.frame.midX, dy: visiblePhoto.frame.minY + 24))
-        app.buttons["diary.editDone"].tap(); photoPoint.tap()
+        importTwoPhotos(app)
+        let done = app.buttons["diary.editDone"]
+        done.tapWhenStable()
+        XCTAssertTrue(done.wait(for: \.label, toEqual: "Edit", timeout: 8))
+        XCTAssertEqual((body.value as? String ?? "").filter { $0 == "\u{fffc}" }.count, 2)
+        done.tapWhenStable()
+        // This sample has a heading, a paragraph and two list items before the first photo.
+        tapFirstPhoto(body, fallbackBelowTitle: 240)
         XCTAssertTrue(app.buttons["Write below"].waitForExistence(timeout: 5)); app.buttons["Write below"].tap()
-        body.typeText("The afternoon felt unhurried.\n")
-        app.buttons["diary.editDone"].tap()
-        XCTAssertEqual(app.keyboards.count, 0)
+        let sentence = "The afternoon felt unhurried."
+        body.typeText(sentence + "\n")
+        done.tapWhenStable()
+        XCTAssertTrue(done.wait(for: \.label, toEqual: "Edit", timeout: 8))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 6))
+        let sections = (body.value as? String ?? "").components(separatedBy: "\u{fffc}")
+        XCTAssertEqual(sections.count, 3)
+        XCTAssertTrue(sections.dropFirst().first?.contains(sentence) == true)
         body.swipeDown(); body.swipeDown()
         capture(app, "diary-writing-flow-reading")
         print("DIARY_RECORD_DONE"); sleep(8)

@@ -476,11 +476,13 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(element("backup.verified").exists)
     }
 
+    // The warning symbol and text can share the same SwiftUI accessibility
+    // identifier. Read the number from the label, never from the symbol.
     func testRestoreWithinFreeLimit() {
         open()
         tap("backup.open")
         chooseAndVerify()
-        let quota = element("backup.quota")
+        let quota = app.staticTexts["backup.quota"].firstMatch
         XCTAssertTrue(quota.waitForExistence(timeout: 15))
         XCTAssertTrue(quota.label.contains("2"))
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
@@ -501,7 +503,7 @@ final class VaultProtectionUITests: XCTestCase {
         open()
         tap("backup.open")
         chooseAndVerify()
-        let quota = element("backup.quota")
+        let quota = app.staticTexts["backup.quota"].firstMatch
         XCTAssertTrue(quota.waitForExistence(timeout: 15))
         XCTAssertTrue(quota.label.contains("0"))
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
@@ -537,12 +539,14 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
-    // Copy only the synthetic SealedPocket-Selection file to Files on the full device first.
+    // Put the synthetic SealedPocket-Selection file in Files on the full device.
+    // Use a fresh destination. The full-backup test also exports Itinerary.pdf,
+    // and Files can reject a batch that collides with a previously saved file.
     func testOpenEncryptedSelectionAtLimit() {
         open()
         tap("backup.open")
         chooseAndVerify(prefix: "SealedPocket-Selection-")
-        let quota = element("backup.quota")
+        let quota = app.staticTexts["backup.quota"].firstMatch
         XCTAssertTrue(quota.waitForExistence(timeout: 15))
         XCTAssertTrue(quota.label.contains("0"))
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
@@ -573,7 +577,7 @@ final class VaultProtectionUITests: XCTestCase {
         open()
         tap("backup.open")
         chooseAndVerify(prefix: "OverLimit")
-        let quota = element("backup.quota")
+        let quota = app.staticTexts["backup.quota"].firstMatch
         XCTAssertTrue(quota.waitForExistence(timeout: 40))
         XCTAssertTrue(quota.label.contains("0"))
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
