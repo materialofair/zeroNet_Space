@@ -255,14 +255,20 @@ extension GuestCredentials {
 
     /// All login screens and owner confirmation share one persisted attempt budget.
     /// Authenticating with a guest PIN must not reset the owner's failed attempts.
-    func authenticate(_ input: String, ownerOnly: Bool = false) throws -> Login {
+    @discardableResult
+    func ensureLoginAllowed() throws -> Int {
         let stored = try keychain.loginFailures().map { try JSONDecoder().decode(Attempts.self, from: $0) }
         let count = stored.flatMap { $0.expires > Date() ? $0.count : nil } ?? 0
         guard count < 5 else { throw LoginFailure(count: count, until: stored?.expires) }
+        return count
+    }
+
+    func authenticate(_ input: String, ownerOnly: Bool = false) throws -> Login {
+        let count = try ensureLoginAllowed()
 
         if keychain.verifyPassword(input) {
             let key = try keychain.retrieveDataPassword(using: input)
-            if stored != nil { try keychain.replaceLoginFailures(nil) }
+            if count > 0 { try keychain.replaceLoginFailures(nil) }
             return .owner(key)
         }
         if !ownerOnly {

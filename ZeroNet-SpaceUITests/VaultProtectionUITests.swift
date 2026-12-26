@@ -16,7 +16,7 @@ final class VaultProtectionUITests: XCTestCase {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
         if name.contains("testWriteAfterRestoringAndReopening") {
             try XCTSkipUnless(shortcut)
-        } else if name.contains("testRestoreWithinFreeLimit") {
+        } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull") {
             try XCTSkipUnless(nearlyFull)
         } else if name.contains("testRestoreOnAnotherDevice") {
             try XCTSkipUnless(receiver && !nearlyFull)
@@ -241,6 +241,48 @@ final class VaultProtectionUITests: XCTestCase {
         tapAlert("Restore Selection")
         XCTAssertTrue(element("backup.completed").waitForExistence(timeout: 20))
         XCTAssertTrue(element("backup.completed").label.contains("3"))
+    }
+
+    /// Run after testRestoreWithinFreeLimit. All 75 slots are in use, and
+    /// the document we export has deliberately not been restored.
+    func testRetrieveWhenFull() {
+        open()
+        tap("backup.open")
+        chooseAndVerify()
+        let quota = element("backup.quota")
+        XCTAssertTrue(quota.waitForExistence(timeout: 15))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        tap("originals.browse")
+        let previews = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'originals.preview.'"))
+        XCTAssertTrue(previews.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(previews.count, 6)
+        capture("originals-full")
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Itinerary\n")
+        XCTAssertEqual(previews.count, 1)
+        previews.firstMatch.tap()
+        XCTAssertTrue(app.buttons["originals.done"].waitForExistence(timeout: 18), app.debugDescription)
+        XCTAssertTrue(app.buttons["pdf.pageIndicator"].waitForExistence(timeout: 10))
+        capture("originals-pdf")
+        tap("originals.done")
+        tap("originals.selectAll")
+        tap("originals.save")
+        tapAlert("Cancel")
+        XCTAssertFalse(element("originals.saved").exists)
+        tap("originals.save")
+        tapAlert("Save")
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 14), app.debugDescription)
+        save.tap()
+        XCTAssertTrue(element("originals.saved").waitForExistence(timeout: 18), app.debugDescription)
+        capture("originals-saved")
+        tap("originals.close")
+        XCTAssertTrue(quota.waitForExistence(timeout: 6))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
     func testCreateSaveAndReadBackUsingFiles() {

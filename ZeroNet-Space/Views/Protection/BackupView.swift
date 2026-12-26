@@ -18,6 +18,7 @@ struct BackupView: View {
     @State private var selection = Set<UUID>()
     @State private var filter = BackupFilter()
     @State private var choosing = false
+    @State private var browsing = false
     @State private var saving = false
     @State private var confirmRestore = false
     @State private var saved = false
@@ -96,9 +97,14 @@ struct BackupView: View {
             case .failure: error = String(localized: "backup.invalid")
             }
         }
+        .sheet(isPresented: $browsing) {
+            if let preview, let input {
+                BackupBrowser(backup: preview, input: input, password: password)
+            }
+        }
         .sheet(isPresented: $saving) {
             if let output {
-                EncryptedBackupPicker(url: output) { success in
+                FilesExportPicker(urls: [output]) { success in
                     saving = false
                     guard success, auth.isAuthenticated, GuestModeManager.shared.isOwnerMode else { return }
                     saved = true
@@ -109,13 +115,14 @@ struct BackupView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
             clear()
+            browsing = false
             choosing = false
             saving = false
             confirmRestore = false
             error = nil
         }
         .onDisappear {
-            if !saving && !choosing { clear() }
+            if !saving && !choosing && !browsing { clear() }
         }
     }
 
@@ -324,6 +331,16 @@ struct BackupView: View {
     @ViewBuilder private func review(_ backup: VerifiedBackup, availability: BackupAvailability, results: [VaultEntry]) -> some View {
         let available = availability.eligible
         Section {
+            if !backup.manifest.entries.isEmpty {
+                Button {
+                    field = nil
+                    browsing = true
+                } label: {
+                    Label(String(localized: "originals.browse"), systemImage: "folder.badge.magnifyingglass")
+                        .font(.body.weight(.medium))
+                }
+                .accessibilityIdentifier("originals.browse")
+            }
             if availability.localDifferences > 0 {
                 Label(String(format: String(localized: "backup.changes"), availability.localDifferences),
                       systemImage: "clock.badge.exclamationmark")
@@ -489,14 +506,14 @@ struct BackupView: View {
 
 /// Use the export delegate's success callback. Dismissing the picker or
 /// generating a temporary archive alone never counts as saving a backup.
-private struct EncryptedBackupPicker: UIViewControllerRepresentable {
-    let url: URL
+struct FilesExportPicker: UIViewControllerRepresentable {
+    let urls: [URL]
     let completion: (Bool) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(completion: completion) }
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
         picker.delegate = context.coordinator
         return picker
     }

@@ -1,6 +1,261 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "bio.calculator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn off calculator login first."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请先关闭计算器登录。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請先關閉計算機登入。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "先に電卓ログインをオフにしてください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Zuerst Rechner-Anmeldung deaktivieren."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désactivez d’abord la connexion par calculatrice."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desactiva el acceso con calculadora."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desative o acesso pela calculadora."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Najpierw wyłącz logowanie kalkulatorem."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Nonaktifkan login kalkulator dahulu."}}
+      }
+    },
+    "bio.disable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn off biometric unlock"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "关闭生物识别解锁"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "關閉生物辨識解鎖"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "生体認証をオフにする"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Biometrie ausschalten"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désactiver la biométrie"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desactivar la biometría"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desativar a biometria"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyłącz biometrię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Nonaktifkan biometrik"}}
+      }
+    },
+    "bio.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enable on this device"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在此设备开启"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在此裝置啟用"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このデバイスで有効にする"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auf diesem Gerät aktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activer sur cet appareil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activar en este dispositivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativar neste dispositivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz na tym urządzeniu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktifkan di perangkat ini"}}
+      }
+    },
+    "bio.enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enabled for the owner"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "主人快捷解锁已开启"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "主人快速解鎖已開啟"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "所有者の生体認証が有効です"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Für den Besitzer aktiviert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activé pour le propriétaire"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activado para el propietario"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativada para o proprietário"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włączono dla właściciela"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktif untuk pemilik"}}
+      }
+    },
+    "bio.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Use your vault password. To use biometrics, check enrollment in system settings and enable it again in SealedPocket."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请使用保险库密码。若要使用生物识别，请检查系统设置中的面容或指纹，再到应用中重新开启。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請使用保險庫密碼。若要使用生物辨識，請檢查系統設定中的臉部或指紋，再到 App 中重新啟用。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保管庫のパスワードを使用してください。システム設定で生体認証を確認し、アプリで再設定してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Tresorpasswort verwenden. Biometrie in den Systemeinstellungen prüfen und in der App erneut aktivieren."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Utilisez le mot de passe du coffre. Vérifiez la biométrie dans Réglages et réactivez-la dans l’app."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usa la contraseña de la bóveda. Revisa la biometría del sistema y vuelve a activarla en la app."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Use a senha do cofre. Confira a biometria nos Ajustes e reative no app."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Użyj hasła sejfu. Sprawdź biometrię w ustawieniach i ponownie ją włącz w aplikacji."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunakan kata sandi brankas. Periksa biometrik di Pengaturan dan aktifkan lagi di aplikasi."}}
+      }
+    },
+    "bio.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Any face or fingerprint already enrolled on this device can unlock the owner vault. The access key stays in this device’s Keychain. Sensitive actions still require the owner password."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "此设备已录入的任何面容或指纹都能打开主人库。解锁密钥仅存入本机钥匙串。敏感操作仍需主人密码。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "此裝置已登錄的任何臉部或指紋都能開啟主人資料庫。解鎖密鑰僅儲存於本機鑰匙圈。敏感操作仍需主人密碼。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "登録済みの顔や指紋はすべて所有者の保管庫を開けます。鍵はこの端末のキーチェーンにのみ保存されます。重要な操作にはパスワードが必要です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Jedes registrierte Gesicht und jeder registrierte Finger kann den Haupttresor öffnen. Der Schlüssel bleibt im lokalen Schlüsselbund. Wichtige Aktionen erfordern das Passwort."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Tout visage ou doigt déjà enregistré sur cet appareil peut ouvrir le coffre principal. La clé reste dans le trousseau local. Les actions sensibles nécessitent le mot de passe."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cualquier cara o huella registrada aquí abrirá la bóveda principal. La clave se guarda en el llavero del dispositivo. Las acciones sensibles siguen requiriendo la contraseña."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Qualquer rosto ou digital já cadastrada pode abrir o cofre principal. A chave fica nas Chaves deste aparelho. Ações confidenciais ainda exigem a senha."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Każda zarejestrowana twarz lub odcisk palca otworzy sejf właściciela. Klucz pozostaje w pęku kluczy tego urządzenia. Ważne czynności nadal wymagają hasła."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Semua wajah atau sidik jari yang terdaftar bisa membuka brankas pemilik. Kunci disimpan di Rantai Kunci perangkat ini. Tindakan sensitif tetap memerlukan kata sandi."}}
+      }
+    },
+    "bio.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Verify your identity to access the owner vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "验证身份以访问主人资料库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "驗證身分以存取主人資料庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "所有者の保管庫にアクセスするために本人確認を行います。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Identität für den Zugriff auf den Haupttresor bestätigen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Confirmez votre identité pour accéder au coffre principal."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Confirma tu identidad para abrir la bóveda principal."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Confirme sua identidade para abrir o cofre principal."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Potwierdź tożsamość, aby otworzyć sejf właściciela."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Verifikasi identitas untuk membuka brankas pemilik."}}
+      }
+    },
+    "bio.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Keep your password. Set this up again if your password or enrolled biometrics change. Calculator login turns it off."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请记好密码。修改密码或更改已录入的面容、指纹后需重新开启。开启计算器登录会关闭此功能。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請記好密碼。更改密碼或登錄的臉部、指紋後需重新啟用。啟用計算機登入會關閉此功能。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "パスワードは保管してください。パスワードや生体情報の変更後は再設定が必要です。電卓ログインをオンにすると無効になります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Passwort aufbewahren. Nach Änderungen am Passwort oder an der Biometrie erneut aktivieren. Der Rechner-Modus deaktiviert diese Funktion."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Gardez votre mot de passe. Réactivez après toute modification du mot de passe ou des données biométriques. Le mode calculatrice désactive cette option."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guarda tu contraseña. Reactiva al cambiarla o modificar la biometría. El acceso con calculadora desactiva esta opción."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Guarde a senha. Ative novamente se mudar a senha ou a biometria. A calculadora desativa esta opção."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zachowaj hasło. Po zmianie hasła lub biometrii włącz ponownie. Logowanie kalkulatorem wyłącza tę funkcję."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan kata sandi. Aktifkan lagi setelah mengubah kata sandi atau biometrik. Login kalkulator menonaktifkan fitur ini."}}
+      }
+    },
+    "bio.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Face ID & Touch ID"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "面容 ID 与触控 ID"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "Face ID 與 Touch ID"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Face ID と Touch ID"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Face ID und Touch ID"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Face ID et Touch ID"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Face ID y Touch ID"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Face ID e Touch ID"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Face ID i Touch ID"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Face ID dan Touch ID"}}
+      }
+    },
+    "bio.unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unlock with biometrics"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用生物识别解锁"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用生物辨識解鎖"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "生体認証でロック解除"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Biometrisch entsperren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déverrouillage biométrique"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usar biometría"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Usar biometria"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odblokuj biometrią"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buka dengan biometrik"}}
+      }
+    },
+    "originals.batch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save to Files · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "存储到“文件” · %d 项"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存到「檔案」 · %d 項"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "“ファイル”に保存 · %d件"}},
+        "de": {"stringUnit": {"state": "translated", "value": "In „Dateien“ sichern · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrer dans Fichiers · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guardar en Archivos · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvar em Arquivos · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zachowaj w Plikach · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan ke File · %d"}}
+      }
+    },
+    "originals.browse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Browse & take originals for free"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "免费浏览与取回原件"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "免費瀏覽與取回原件"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "無料で閲覧・取り出す"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Originale kostenlos ansehen und sichern"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Consulter et récupérer gratuitement"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ver y recuperar originales gratis"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ver e recuperar originais grátis"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przeglądaj i pobierz oryginały za darmo"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Lihat dan ambil file asli gratis"}}
+      }
+    },
+    "originals.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Tap a name to preview. Select items to save outside the vault. No slots needed."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "点名称预览，勾选后可另存到保险库外。无需占用名额。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "點名稱預覽，勾選後可另存到保險庫外。無需占用名額。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "名前をタップしてプレビュー。選択した項目を保管庫の外に保存できます。空き枠は不要です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Zum Ansehen auf den Namen tippen. Auswahl außerhalb des Tresors sichern, ohne Plätze zu belegen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Touchez un nom pour un aperçu. Enregistrez votre sélection hors du coffre sans utiliser de places."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Toca un nombre para ver el archivo. Guarda la selección fuera de la bóveda sin ocupar plazas."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Toque no nome para visualizar. Salve a seleção fora do cofre sem usar vagas."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Stuknij nazwę, aby zobaczyć podgląd. Zapisz wybrane pliki poza sejfem bez zajmowania miejsc."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ketuk nama untuk pratinjau. Simpan pilihan di luar brankas tanpa memakai kuota."}}
+      }
+    },
+    "originals.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save outside the vault?"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "另存到保险库外？"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "另存到保險庫外？"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保管庫の外に保存しますか？"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Außerhalb des Tresors sichern?"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrer hors du coffre ?"}},
+        "es": {"stringUnit": {"state": "translated", "value": "¿Guardar fuera de la bóveda?"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvar fora do cofre?"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisać poza sejfem?"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan di luar brankas?"}}
+      }
+    },
+    "originals.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Copies saved to Files"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "副本已存储到“文件”"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "副本已儲存到「檔案」"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "コピーを“ファイル”に保存しました"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopien in „Dateien“ gesichert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copies enregistrées dans Fichiers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copias guardadas en Archivos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópias salvas em Arquivos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kopie zachowano w Plikach"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan disimpan ke File"}}
+      }
+    },
+    "originals.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Backup contents"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "备份内容"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "備份內容"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップの内容"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup-Inhalt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Contenu de la sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Contenido de la copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Conteúdo do backup"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zawartość kopii"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Isi cadangan"}}
+      }
+    },
+    "originals.warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Saved copies won’t require a password. Notes are exported as text and separate photos. Your vault and backup stay unchanged."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "另存的副本无需密码即可打开。笔记会导出为文本和单独的图片。保险库与原备份保持不变。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "另存的副本無需密碼即可開啟。筆記會輸出為文字和單獨的圖片。保險庫與原備份保持不變。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保存したコピーはパスワードなしで開けます。メモはテキストと個別の写真で保存されます。保管庫とバックアップは変更されません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopien lassen sich ohne Passwort öffnen. Notizen werden als Text und einzelne Fotos gesichert. Tresor und Backup bleiben unverändert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les copies seront lisibles sans mot de passe. Les notes seront exportées en texte et photos séparées. Le coffre et la sauvegarde resteront intacts."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Las copias se abrirán sin contraseña. Las notas se exportan como texto y fotos separadas. La bóveda y la copia de seguridad no cambian."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "As cópias abrem sem senha. As notas serão salvas em texto com fotos separadas. O cofre e o backup não mudam."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kopie otworzysz bez hasła. Notatki zostaną zapisane jako tekst i osobne zdjęcia. Sejf i kopia zapasowa pozostaną bez zmian."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan bisa dibuka tanpa kata sandi. Catatan diekspor sebagai teks dan foto terpisah. Brankas dan cadangan tidak berubah."}}
+      }
+    },
     "backup.build": {
       "extractionState": "manual",
       "localizations": {

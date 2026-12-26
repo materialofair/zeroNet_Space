@@ -329,9 +329,20 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("spaces.open")
 
+                NavigationLink {
+                    BiometricSettingsView()
+                } label: {
+                    Label(String(localized: "bio.title"), systemImage: "person.badge.key")
+                }
+                .accessibilityIdentifier("bio.open")
+
                 // 计算器登录模式
                 NavigationLink {
-                    DisguiseSettingsView()
+                    if authViewModel.sessionLoginPassword == nil {
+                        GuestOwnerGate(hint: String(localized: "protection.verify")) { _ in DisguiseSettingsView() }
+                    } else {
+                        DisguiseSettingsView()
+                    }
                 } label: {
                     Label(String(localized: "settings.calculatorLogin"), systemImage: "function")
                 }

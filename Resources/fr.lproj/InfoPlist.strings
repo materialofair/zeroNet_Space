@@ -2,3 +2,5 @@
 "CFBundleName" = "SealedPocket";
 "NSMicrophoneUsageDescription" = "Enregistrez des mémos audio et stockez-les chiffrés sur cet appareil.";
 "NSPhotoLibraryUsageDescription" = "Accédez à votre photothèque pour chiffrer les photos et vidéos dans votre espace privé sur cet appareil. Vos contenus restent sur votre appareil, sans envoi ni suivi.";
+
+"NSFaceIDUsageDescription" = "Confirmez votre identité pour accéder au coffre principal.";

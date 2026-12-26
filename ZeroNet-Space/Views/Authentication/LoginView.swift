@@ -107,6 +107,16 @@ struct VaultAuthenticationScreen<Fields: View>: View {
                         .disabled(viewModel.isProcessing)
                         if setup { warning }
                         submitButton
+                        if !setup, viewModel.offersBiometricUnlock {
+                            Button {
+                                viewModel.unlockWithBiometrics()
+                            } label: {
+                                Label(String(localized: "bio.unlock"), systemImage: "person.badge.key")
+                                    .font(.body.weight(.medium)).frame(minHeight: 44)
+                            }
+                            .disabled(viewModel.isProcessing)
+                            .accessibilityIdentifier("bio.unlock")
+                        }
                         if !setup { warning }
                         Text(String(localized: "auth.vaultOffline"))
                             .font(.footnote)

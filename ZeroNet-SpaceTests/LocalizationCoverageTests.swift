@@ -77,7 +77,7 @@ final class LocalizationCoverageTests: XCTestCase {
             let data = try Data(contentsOf: URL(fileURLWithPath: permissionsPath))
             let permissions = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
             XCTAssertEqual(permissions["CFBundleDisplayName"], "SealedPocket")
-            for key in ["NSMicrophoneUsageDescription", "NSPhotoLibraryUsageDescription"] {
+            for key in ["NSMicrophoneUsageDescription", "NSPhotoLibraryUsageDescription", "NSFaceIDUsageDescription"] {
                 XCTAssertFalse(try XCTUnwrap(permissions[key]).isEmpty)
             }
         }

@@ -68,6 +68,51 @@ final class AuthenticationViewModel: ObservableObject {
     @Published private(set) var lockoutUntil: Date?
 
     private let keychainService = KeychainService.shared
+    private var biometricRequest: UUID?
+
+    var offersBiometricUnlock: Bool {
+        isPasswordSet && !isAuthenticated && keychainService.biometry.enabled && !keychainService.biometry.disguised
+    }
+
+    func unlockWithBiometrics() {
+        guard offersBiometricUnlock, !isProcessing else { return }
+        clearFields()
+        showPassword = false
+        let generation = presentationGeneration
+        let request = UUID()
+        biometricRequest = request
+        isProcessing = true
+        Task { @MainActor in
+            guard biometricRequest == request else { return }
+            defer {
+                if biometricRequest == request { biometricRequest = nil; isProcessing = false }
+            }
+            do {
+                let key = try await keychainService.biometry.unlock(keychain: keychainService)
+                guard biometricRequest == request, presentationGeneration == generation, offersBiometricUnlock,
+                      UIApplication.shared.applicationState != .background else { return }
+                GuestWorkspace.close()
+                GuestModeManager.shared.startOwnerSession(key: key)
+                GuestWorkspace.cleanRetiredSpaces()
+                sessionProfileID = nil
+                sessionPasswordData = SecureBytes(key)
+                sessionLoginPassword = nil
+                isAuthenticated = true
+            } catch {
+                guard biometricRequest == request, presentationGeneration == generation else { return }
+                if error is GuestCredentials.LoginFailure { reportFailure(error) }
+                else { errorMessage = String(localized: "bio.failed") }
+            }
+        }
+    }
+
+    func cancelBiometricRequest() {
+        keychainService.biometry.cancel()
+        if biometricRequest != nil {
+            biometricRequest = nil
+            isProcessing = false
+        }
+    }
 
     init() {
         detectAndClearOrphanedKeychain()
@@ -233,6 +278,7 @@ final class AuthenticationViewModel: ObservableObject {
 
     /// 登出
     func logout() {
+        cancelBiometricRequest()
         presentationGeneration = UUID()
         isProcessing = false
         ExportService.shared.cancelCurrentExport()
@@ -271,7 +317,9 @@ final class AuthenticationViewModel: ObservableObject {
     func verifyPassword(_ password: String) -> Bool {
         guard isAuthenticated, GuestModeManager.shared.isOwnerMode else { return false }
         do {
-            _ = try GuestCredentials.shared.authenticate(password, ownerOnly: true)
+            guard case let .owner(key) = try GuestCredentials.shared.authenticate(password, ownerOnly: true),
+                  GuestModeManager.shared.authenticatesOwnerKey(key) else { return false }
+            sessionLoginPassword = password
             errorMessage = nil
             failedAttempts = 0
             lockoutUntil = nil

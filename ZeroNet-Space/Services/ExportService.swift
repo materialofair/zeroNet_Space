@@ -86,8 +86,7 @@ class ExportService {
         }
         let progress = Progress(totalUnitCount: Int64(sources.count))
         currentExport = progress
-        let directory = Self.root.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        Self.activeDirectories.insert(directory.standardizedFileURL)
+        let directory = Self.reserveDirectory()
         exportQueue.async {
             let result: Result<[URL], ExportError>
             do {
@@ -142,7 +141,7 @@ class ExportService {
     }
 
     /// The filename is display metadata, never a relative path.
-    private nonisolated static func destination(
+    nonisolated static func destination(
         named name: String, in directory: URL, used: inout Set<String>
     ) throws -> URL {
         let invalid = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/\\"))
@@ -166,6 +165,20 @@ class ExportService {
                !FileManager.default.fileExists(atPath: destination.path) { return destination }
             counter += 1
         }
+    }
+
+    static func reserveDirectory() -> URL {
+        let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        activeDirectories.insert(directory.standardizedFileURL)
+        return directory
+    }
+
+    static func discardDirectory(_ url: URL) {
+        let directory = url.standardizedFileURL
+        guard directory.deletingLastPathComponent() == root,
+              UUID(uuidString: directory.lastPathComponent) != nil,
+              activeDirectories.remove(directory) != nil else { return }
+        try? FileManager.default.removeItem(at: directory)
     }
 
     /// Startup and protected-data availability can both trigger cleanup during a share.

@@ -168,10 +168,20 @@ actor BackupReader {
 
     /// Validation and restore use exactly the same parser. A nil destination
     /// still authenticates every byte without exporting or materializing media.
-    func readMedia(_ entry: VaultEntry, destination: URL?, key: String?) throws -> Data? {
+    func readMedia(_ entry: VaultEntry, destination: URL?, key: String?, original: URL? = nil) throws -> Data? {
         let preview = try frames.read(.thumbnail, limit: BackupManifest.maximumThumbnail)
         if !preview.isEmpty { thumbnailSizes[entry.id] = Int64(preview.count) }
-        if let destination, let key {
+        if let original {
+            guard destination == nil, key == nil,
+                  !FileManager.default.fileExists(atPath: original.path),
+                  FileManager.default.createFile(atPath: original.path, contents: nil,
+                                                 attributes: [.protectionKey: FileProtectionType.complete])
+            else { throw BackupProblem.save }
+            let output = try FileHandle(forWritingTo: original)
+            defer { try? output.close() }
+            try frames.consume(.original, size: entry.size) { try output.write(contentsOf: $0) }
+            try output.synchronize()
+        } else if let destination, let key {
             try EncryptionService.shared.storeOriginal(to: destination, password: key, size: entry.size) { emit in
                 try frames.consume(.original, size: entry.size, emit)
             }
@@ -182,13 +192,13 @@ actor BackupReader {
         return try VaultThumbnail.seal(preview, key: key)
     }
 
-    func readDiary(_ entry: VaultEntry, storage: DiaryStorage, key: String?) throws -> Data? {
+    func readDocument(_ entry: VaultEntry) throws -> DiaryDocument {
         let bytes = try frames.read(.diarySize, limit: 4)
         let count = bytes.reduce(0) { ($0 << 8) | Int($1) }
         guard bytes.count == 4, count > 0, count <= BackupManifest.maximumDiary else { throw BackupProblem.invalid }
         var data = Data()
         try frames.consume(.diary, size: Int64(count)) { data.append($0) }
-        var doc = try JSONDecoder().decode(DiaryDocument.self, from: data)
+        let doc = try JSONDecoder().decode(DiaryDocument.self, from: data)
         guard doc.id == entry.id, doc.version == 1,
               doc.runs.allSatisfy({ run in
                   guard let photo = run.photo else { return true }
@@ -196,6 +206,11 @@ actor BackupReader {
               }) else { throw BackupProblem.invalid }
         titles[entry.id] = String(doc.title.prefix(256))
         sizes[entry.id] = Int64(count)
+        return doc
+    }
+
+    func readDiary(_ entry: VaultEntry, storage: DiaryStorage, key: String?) throws -> Data? {
+        var doc = try readDocument(entry)
         guard let key else { return nil }
         doc.recoveryID = UUID()
         doc.initialFolderID = nil

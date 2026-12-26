@@ -169,6 +169,7 @@ struct DisguiseSettingsView: View {
         if isValidDisguisePassword(sessionPassword) {
             // 主密码符合要求，保存到 Keychain
             do {
+                if keychainService.biometry.enabled { try keychainService.biometry.disable() }
                 try keychainService.saveDisguisePassword(sessionPassword)
                 hasDisguisePassword = true
                 print("✅ 主密码符合计算器登录模式要求，已自动设置")

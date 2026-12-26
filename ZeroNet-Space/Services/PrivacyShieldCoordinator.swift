@@ -217,6 +217,7 @@ final class PrivacyShieldCoordinator: NSObject {
     @objc private func didEnterBackground(_ notification: Notification) {
         guard let id = sceneID(notification) else { return }
         state.enterBackground(id, now: Date())
+        authentication?.cancelBiometricRequest()
         cover(id)
         // Immediately revokes the session behind the shield, before a return animation.
         if AppSettings.shared.autoLockTimeout == .immediately,

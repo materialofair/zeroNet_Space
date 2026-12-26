@@ -55,6 +55,14 @@ class KeychainService {
     // MARK: - Constants
 
     private let service: String
+    private(set) lazy var biometry = BiometricAccess(service: service)
+
+    /// A fresh password salt also invalidates a device ticket that survived
+    /// an interrupted reset. The salt is never persisted in preferences.
+    func ownerEpoch() throws -> Data {
+        guard isPasswordSet() else { throw KeychainError.itemNotFound }
+        return try readFromKeychain(account: saltAccount)
+    }
     private let passwordAccount = "userPassword"
     private let saltAccount = "passwordSalt"
     private let isSetAccount = "isPasswordSet"
@@ -122,6 +130,7 @@ class KeychainService {
     /// 删除密码（重置应用）
     /// - Throws: KeychainError
     func deletePassword() throws {
+        try biometry.disable()
         try deleteFromKeychain(account: passwordAccount)
         try deleteFromKeychain(account: saltAccount)
         try deleteFromKeychain(account: isSetAccount)
@@ -133,6 +142,7 @@ class KeychainService {
     /// 清空所有Keychain数据（包括主密码、访客密码、计算器登录密码）
     /// 用于卸载重装后的数据清理
     func clearAllKeychainData() {
+        try? biometry.disable()
         // 清空主密码
         try? deleteFromKeychain(account: passwordAccount)
         try? deleteFromKeychain(account: saltAccount)
@@ -225,6 +235,7 @@ class KeychainService {
 
     /// 保存登录密码哈希和盐
     private func storeLoginPassword(_ password: String) throws {
+        if biometry.enabled { try biometry.disable() }
         let salt = generateSalt()
         let hash = hashPassword(password, salt: salt)
         try saveToKeychain(account: passwordAccount, data: hash)
