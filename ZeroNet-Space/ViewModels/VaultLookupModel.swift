@@ -15,6 +15,7 @@ final class VaultLookupModel: ObservableObject {
     @Published private(set) var issue: String?
     @Published var query = ""
     @Published var visualEnabled = false
+    @Published var scanEnabled = false
     @Published private(set) var reference: String?
     @Published private(set) var compared = 0
     private(set) var compareCount = 0
@@ -90,12 +91,15 @@ final class VaultLookupModel: ObservableObject {
     func folder(for id: UUID) -> String { locations[id] ?? String(localized: "folders.root") }
 
     /// No SwiftData fetch occurs on the free demo or before consent.
-    func start(in context: ModelContext, rebuild: Bool = false, visual: Bool? = nil) {
+    func start(in context: ModelContext, rebuild: Bool = false, visual: Bool? = nil, scans: Bool? = nil) {
         guard authorized, GuestWorkspace.permits(context.container), auth?.sessionPasswordData != nil else { return }
         let wasVisual = visualEnabled
         let useVision = visual ?? wasVisual
+        let wasScanning = scanEnabled
+        let useScans = scans ?? wasScanning
         reset()
         visualEnabled = useVision
+        scanEnabled = useScans
         state = .loading
         let token = run
         work = Task { [weak self] in
@@ -107,6 +111,7 @@ final class VaultLookupModel: ObservableObject {
                     guard valid(token) else { return }
                     guard let archive else { state = .start; return }
                     visualEnabled = archive.visualEnabled == true
+                    scanEnabled = archive.scanEnabled == true
                     cache = Dictionary(archive.entries.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
                     try collect(in: context)
                     if archive.paused {
@@ -114,9 +119,8 @@ final class VaultLookupModel: ObservableObject {
                         return
                     }
                 } else {
-                    // Revoking visual consent removes the prior cache first.
-                    // Interrupting the rebuild cannot re-enable visual search.
-                    if wasVisual && !useVision {
+                    // Clear the old index before rebuilding after revocation.
+                    if (wasVisual && !useVision) || (wasScanning && !useScans) {
                         try await worker.clear()
                         guard valid(token) else { return }
                     }
@@ -177,13 +181,14 @@ final class VaultLookupModel: ObservableObject {
                                           path: item.encryptedPath, size: item.fileSize, name: item.fullFileName,
                                           live: item.isLivePhoto)
             return try await worker.media(media, password: password, cached: previous, cachedOnly: cachedOnly,
-                                          visual: visualEnabled)
+                                          visual: visualEnabled, scans: scanEnabled)
         case .diary(let id, let modified):
-            if let previous, previous.kind == .diary, previous.stamp == String(modified.timeIntervalSinceReferenceDate) {
+            if let previous, previous.kind == .diary,
+               previous.stamp == VaultLookup.diaryStamp(modified, scans: scanEnabled) {
                 return previous
             }
             guard !cachedOnly else { throw CocoaError(.fileReadCorruptFile) }
-            return try await worker.diary(diary(id, modified: modified), password: password)
+            return try await worker.diary(diary(id, modified: modified), password: password, scans: scanEnabled)
         }
     }
 
@@ -253,7 +258,8 @@ final class VaultLookupModel: ObservableObject {
     private func save(_ token: UUID, paused: Bool) async {
         guard valid(token), let password = auth?.sessionPassword else { return }
         do {
-            try await worker.save(.init(entries: entries, paused: paused, visualEnabled: visualEnabled), password: password)
+            try await worker.save(.init(entries: entries, paused: paused, visualEnabled: visualEnabled,
+                                        scanEnabled: scanEnabled), password: password)
         } catch {
             if valid(token) { issue = String(localized: "lookup.saveError") }
         }
@@ -416,6 +422,7 @@ final class VaultLookupModel: ObservableObject {
         cache = [:]
         skipped = 0
         visualEnabled = false
+        scanEnabled = false
         reference = nil
         compared = 0
         compareCount = 0

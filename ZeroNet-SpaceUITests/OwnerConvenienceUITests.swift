@@ -133,6 +133,70 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["设置"].firstMatch.waitForExistence(timeout: 10))
     }
 
+    func testScanIndexIsOptionalFindsCorrectPageAndDiaryImageAndCanBeRevoked() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Scans")
+        launch(true, vip: true)
+        tap("lookup.open")
+        let consent = app.switches["scan.consent"].firstMatch
+        if !consent.waitForExistence(timeout: 3) {
+            tap("lookup.manage")
+            tap("lookup.clear")
+            tap("lookup.confirmClear")
+        }
+        XCTAssertTrue(consent.waitForExistence(timeout: 8))
+        XCTAssertEqual(consent.value as? String, "0")
+        XCTAssertEqual(app.switches["visual.consent"].firstMatch.value as? String, "0")
+        consent.coordinate(withNormalizedOffset: .init(dx: 0.91, dy: 0.5)).tap()
+        XCTAssertEqual(consent.value as? String, "1")
+        capture("scans-consent")
+        tap("lookup.enable")
+        let ready = app.staticTexts["lookup.ready"].firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 90), app.debugDescription)
+        let field = app.textFields["lookup.field"].firstMatch
+        field.tap()
+        field.typeText("7316\n")
+        let pdf = app.buttons["lookup.result.pdf"].firstMatch
+        let note = app.buttons["lookup.result.diary"].firstMatch
+        XCTAssertTrue(pdf.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(note.waitForExistence(timeout: 10))
+        capture("scans-results")
+        tap("lookup.result.pdf")
+        let page = app.buttons["pdf.pageIndicator"].firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 12))
+        XCTAssertTrue(page.wait(for: \.label, toEqual: "2 / 2", timeout: 10))
+        capture("scans-jump")
+        tap("lookup.previewClose")
+        tap("lookup.result.diary")
+        XCTAssertTrue(app.descendants(matching: .any)["diary.body"].firstMatch.waitForExistence(timeout: 12))
+        capture("scans-diary")
+        tap("lookup.previewClose")
+        tap("lookup.close")
+        app.terminate()
+        launch(true, vip: true)
+        tap("lookup.open")
+        XCTAssertTrue(ready.waitForExistence(timeout: 25))
+        field.tap()
+        field.typeText("7316\n")
+        XCTAssertTrue(note.waitForExistence(timeout: 10))
+        XCTAssertTrue(pdf.waitForExistence(timeout: 10))
+        tap("lookup.manage")
+        tap("scan.manage")
+        tap("scan.confirm")
+        XCTAssertTrue(ready.waitForExistence(timeout: 30))
+        field.tap()
+        field.typeText("7316\n")
+        let noMatches = app.descendants(matching: .any)["lookup.noResults"].firstMatch
+        XCTAssertTrue(noMatches.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(note.exists)
+        XCTAssertFalse(pdf.exists)
+        capture("scans-revoked")
+        tap("lookup.manage")
+        tap("lookup.clear")
+        tap("lookup.confirmClear")
+        XCTAssertTrue(consent.waitForExistence(timeout: 8))
+        XCTAssertEqual(consent.value as? String, "0")
+    }
+
     func testVisualSearchConsentColorSimilarityAndRevocation() throws {
         try XCTSkipUnless(deviceName == "SealedPocket-Plus-Scenes")
         launch(true, vip: true)
@@ -274,6 +338,20 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 6))
         alert.buttons["确定"].firstMatch.tap()
         XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "0 / 75")
+        tap("取消")
+        tap("文件")
+        tap("library.scan")
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), app.debugDescription)
+        let scanError = alert.staticTexts.matching(NSPredicate(
+            format: "label CONTAINS '当前设备不支持扫描' OR label CONTAINS '请在系统设置中允许访问相机'"
+        )).firstMatch
+        XCTAssertTrue(scanError.exists)
+        XCTAssertFalse(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS '麦克风'")).firstMatch.exists)
+        capture("scan-permission")
+        alert.buttons["确定"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["scan.open"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "0 / 75")
+        capture("scan-source")
         tap("取消")
         tap("设置")
         tap("隐私与数据使用")

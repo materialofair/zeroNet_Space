@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "驗證身分以存取主人資料庫。";
 
-"NSCameraUsageDescription" = "直接拍攝照片或影片，加密儲存到保險庫。";
+"NSCameraUsageDescription" = "拍攝照片或影片，或將紙本文件掃描為 PDF 後存入保險庫。";
 
 "NSPhotoLibraryAddUsageDescription" = "只在你確認後將原況照片副本儲存到「照片」。";

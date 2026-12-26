@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "Identität für den Zugriff auf den Haupttresor bestätigen.";
 
-"NSCameraUsageDescription" = "Fotos und Videos direkt für den Tresor aufnehmen.";
+"NSCameraUsageDescription" = "Fotos und Videos aufnehmen oder Dokumente als PDF für den Tresor scannen.";
 
 "NSPhotoLibraryAddUsageDescription" = "Eine Kopie des Live Photos wird erst nach Bestätigung in „Fotos“ gesichert.";

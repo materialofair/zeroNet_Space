@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "Potwierdź tożsamość, aby otworzyć sejf właściciela.";
 
-"NSCameraUsageDescription" = "Rób zdjęcia i nagrywaj filmy bezpośrednio do sejfu.";
+"NSCameraUsageDescription" = "Rób zdjęcia, nagrywaj filmy i skanuj dokumenty do PDF w celu zapisania w sejfie.";
 
 "NSPhotoLibraryAddUsageDescription" = "Zapisz kopię Live Photo w Zdjęciach tylko po potwierdzeniu.";

@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "Confirme sua identidade para abrir o cofre principal.";
 
-"NSCameraUsageDescription" = "Capture fotos ou vídeos diretamente no cofre.";
+"NSCameraUsageDescription" = "Capture fotos ou vídeos e digitalize documentos em PDF para o cofre.";
 
 "NSPhotoLibraryAddUsageDescription" = "Salve uma cópia da Live Photo no Fotos apenas após confirmar.";

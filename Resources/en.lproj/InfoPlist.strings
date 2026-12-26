@@ -18,6 +18,6 @@
 
 "NSFaceIDUsageDescription" = "Verify your identity to access the owner vault.";
 
-"NSCameraUsageDescription" = "Take a photo or video directly into your vault.";
+"NSCameraUsageDescription" = "Capture photos or videos and scan paper documents into PDFs for your vault.";
 
 "NSPhotoLibraryAddUsageDescription" = "Save a Live Photo to Photos only when you confirm.";

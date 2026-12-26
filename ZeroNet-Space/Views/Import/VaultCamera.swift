@@ -27,7 +27,9 @@ nonisolated final class CameraDraft: Sendable {
     let file: URL
     private let directory: URL
 
-    private init(folder: URL, name: String, write: (URL) throws -> Void) throws {
+    init(folder: URL, name: String, write: (URL) throws -> Void) throws {
+        guard folder.isFileURL, !name.isEmpty, name != ".", name != "..",
+              !name.contains("/"), !name.contains("\0") else { throw ImportError.originalUnavailable }
         directory = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         file = directory.appendingPathComponent(name)
         let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]

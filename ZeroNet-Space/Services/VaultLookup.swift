@@ -40,6 +40,8 @@ actor VaultLookup {
     static let textBudget = 8 * 1_024 * 1_024
     static let sourceLimit = 32 * 1_024 * 1_024
     static let itemLimit = 200_000
+    static let scanPageLimit = 20
+    static let diaryImageLimit = 12
     static var cacheURL: URL { VaultResources.active.indexURL }
     private let file: URL
 
@@ -54,6 +56,7 @@ actor VaultLookup {
         let entries: [LookupEntry]
         let paused: Bool
         var visualEnabled: Bool? = nil
+        var scanEnabled: Bool? = nil
     }
 
     func restore(password: String) throws -> Archive? {
@@ -87,7 +90,8 @@ actor VaultLookup {
             guard let archive = try restore(password: password) else { return }
             let retained = archive.entries.filter { !ids.contains($0.id) }
             guard retained.count != archive.entries.count else { return }
-            try save(Archive(entries: retained, paused: archive.paused, visualEnabled: archive.visualEnabled),
+            try save(Archive(entries: retained, paused: archive.paused, visualEnabled: archive.visualEnabled,
+                             scanEnabled: archive.scanEnabled),
                      password: password)
         } catch {
             try clear()
@@ -125,7 +129,7 @@ actor VaultLookup {
     }
 
     func media(_ input: Media, password: String, cached: LookupEntry?, cachedOnly: Bool = false,
-               visual: Bool = false) async throws -> LookupEntry {
+               visual: Bool = false, scans: Bool = false) async throws -> LookupEntry {
         try Task.checkCancellation()
         let url = try mediaURL(path: input.path, size: input.size, live: input.live)
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey])
@@ -133,13 +137,19 @@ actor VaultLookup {
               size > 0, size <= (input.live ? LivePhotoPair.maximumSize : Self.sourceLimit) * 2
         else { throw CocoaError(.fileReadTooLarge) }
         let stamp = "\(url.lastPathComponent)/\(size)/\(input.size)/\(modified.timeIntervalSinceReferenceDate)"
+            + (input.kind == .pdf && scans ? "/scan1" : "")
         if let cached, cached.id == input.id, cached.kind == input.kind, cached.name == input.name,
            cached.stamp == stamp, input.kind != .photo || (cached.visual != nil) == visual { return cached }
         guard !cachedOnly else { throw CocoaError(.fileReadCorruptFile) }
         let bytes = try input.live ? LivePhotoPair.preview(url, password: password, size: input.size)
                                    : Self.read(url, password: password, size: input.size)
         if input.kind == .pdf {
-            return try Self.pdf(bytes, id: input.id, name: input.name, stamp: stamp)
+            let scan = scans ? Recognition() : nil
+            return try await withTaskCancellationHandler {
+                try Self.pdf(bytes, id: input.id, name: input.name, stamp: stamp, scan: scan?.request)
+            } onCancel: {
+                scan?.request.cancel()
+            }
         }
         guard input.kind == .photo else { throw CocoaError(.fileReadUnsupportedScheme) }
         let image = try VisualAnalysis.thumbnail(bytes, maxPixel: 2800)
@@ -199,18 +209,35 @@ actor VaultLookup {
         }, skipped)
     }
 
-    nonisolated static func pdf(_ bytes: Data, id: UUID, name: String, stamp: String) throws -> LookupEntry {
+    nonisolated static func pdf(_ bytes: Data, id: UUID, name: String, stamp: String,
+                                scan: VNRecognizeTextRequest? = nil) throws -> LookupEntry {
         guard let document = PDFDocument(data: bytes), !document.isLocked, document.pageCount > 0 else {
             throw CocoaError(.fileReadCorruptFile)
         }
         var pages: [LookupEntry.Passage] = []
         var remaining = itemLimit
         var partial = document.pageCount > 500
+        var scanned = 0
         for index in 0..<min(document.pageCount, 500) {
             try Task.checkCancellation()
-            let text = autoreleasepool {
-                document.page(at: index)?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let text = autoreleasepool { () -> String in
+                guard let page = document.page(at: index) else { partial = true; return "" }
+                let plain = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                guard plain.isEmpty, let scan else { return plain }
+                guard scanned < scanPageLimit else { partial = true; return "" }
+                scanned += 1
+                let bounds = page.bounds(for: .cropBox)
+                guard bounds.width.isFinite, bounds.height.isFinite, min(bounds.width, bounds.height) >= 1,
+                      max(bounds.width, bounds.height) / min(bounds.width, bounds.height) <= 50 else {
+                    partial = true
+                    return ""
+                }
+                let size = CGSize(width: 1_400, height: 1_400)
+                guard let image = page.thumbnail(of: size, for: .cropBox).cgImage else { partial = true; return "" }
+                do { return try recognize(image, request: scan) }
+                catch { partial = true; return "" }
             }
+            try Task.checkCancellation()
             if text.isEmpty { continue }
             let portion = String(text.prefix(remaining))
             pages.append(.init(page: index + 1, text: portion))
@@ -264,13 +291,47 @@ actor VaultLookup {
         return .legacy(id: note.id, title: note.title, content: note.content, date: note.updated)
     }
 
-    func diary(_ input: Diary, password: String) throws -> LookupEntry {
-        let stamp = String(input.updated.timeIntervalSinceReferenceDate)
+    nonisolated static func diaryStamp(_ date: Date, scans: Bool) -> String {
+        String(date.timeIntervalSinceReferenceDate) + (scans ? "/scan1" : "")
+    }
+
+    func diary(_ input: Diary, password: String, scans: Bool = false) async throws -> LookupEntry {
+        let stamp = Self.diaryStamp(input.updated, scans: scans)
         let note = try document(input, password: password)
-        let text = note.runs.map { $0.photo == nil ? $0.text : "\n" + $0.text }.joined()
+        var text = note.runs.map { $0.photo == nil ? $0.text : "\n" + $0.text }.joined()
+        var partial = text.count > Self.itemLimit || note.title.count > 512
+        // Always reserve space for the author's words before adding OCR guesses.
+        if scans {
+            var count = 0
+            for run in note.runs {
+                guard let photo = run.photo else { continue }
+                try Task.checkCancellation()
+                guard count < Self.diaryImageLimit, text.count < Self.itemLimit else { partial = true; break }
+                count += 1
+                let recognition = Recognition()
+                do {
+                    let recognized = try await withTaskCancellationHandler {
+                        try autoreleasepool {
+                            let image = try VisualAnalysis.thumbnail(photo.jpeg, maxPixel: 2_400)
+                            return try Self.recognize(image, request: recognition.request)
+                        }
+                    } onCancel: {
+                        recognition.request.cancel()
+                    }
+                    if !recognized.isEmpty {
+                        text += "\n" + recognized
+                        if text.count > Self.itemLimit { partial = true }
+                    }
+                } catch {
+                    try Task.checkCancellation()
+                    partial = true
+                }
+            }
+        }
+        try Task.checkCancellation()
         return LookupEntry(id: note.id, kind: .diary, stamp: stamp, name: String(note.title.prefix(512)),
                            pages: [.init(page: nil, text: String(text.prefix(Self.itemLimit)))],
-                           partial: text.count > Self.itemLimit || note.title.count > 512)
+                           partial: partial)
     }
 
     /// Preserve global relevance. Grouping all photos before all PDFs can bury an exact title.

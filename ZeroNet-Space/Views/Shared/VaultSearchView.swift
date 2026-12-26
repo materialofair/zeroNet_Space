@@ -31,6 +31,7 @@ private struct VaultSearchView: View {
     @State private var purchase = false
     @State private var clearing = false
     @State private var changingVision = false
+    @State private var changingScans = false
     @State private var choosingReference = false
     @State private var preview: LookupHit?
     @State private var session: UUID?
@@ -89,6 +90,11 @@ private struct VaultSearchView: View {
                                           systemImage: "photo.on.rectangle")
                                 }
                                 .accessibilityIdentifier("visual.manage")
+                                Button { changingScans = true } label: {
+                                    Label(model.scanEnabled ? String(localized: "scan.disable") : String(localized: "scan.enable"),
+                                          systemImage: "text.viewfinder")
+                                }
+                                .accessibilityIdentifier("scan.manage")
                                 Button { model.start(in: context, rebuild: true) } label: {
                                     Label(String(localized: "lookup.rebuild"), systemImage: "arrow.clockwise")
                                 }.accessibilityIdentifier("lookup.rebuild")
@@ -135,6 +141,15 @@ private struct VaultSearchView: View {
         } message: {
             Text(model.visualEnabled ? String(localized: "visual.disableHint") : String(localized: "visual.privacy"))
         }
+        .alert(String(localized: "scan.index"), isPresented: $changingScans) {
+            Button(model.scanEnabled ? String(localized: "scan.disable") : String(localized: "scan.enable")) {
+                model.start(in: context, rebuild: true, scans: !model.scanEnabled)
+            }
+            .accessibilityIdentifier("scan.confirm")
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+        } message: {
+            Text(model.scanEnabled ? String(localized: "scan.revoke") : scanScope)
+        }
         .sheet(isPresented: $choosingReference) {
             if active && settings.isVIP && model.visualEnabled {
                 ReferencePhotoPicker(photos: model.photos) { item in
@@ -170,6 +185,10 @@ private struct VaultSearchView: View {
         }.accessibilityIdentifier("lookup.clear")
     }
 
+    private var scanScope: String {
+        String(format: String(localized: "scan.privacy"), VaultLookup.scanPageLimit, VaultLookup.diaryImageLimit)
+    }
+
     private var intro: some View {
         VStack(alignment: .leading, spacing: 18) {
             Image(systemName: "text.magnifyingglass")
@@ -186,6 +205,13 @@ private struct VaultSearchView: View {
                 .accessibilityIdentifier("visual.consent")
                 if model.visualEnabled {
                     Text(String(localized: "visual.privacy")).font(.footnote).foregroundStyle(.secondary)
+                }
+                Toggle(isOn: $model.scanEnabled) {
+                    Label(String(localized: "scan.index"), systemImage: "text.viewfinder")
+                }
+                .accessibilityIdentifier("scan.consent")
+                if model.scanEnabled {
+                    Text(scanScope).font(.footnote).foregroundStyle(.secondary)
                 }
                 Button { model.start(in: context, rebuild: true) } label: {
                     Text(String(localized: "lookup.enable")).frame(maxWidth: .infinity)
@@ -259,12 +285,18 @@ private struct VaultSearchView: View {
                         String(localized: model.state == .sample ? "lookup.sampleQuery" : "lookup.hint"))
                     .foregroundStyle(.secondary)
                 Text(String(localized: "lookup.scope")).font(.callout).foregroundStyle(.secondary)
+                if model.scanEnabled {
+                    Label(String(localized: "scan.index"), systemImage: "text.viewfinder")
+                        .font(.callout).foregroundStyle(Color.vaultAccent)
+                        .accessibilityIdentifier("scan.active")
+                }
             } else if model.searching {
                 ProgressView().frame(maxWidth: .infinity)
             } else if model.groups.isEmpty {
                 ContentUnavailableView {
                     Label(model.visualEnabled ? String(localized: "library.noMatches") : String(localized: "lookup.noResults"),
                           systemImage: "text.magnifyingglass")
+                        .accessibilityIdentifier("lookup.noResults")
                 } description: { Text(String(localized: "lookup.noResultsHint")) }
             } else {
                 hitList

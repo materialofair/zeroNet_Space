@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "Confirma tu identidad para abrir la bóveda principal.";
 
-"NSCameraUsageDescription" = "Haz fotos o vídeos directamente para la bóveda.";
+"NSCameraUsageDescription" = "Haz fotos o vídeos y escanea documentos en PDF para tu bóveda.";
 
 "NSPhotoLibraryAddUsageDescription" = "Guarda una copia de la Live Photo en Fotos solo al confirmar.";

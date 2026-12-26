@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "所有者の保管庫にアクセスするために本人確認を行います。";
 
-"NSCameraUsageDescription" = "写真やビデオを撮影して保管庫に保存します。";
+"NSCameraUsageDescription" = "写真やビデオを撮影したり、書類をPDFにスキャンして保管庫に保存したりします。";
 
 "NSPhotoLibraryAddUsageDescription" = "確認した場合のみLive Photoのコピーを「写真」に保存します。";

@@ -1159,16 +1159,16 @@
     "privacy.camera": {
       "extractionState": "manual",
       "localizations": {
-        "en": {"stringUnit": {"state": "translated", "value": "Take a photo or video directly into your vault."}},
-        "zh-Hans": {"stringUnit": {"state": "translated", "value": "直接拍摄照片或视频，加密保存到保险库。"}},
-        "zh-Hant": {"stringUnit": {"state": "translated", "value": "直接拍攝照片或影片，加密儲存到保險庫。"}},
-        "ja": {"stringUnit": {"state": "translated", "value": "写真やビデオを撮影して保管庫に保存します。"}},
-        "de": {"stringUnit": {"state": "translated", "value": "Fotos und Videos direkt für den Tresor aufnehmen."}},
-        "fr": {"stringUnit": {"state": "translated", "value": "Prendre des photos ou vidéos directement pour le coffre."}},
-        "es": {"stringUnit": {"state": "translated", "value": "Haz fotos o vídeos directamente para la bóveda."}},
-        "pt-BR": {"stringUnit": {"state": "translated", "value": "Capture fotos ou vídeos diretamente no cofre."}},
-        "pl": {"stringUnit": {"state": "translated", "value": "Rób zdjęcia i nagrywaj filmy bezpośrednio do sejfu."}},
-        "id": {"stringUnit": {"state": "translated", "value": "Ambil foto atau video langsung ke brankas."}}
+        "en": {"stringUnit": {"state": "translated", "value": "Capture photos or videos and scan paper documents into PDFs for your vault."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "拍摄照片或视频，或将纸质文档扫描成 PDF 后存入保险库。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "拍攝照片或影片，或將紙本文件掃描為 PDF 後存入保險庫。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写真やビデオを撮影したり、書類をPDFにスキャンして保管庫に保存したりします。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Fotos und Videos aufnehmen oder Dokumente als PDF für den Tresor scannen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Prenez des photos ou vidéos et numérisez des documents papier en PDF pour le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Haz fotos o vídeos y escanea documentos en PDF para tu bóveda."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Capture fotos ou vídeos e digitalize documentos em PDF para o cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rób zdjęcia, nagrywaj filmy i skanuj dokumenty do PDF w celu zapisania w sejfie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ambil foto atau video dan pindai dokumen menjadi PDF untuk brankas."}}
       }
     },
     "privacy.denied": {
@@ -1364,6 +1364,156 @@
         "pt-BR": {"stringUnit": {"state": "translated", "value": "Privacidade e dados"}},
         "pl": {"stringUnit": {"state": "translated", "value": "Prywatność i dane"}},
         "id": {"stringUnit": {"state": "translated", "value": "Privasi dan data"}}
+      }
+    },
+    "scan.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Allow camera access in Settings to scan a document. You can also import a PDF from Files."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请在系统设置中允许访问相机以扫描文档，也可以从“文件”导入 PDF。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請在系統設定中允許使用相機來掃描文件，也可以從「檔案」匯入 PDF。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "書類をスキャンするには「設定」でカメラを許可します。「ファイル」からPDFを読み込むこともできます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Erlaube den Kamerazugriff in den Einstellungen oder importiere eine PDF aus „Dateien“."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Autorisez l’accès à l’appareil photo dans Réglages ou importez un PDF depuis Fichiers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Permite el acceso a la cámara en Ajustes para escanear o importa un PDF desde Archivos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Permita acesso à câmera em Ajustes para digitalizar ou importe um PDF de Arquivos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zezwól na użycie aparatu w Ustawieniach albo zaimportuj PDF z aplikacji Pliki."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Izinkan kamera di Pengaturan untuk memindai atau impor PDF dari File."}}
+      }
+    },
+    "scan.disable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn off scan recognition"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "关闭扫描件文字识别"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "關閉掃描文字辨識"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "スキャンの文字認識をオフ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Texterkennung für Scans deaktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désactiver le texte des scans"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desactivar reconocimiento de escaneos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desativar reconhecimento de digitalizações"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyłącz rozpoznawanie skanów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Nonaktifkan pengenalan pindaian"}}
+      }
+    },
+    "scan.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enable scan recognition"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "开启扫描件文字识别"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟掃描文字辨識"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "スキャンの文字認識をオン"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Texterkennung für Scans aktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activer le texte des scans"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activar reconocimiento de escaneos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativar reconhecimento de digitalizações"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz rozpoznawanie skanów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktifkan pengenalan pindaian"}}
+      }
+    },
+    "scan.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Scan up to %d pages into one PDF. Uses one vault slot."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "一次最多扫描 %d 页，合成一份 PDF，只占一个名额。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "一次最多掃描 %d 頁，合併成一份 PDF，只佔一個名額。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "最大 %d ページを1つのPDFにして、1件として保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bis zu %d Seiten in einer PDF-Datei. Belegt nur einen Platz."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Jusqu’à %d pages dans un PDF. Un seul emplacement utilisé."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Hasta %d páginas en un PDF. Ocupa un solo espacio."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Até %d páginas em um PDF. Usa apenas um espaço."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Maksymalnie %d stron w jednym pliku PDF. Zajmuje jedno miejsce."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hingga %d halaman dalam satu PDF. Hanya memakai satu slot."}}
+      }
+    },
+    "scan.index": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Text in scans and diary photos"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "识别扫描件和日记插图中的文字"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "辨識掃描檔和日記插圖中的文字"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "スキャンと日記写真の文字認識"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Text in Scans und Tagebuchfotos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Texte des scans et photos du journal"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Texto de escaneos y fotos del diario"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Texto de digitalizações e fotos do diário"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Tekst ze skanów i zdjęć z dziennika"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Teks dalam pindaian dan foto jurnal"}}
+      }
+    },
+    "scan.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No PDF was saved. Scan up to %d pages at a time."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未保存 PDF。请分批扫描，每份最多 %d 页。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "未儲存 PDF。請分批掃描，每份最多 %d 頁。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "PDFは保存されませんでした。一度に %d ページ以内でスキャンしてください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kein PDF gesichert. Scanne höchstens %d Seiten auf einmal."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun PDF enregistré. Numérisez au maximum %d pages à la fois."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se guardó el PDF. Escanea hasta %d páginas por vez."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "PDF não salvo. Escaneie até %d páginas por vez."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie zapisano PDF. Skanuj do %d stron naraz."}},
+        "id": {"stringUnit": {"state": "translated", "value": "PDF belum disimpan. Pindai hingga %d halaman sekaligus."}}
+      }
+    },
+    "scan.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "On this device, recognize up to %d pages without selectable text per PDF and %d photos per journal entry. Results may be incomplete. Only text goes into the encrypted index."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在本机识别每份 PDF 中最多 %d 页没有可选文字的页面，以及每篇日记最多 %d 张插图。结果可能不完整，只有文字会存入加密索引。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在裝置上辨識每份 PDF 最多 %d 頁無可選文字的頁面，以及每篇日記最多 %d 張插圖。結果可能不完整，只有文字會存入加密索引。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "端末上でPDFごとに文字を選択できないページを最大 %d ページ、日記ごとに最大 %d 枚の写真を認識します。結果に漏れがある場合があります。文字だけを暗号化インデックスに保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auf diesem Gerät bis zu %d Seiten ohne auswählbaren Text pro PDF und %d Fotos pro Eintrag erkennen. Ergebnisse können unvollständig sein. Nur Text kommt in den verschlüsselten Index."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sur cet appareil, jusqu’à %d pages sans texte sélectionnable par PDF et %d photos par entrée. Résultats parfois incomplets. Seul le texte rejoint l’index chiffré."}},
+        "es": {"stringUnit": {"state": "translated", "value": "En este dispositivo se procesan hasta %d páginas sin texto seleccionable por PDF y %d fotos por entrada. Puede faltar información. Solo se agrega texto al índice cifrado."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Neste aparelho, até %d páginas sem texto selecionável por PDF e %d fotos por entrada. Pode haver omissões. Só o texto é adicionado ao índice criptografado."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Lokalnie do %d stron bez zaznaczalnego tekstu na PDF i %d zdjęć na wpis. Wyniki mogą być niepełne. Tylko tekst trafia do zaszyfrowanego indeksu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kenali di perangkat ini hingga %d halaman tanpa teks yang bisa dipilih per PDF dan %d foto per entri. Hasil mungkin tidak lengkap. Hanya teks disimpan dalam indeks terenkripsi."}}
+      }
+    },
+    "scan.revoke": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Remove recognized text from these scans and diary photos, then rebuild the index. Originals are kept."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "移除扫描件和日记插图的识别文字，重新建立索引。保留全部原件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "移除掃描檔和日記插圖的辨識文字，重新建立索引。保留所有原件。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "スキャンと日記写真の認識文字を削除し、インデックスを再作成します。原本は残ります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Erkannten Text aus Scans und Tagebuchfotos entfernen und den Index neu aufbauen. Originale bleiben erhalten."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Supprimez le texte reconnu des scans et des photos du journal puis reconstruisez l’index. Les originaux sont conservés."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elimina el texto reconocido de escaneos y fotos del diario y reconstruye el índice. Se conservan los originales."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Remova o texto reconhecido de digitalizações e fotos do diário e recrie o índice. Os originais permanecem."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Usuń rozpoznany tekst ze skanów i zdjęć z dziennika i odbuduj indeks. Oryginały zostaną zachowane."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hapus hasil pengenalan teks pindaian dan foto jurnal lalu buat ulang indeks. File asli tetap disimpan."}}
+      }
+    },
+    "scan.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Scan documents"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "扫描文档"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "掃描文件"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "書類をスキャン"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dokumente scannen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Numériser des documents"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Escanear documentos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escanear documentos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Skanuj dokumenty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pindai dokumen"}}
+      }
+    },
+    "scan.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Scanning isn’t supported on this device. Import an existing PDF from Files."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "当前设备不支持扫描。可以从“文件”导入现成的 PDF。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "此裝置不支援掃描。你可以從「檔案」匯入現有的 PDF。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このデバイスではスキャンできません。「ファイル」から既存のPDFを読み込んでください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dieses Gerät unterstützt keine Scans. Importiere eine PDF aus „Dateien“."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Cet appareil ne permet pas de numériser. Importez un PDF depuis Fichiers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No puedes escanear en este dispositivo. Importa un PDF desde Archivos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Este aparelho não permite escanear. Importe um PDF de Arquivos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "To urządzenie nie obsługuje skanowania. Zaimportuj PDF z aplikacji Pliki."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Perangkat ini tidak mendukung pemindaian. Impor PDF yang sudah ada dari File."}}
       }
     },
     "tray.discard": {
@@ -5329,16 +5479,16 @@
     "lookup.partial": {
       "extractionState": "manual",
       "localizations": {
-        "en": {"stringUnit": {"state": "translated", "value": "Some text was omitted to limit memory use."}},
-        "zh-Hans": {"stringUnit": {"state": "translated", "value": "为控制内存占用，已略过部分文字。"}},
-        "zh-Hant": {"stringUnit": {"state": "translated", "value": "為控制記憶體用量，已略過部分文字。"}},
-        "ja": {"stringUnit": {"state": "translated", "value": "メモリ使用量を抑えるため、一部のテキストを省略しました。"}},
-        "pl": {"stringUnit": {"state": "translated", "value": "Pominięto część tekstu, aby ograniczyć zużycie pamięci."}},
-        "de": {"stringUnit": {"state": "translated", "value": "Um den Speicherbedarf zu begrenzen, wurde ein Teil des Textes ausgelassen."}},
-        "fr": {"stringUnit": {"state": "translated", "value": "Une partie du texte a été omise pour limiter l’utilisation de la mémoire."}},
-        "es": {"stringUnit": {"state": "translated", "value": "Se omitió parte del texto para limitar el uso de memoria."}},
-        "pt-BR": {"stringUnit": {"state": "translated", "value": "Parte do texto foi omitida para limitar o uso de memória."}},
-        "id": {"stringUnit": {"state": "translated", "value": "Sebagian teks dilewati untuk membatasi penggunaan memori."}}
+        "en": {"stringUnit": {"state": "translated", "value": "Some text was skipped because of recognition or size limits."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "部分文字因识别失败或超出处理上限而跳过。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "部分文字因辨識失敗或超過處理上限而略過。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "認識エラーまたはサイズ制限により一部の文字を省略しました。"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pominięto część tekstu z powodu błędów rozpoznawania lub limitu rozmiaru."}},
+        "de": {"stringUnit": {"state": "translated", "value": "Text wurde wegen Erkennungsfehlern oder Größenlimits teilweise übersprungen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Du texte a été ignoré à cause de limites de taille ou d’erreurs de reconnaissance."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se omitió texto por errores de reconocimiento o límites de tamaño."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Parte do texto foi ignorada devido a falhas de reconhecimento ou limites de tamanho."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sebagian teks dilewati karena batas ukuran atau kegagalan pengenalan."}}
       }
     },
     "lookup.pause": {

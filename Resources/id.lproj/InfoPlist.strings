@@ -5,6 +5,6 @@
 
 "NSFaceIDUsageDescription" = "Verifikasi identitas untuk membuka brankas pemilik.";
 
-"NSCameraUsageDescription" = "Ambil foto atau video langsung ke brankas.";
+"NSCameraUsageDescription" = "Ambil foto atau video dan pindai dokumen menjadi PDF untuk brankas.";
 
 "NSPhotoLibraryAddUsageDescription" = "Simpan salinan Live Photo ke Foto setelah Anda mengonfirmasi.";

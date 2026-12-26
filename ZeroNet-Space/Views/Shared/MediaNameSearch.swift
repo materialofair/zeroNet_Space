@@ -125,6 +125,12 @@ struct MediaImportChoices: View {
             pickFiles.buttonStyle(.bordered)
         } else {
             pickFiles
+            Button { request = .init(source: .scan) } label: {
+                Label(String(localized: "scan.title"), systemImage: "doc.viewfinder")
+                    .frame(maxWidth: .infinity, minHeight: 24)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("library.scan")
         }
     }
 
