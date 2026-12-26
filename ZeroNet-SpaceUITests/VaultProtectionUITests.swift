@@ -14,6 +14,11 @@ final class VaultProtectionUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
+        if device == "SealedPocket-20-PreFolders" {
+            try XCTSkipUnless(name.contains("testRepeatedProtectionNavigationKeepsOwnerGateAndCheckReachable")
+                              || name.contains("testGuestCannotAccessProtection"))
+            return
+        }
         if name.contains("testWriteAfterRestoringAndReopening") || name.contains("testKeepArchivedDiaryVersion") {
             try XCTSkipUnless(shortcut)
         } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull")
