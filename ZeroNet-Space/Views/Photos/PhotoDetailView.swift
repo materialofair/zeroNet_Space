@@ -442,6 +442,13 @@ struct ZoomableImageView: View {
             .task {
                 await loadImage()
             }
+            .overlay(alignment: .topLeading) {
+                if photo.isLivePhoto, loadedImage != nil {
+                    LivePhotoControl(item: photo)
+                        .padding(.leading, 16)
+                        .padding(.top, min(112, geometry.size.height * 0.23))
+                }
+            }
         }
     }
 

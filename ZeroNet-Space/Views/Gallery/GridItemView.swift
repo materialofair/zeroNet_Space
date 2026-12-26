@@ -105,7 +105,7 @@ struct GridItemView: View {
     private var overlayInfo: some View {
         HStack(alignment: .bottom) {
             // 类型图标
-            Image(systemName: mediaItem.type.iconName)
+            Image(systemName: mediaItem.isLivePhoto ? "livephoto" : mediaItem.type.iconName)
                 .font(.caption)
                 .foregroundColor(.white)
                 .padding(6)

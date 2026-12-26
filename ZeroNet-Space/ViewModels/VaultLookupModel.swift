@@ -174,7 +174,8 @@ final class VaultLookupModel: ObservableObject {
         switch source {
         case .media(let item):
             let media = VaultLookup.Media(id: item.id, kind: item.isPDFDocument ? .pdf : .photo,
-                                          path: item.encryptedPath, size: item.fileSize, name: item.fullFileName)
+                                          path: item.encryptedPath, size: item.fileSize, name: item.fullFileName,
+                                          live: item.isLivePhoto)
             return try await worker.media(media, password: password, cached: previous, cachedOnly: cachedOnly,
                                           visual: visualEnabled)
         case .diary(let id, let modified):
@@ -313,7 +314,8 @@ final class VaultLookupModel: ObservableObject {
     func compare(_ photo: MediaItem) {
         guard authorized, visualEnabled, state == .ready, let password = auth?.sessionPassword else { return }
         let items = photos.map {
-            VaultLookup.Media(id: $0.id, kind: .photo, path: $0.encryptedPath, size: $0.fileSize, name: $0.fullFileName)
+            VaultLookup.Media(id: $0.id, kind: .photo, path: $0.encryptedPath, size: $0.fileSize,
+                              name: $0.fullFileName, live: $0.isLivePhoto)
         }
         guard let anchor = items.first(where: { $0.id == photo.id }), items.count > 1 else { return }
         lookup?.cancel()

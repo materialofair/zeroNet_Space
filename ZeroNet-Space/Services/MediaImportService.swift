@@ -190,6 +190,9 @@ class MediaImportService {
               !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
         else { throw ImportError.permissionDenied }
         try Task.checkCancellation()
+        if provider.canLoadObject(ofClass: PHLivePhoto.self) {
+            return try await importLivePhoto(provider, password: password)
+        }
         let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }.filter {
             $0.conforms(to: .image) || $0.conforms(to: .movie) || $0.conforms(to: .video)
         }
@@ -230,6 +233,83 @@ class MediaImportService {
         let name = try Self.originalName(url: url, suggested: provider.suggestedName, type: type)
         return try await importSingleFile(url: url, password: password, originalName: name,
                                           pickedType: MediaType.from(utType: type))
+    }
+
+    /// Only use the two resources PhotoKit supplies for this explicit selection.
+    /// A missing motion component must never silently turn into a still import.
+    private func importLivePhoto(_ provider: NSItemProvider, password: String) async throws -> MediaItem {
+        let progress = Progress(totalUnitCount: 1)
+        let live: PHLivePhoto = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                let work = provider.loadObject(ofClass: PHLivePhoto.self) { value, error in
+                    if let value = value as? PHLivePhoto, error == nil {
+                        continuation.resume(returning: value)
+                    } else {
+                        continuation.resume(throwing: LivePhotoPair.Problem.incomplete)
+                    }
+                }
+                progress.addChild(work, withPendingUnitCount: 1)
+            }
+        } onCancel: { progress.cancel() }
+        try Task.checkCancellation()
+        let resources = PHAssetResource.assetResources(for: live)
+        func pair(_ photo: PHAssetResourceType, _ video: PHAssetResourceType) -> (PHAssetResource, PHAssetResource)? {
+            guard let still = resources.first(where: { $0.type == photo }),
+                  let movie = resources.first(where: { $0.type == video }) else { return nil }
+            return (still, movie)
+        }
+        guard let (still, movie) = pair(.fullSizePhoto, .fullSizePairedVideo) ?? pair(.photo, .pairedVideo)
+        else { throw LivePhotoPair.Problem.incomplete }
+        let folder = Self.importSession.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                attributes: [.protectionKey: FileProtectionType.complete])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let image = folder.appendingPathComponent("Photo")
+        let motion = folder.appendingPathComponent("Motion.mov")
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        let manager = PHAssetResourceManager.default()
+        for (resource, url) in [(still, image), (movie, motion)] {
+            try Task.checkCancellation()
+            try await manager.writeData(for: resource, toFile: url, options: options)
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        }
+        return try await importLivePair(still: image, movie: motion,
+                                        suggested: provider.suggestedName ?? still.originalFilename, password: password)
+    }
+
+    func importLivePair(still: URL, movie: URL, suggested: String?, password: String) async throws -> MediaItem {
+        let files = storageService
+        guard files === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        try Task.checkCancellation()
+        let pair = try LivePhotoPair(still: still, movie: movie)
+        let name = try Self.originalName(url: still, suggested: suggested, type: .image)
+        let info = await getVideoMetadata(url: movie)
+        guard let duration = info.duration, duration.isFinite, duration > 0,
+              (info.width ?? 0) > 0, (info.height ?? 0) > 0 else { throw LivePhotoPair.Problem.incomplete }
+        try Task.checkCancellation()
+        let result = try await Self.processFile { () throws -> (String, Data, Int?, Int?) in
+            let bytes = try Data(contentsOf: still)
+            _ = try LivePhotoPair.imageExtension(bytes)
+            guard bytes.count == pair.imageBytes, let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+                  let preview = ThumbnailImageLoader.decode(data: bytes, maxPixelSize: AppConstants.thumbnailMaxSize),
+                  let jpeg = preview.jpegData(compressionQuality: AppConstants.thumbnailCompressionQuality)
+            else { throw LivePhotoPair.Problem.incomplete }
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+            let sealed = try VaultThumbnail.seal(jpeg, key: password)
+            return (try files.saveLivePhoto(pair, password: password), sealed,
+                    properties?[kCGImagePropertyPixelWidth] as? Int, properties?[kCGImagePropertyPixelHeight] as? Int)
+        }
+        guard !Task.isCancelled, files === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport else {
+            try? files.deleteFile(path: result.0)
+            throw CancellationError()
+        }
+        return MediaItem(fileName: (name as NSString).deletingPathExtension, fileExtension: LivePhotoPair.marker,
+                         fileSize: pair.byteCount, type: .photo, encryptedPath: result.0,
+                         thumbnailData: result.1, width: result.2, height: result.3, duration: duration)
     }
 
     private static func originalName(url: URL, suggested: String?, type: UTType) throws -> String {

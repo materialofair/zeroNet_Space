@@ -6,3 +6,5 @@
 "NSFaceIDUsageDescription" = "Confirmez votre identité pour accéder au coffre principal.";
 
 "NSCameraUsageDescription" = "Prendre des photos ou vidéos directement pour le coffre.";
+
+"NSPhotoLibraryAddUsageDescription" = "Enregistrez une copie de la Live Photo dans Photos après confirmation.";

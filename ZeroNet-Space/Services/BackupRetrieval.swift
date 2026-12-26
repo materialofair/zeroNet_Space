@@ -20,7 +20,8 @@ extension OwnerLibrary {
         let chosen = entries.filter { selected.contains($0.id) }
         guard !chosen.isEmpty, chosen.count == selected.count else { throw BackupProblem.changed }
         let needed = chosen.reduce(Int64(0)) { $0 + (preview.diarySizes[$1.id] ?? $1.size) }
-        try BackupStorage.requireSpace(needed, at: .temporaryDirectory)
+        let scratch = chosen.filter(\.isLivePhoto).map(\.size).max() ?? 0
+        try BackupStorage.requireSpace(needed + scratch, at: .temporaryDirectory)
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         let directory = ExportService.reserveDirectory()
@@ -43,8 +44,11 @@ extension OwnerLibrary {
                     let document = try await reader.readDocument(entry)
                     if take { try await files.write(document) }
                 } else {
-                    let destination = take ? try await files.reserve(entry.filename) : nil
+                    let destination = take ? try await files.reserve(entry.isLivePhoto ? UUID().uuidString : entry.filename) : nil
                     _ = try await reader.readMedia(entry, destination: nil, key: nil, original: destination)
+                    if entry.isLivePhoto, let destination {
+                        try await files.expandPair(destination, named: entry.name)
+                    }
                 }
             }
             let verified = try await reader.finish()
@@ -78,6 +82,14 @@ private actor OriginalWriter {
         let url = try ExportService.destination(named: name, in: directory, used: &used)
         urls.append(url)
         return url
+    }
+
+    func expandPair(_ url: URL, named name: String) throws {
+        guard urls.last == url else { throw BackupProblem.changed }
+        let resources = try LivePhotoPair.extract(url, named: name, in: directory, used: &used)
+        try FileManager.default.removeItem(at: url)
+        urls.removeLast()
+        urls.append(contentsOf: [resources.photo, resources.movie])
     }
 
     func write(_ document: DiaryDocument) throws {

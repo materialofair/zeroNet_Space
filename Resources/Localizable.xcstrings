@@ -556,6 +556,141 @@
         "id": {"stringUnit": {"state": "translated", "value": "Rekam video"}}
       }
     },
+    "live.copyWarning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Photos will get an unprotected copy, including the sound and any location data. It may sync to iCloud. The vault copy stays here."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "系统相册会收到一份不受保险库保护的副本，可能包含声音和位置，也可能同步到 iCloud。库内原件会保留。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "「照片」會收到不受保險庫保護的副本，可能包含聲音和位置，也可能同步到 iCloud。保險庫會保留原檔。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "音声や位置情報を含む可能性があるコピーが保管庫の外に保存され、iCloudと同期される場合があります。保管庫の元データは残ります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "„Fotos“ erhält eine ungeschützte Kopie mit Ton und ggf. Standortdaten. Eine iCloud-Synchronisierung ist möglich. Das Original bleibt im Tresor."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Photos reçoit une copie non protégée avec le son et les éventuelles données de localisation. Elle peut être synchronisée avec iCloud. L’original reste dans le coffre."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Fotos recibirá una copia sin protección con sonido y posibles datos de ubicación. Puede sincronizarse con iCloud. El original se queda en la caja fuerte."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Fotos receberá uma cópia desprotegida com áudio e possíveis dados de localização. Ela pode ser sincronizada com o iCloud. O original permanece no cofre."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zdjęcia otrzymają niezabezpieczoną kopię z dźwiękiem i ewentualną lokalizacją. Może ona trafić do iCloud. Oryginał zostaje w sejfie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Foto menerima salinan tanpa perlindungan dengan suara dan data lokasi jika ada. Salinan dapat diselaraskan ke iCloud. File asli tetap di brankas."}}
+      }
+    },
+    "live.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Allow adding to Photos in Settings and try again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "请在系统设置中允许添加照片后重试。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "請在系統設定允許新增照片後重試。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "設定で写真の追加を許可してから再試行してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Erlaube in den Einstellungen das Hinzufügen von Fotos und versuche es erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Autorisez l’ajout de photos dans Réglages et réessayez."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Permite añadir fotos en Ajustes e inténtalo de nuevo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Permita adicionar fotos nos Ajustes e tente de novo."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zezwól na dodawanie zdjęć w Ustawieniach i spróbuj ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Izinkan penambahan foto di Pengaturan, lalu coba lagi."}}
+      }
+    },
+    "live.incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Couldn’t open both parts of this Live Photo. Check the original in Photos and try again."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未能读取实况照片的完整图像和视频。请在系统相册检查原片后重试。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "無法讀取原況照片的完整影像和影片。請在「照片」檢查原檔後重試。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Live Photoの画像と動画を読み込めません。「写真」で元のデータを確認し、もう一度お試しください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bild und Video konnten nicht vollständig geladen werden. Prüfe das Original in „Fotos“ und versuche es erneut."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Impossible d’ouvrir les deux parties de cette Live Photo. Vérifiez l’original dans Photos et réessayez."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se han podido abrir ambas partes de la Live Photo. Comprueba el original en Fotos e inténtalo de nuevo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não foi possível abrir as duas partes da Live Photo. Confira o original no Fotos e tente novamente."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie udało się odczytać obu części Live Photo. Sprawdź oryginał w Zdjęciach i spróbuj ponownie."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kedua bagian Live Photo tidak dapat dibuka. Periksa file asli di Foto, lalu coba lagi."}}
+      }
+    },
+    "live.play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Play Live Photo"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "播放实况"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "播放原況照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Live Photoを再生"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Live Photo abspielen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Lire la Live Photo"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Reproducir Live Photo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Reproduzir Live Photo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odtwórz Live Photo"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Putar Live Photo"}}
+      }
+    },
+    "live.purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save a Live Photo to Photos only when you confirm."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "仅在你确认后，将实况照片副本保存到系统相册。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "只在你確認後將原況照片副本儲存到「照片」。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "確認した場合のみLive Photoのコピーを「写真」に保存します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Eine Kopie des Live Photos wird erst nach Bestätigung in „Fotos“ gesichert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrez une copie de la Live Photo dans Photos après confirmation."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guarda una copia de la Live Photo en Fotos solo al confirmar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salve uma cópia da Live Photo no Fotos apenas após confirmar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisz kopię Live Photo w Zdjęciach tylko po potwierdzeniu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan salinan Live Photo ke Foto setelah Anda mengonfirmasi."}}
+      }
+    },
+    "live.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save to Photos"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "存到系统相册"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存到「照片」"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "「写真」に保存"}},
+        "de": {"stringUnit": {"state": "translated", "value": "In „Fotos“ sichern"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Enregistrer dans Photos"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guardar en Fotos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvar no Fotos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisz w Zdjęciach"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan ke Foto"}}
+      }
+    },
+    "live.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Live Photo saved to Photos."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "实况照片已保存到系统相册。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原況照片已儲存到「照片」。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Live Photoを「写真」に保存しました。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Live Photo in „Fotos“ gesichert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Live Photo enregistrée dans Photos."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Live Photo guardada en Fotos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Live Photo salva no Fotos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zapisano Live Photo w Zdjęciach."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Live Photo disimpan ke Foto."}}
+      }
+    },
+    "live.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "For a Live Photo, the image can be up to 32 MB and the movie up to 192 MB."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "实况照片的原图上限为 32 MB，配对视频上限为 192 MB。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原況照片的原圖上限為 32 MB，配對影片上限為 192 MB。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Live Photoの画像は32 MB、動画は192 MBまでです。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bei Live Photos sind bis zu 32 MB für das Bild und 192 MB für das Video möglich."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Limites des Live Photos de 32 Mo pour l’image et 192 Mo pour la vidéo."}},
+        "es": {"stringUnit": {"state": "translated", "value": "En una Live Photo, la imagen admite hasta 32 MB y el vídeo hasta 192 MB."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A imagem da Live Photo pode ter até 32 MB e o vídeo até 192 MB."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "W Live Photo zdjęcie może mieć do 32 MB, a film do 192 MB."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gambar Live Photo dibatasi hingga 32 MB dan video hingga 192 MB."}}
+      }
+    },
+    "live.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "实况照片"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "原況照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Live Photo"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Live Photo"}}
+      }
+    },
     "originals.batch": {
       "extractionState": "manual",
       "localizations": {
@@ -4204,16 +4339,16 @@
     "import.sourceNotice": {
       "extractionState": "manual",
       "localizations": {
-        "en": {"stringUnit": {"state": "translated", "value": "The source stays in place. Photos sends its current version. Live Photos import as stills only. Keep a separate backup."}},
-        "zh-Hans": {"stringUnit": {"state": "translated", "value": "导入不会删除来源。相册提供当前版本，实况照片只保存静态图。请另留备份。"}},
-        "zh-Hant": {"stringUnit": {"state": "translated", "value": "匯入不會刪除來源。相簿提供目前版本，原況照片只儲存靜態圖。請另留備份。"}},
-        "ja": {"stringUnit": {"state": "translated", "value": "元の項目は削除されません。写真は現在の版、Live Photosは静止画のみ保存します。別途バックアップしてください。"}},
-        "pl": {"stringUnit": {"state": "translated", "value": "Źródło pozostaje. Zdjęcia przekazują bieżącą wersję, Live Photos tylko kadr. Zachowaj kopię zapasową."}},
-        "de": {"stringUnit": {"state": "translated", "value": "Die Quelle bleibt erhalten. Fotos liefert die aktuelle Version, Live Photos nur als Standbild. Separat sichern."}},
-        "fr": {"stringUnit": {"state": "translated", "value": "La source est conservée. Photos fournit la version actuelle et uniquement l’image fixe des Live Photos. Gardez une sauvegarde."}},
-        "es": {"stringUnit": {"state": "translated", "value": "Se conserva el origen. Fotos envía la versión actual y solo la imagen fija de Live Photos. Guarda una copia de seguridad."}},
-        "pt-BR": {"stringUnit": {"state": "translated", "value": "A origem é mantida. O Fotos envia a versão atual e só a imagem estática das Live Photos. Guarde um backup."}},
-        "id": {"stringUnit": {"state": "translated", "value": "Sumber tetap ada. Foto mengirim versi saat ini dan hanya gambar diam Live Photos. Simpan cadangan terpisah."}}
+        "en": {"stringUnit": {"state": "translated", "value": "Your originals stay in Photos or Files. A Live Photo from Photos uses one slot and exports as an image and a video. Keep a separate backup."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "导入不会删除来源。从相册选取的实况照片占 1 项，导出为原图和配对视频。请另留备份。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "匯入不會刪除來源。從「照片」選取的原況照片占 1 項，匯出為原圖和配對影片。請另留備份。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "元のデータは残ります。「写真」からのLive Photoは1件として数え、画像と動画で書き出します。別途バックアップしてください。"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Oryginały pozostają bez zmian. Live Photo ze Zdjęć zajmuje jedno miejsce i jest eksportowane jako zdjęcie i film. Zachowaj kopię zapasową."}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die Originale bleiben erhalten. Ein Live Photo aus „Fotos“ zählt als ein Objekt und wird als Bild und Video exportiert. Separat sichern."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les originaux sont conservés. Une Live Photo de Photos compte pour un élément et s’exporte en image et vidéo. Gardez une sauvegarde."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se conservan los originales. Una Live Photo de Fotos ocupa un espacio y se exporta como imagen y vídeo. Guarda una copia de seguridad."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Os originais são mantidos. Uma Live Photo do Fotos conta como um item e é exportada como imagem e vídeo. Guarde um backup."}},
+        "id": {"stringUnit": {"state": "translated", "value": "File asli tetap disimpan. Live Photo dari Foto memakai satu slot dan diekspor menjadi gambar dan video. Simpan cadangan terpisah."}}
       }
     },
     "import.stored": {

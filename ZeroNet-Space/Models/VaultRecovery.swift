@@ -42,7 +42,7 @@ nonisolated struct VaultEntry: Codable, Equatable, Identifiable, Sendable {
     let tags: [String]
 
     var isDiary: Bool { kind == "note" }
-    var filename: String { name + ext }
+    var filename: String { isLivePhoto ? name : name + ext }
 
     @MainActor init(_ item: MediaItem) {
         id = item.id

@@ -442,6 +442,7 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SealedPocket;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo or video directly into your vault.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save a Live Photo to Photos only when you confirm.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record voice memos and sound for videos saved to your vault.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import the photos and videos you select and encrypt them in your vault.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -486,6 +487,7 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SealedPocket;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo or video directly into your vault.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save a Live Photo to Photos only when you confirm.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record voice memos and sound for videos saved to your vault.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Import the photos and videos you select and encrypt them in your vault.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

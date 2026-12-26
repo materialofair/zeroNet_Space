@@ -59,6 +59,8 @@ struct MediaDetailView: View {
 
             if mediaItem.isPDFDocument {
                 ProtectedPDFReaderView(item: mediaItem).id(mediaItem.id)
+            } else if mediaItem.isLivePhoto {
+                ZoomableImageView(photo: mediaItem)
             } else if isLoading {
                 loadingView
             } else if let errorMessage = errorMessage {
@@ -84,7 +86,7 @@ struct MediaDetailView: View {
             Text(GuestDeletion.message(String(localized: "media.delete.confirmation")))
         }
         .task {
-            guard !mediaItem.isPDFDocument else { return }
+            guard !mediaItem.isPDFDocument, !mediaItem.isLivePhoto else { return }
             print("⚡️ MediaDetailView.task 开始执行")
             print("⚡️ Task执行环境 - MediaItem ID: \(mediaItem.id)")
             print("⚡️ Task执行环境 - 文件路径: \(mediaItem.encryptedPath)")

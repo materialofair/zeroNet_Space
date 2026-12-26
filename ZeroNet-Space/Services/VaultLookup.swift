@@ -100,6 +100,7 @@ actor VaultLookup {
         let path: String
         let size: Int64
         let name: String
+        var live = false
     }
 
     func pdfData(path: String, password: String, size: Int64) throws -> Data {
@@ -107,10 +108,11 @@ actor VaultLookup {
         return try Self.read(url, password: password, size: size)
     }
 
-    private func mediaURL(path: String, size: Int64) throws -> URL {
+    private func mediaURL(path: String, size: Int64, live: Bool = false) throws -> URL {
         let url = files.getFileURL(for: path).resolvingSymlinksInPath()
         guard url.deletingLastPathComponent().path == files.getStorageDirectory().resolvingSymlinksInPath().path,
-              size >= 0, size <= Self.sourceLimit else { throw CocoaError(.fileReadNoPermission) }
+              size >= 0, size <= (live ? LivePhotoPair.maximumSize : Self.sourceLimit)
+        else { throw CocoaError(.fileReadNoPermission) }
         return url
     }
 
@@ -125,15 +127,17 @@ actor VaultLookup {
     func media(_ input: Media, password: String, cached: LookupEntry?, cachedOnly: Bool = false,
                visual: Bool = false) async throws -> LookupEntry {
         try Task.checkCancellation()
-        let url = try mediaURL(path: input.path, size: input.size)
+        let url = try mediaURL(path: input.path, size: input.size, live: input.live)
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey])
         guard values.isRegularFile == true, let size = values.fileSize, let modified = values.contentModificationDate,
-              size > 0, size <= Self.sourceLimit * 2 else { throw CocoaError(.fileReadTooLarge) }
+              size > 0, size <= (input.live ? LivePhotoPair.maximumSize : Self.sourceLimit) * 2
+        else { throw CocoaError(.fileReadTooLarge) }
         let stamp = "\(url.lastPathComponent)/\(size)/\(input.size)/\(modified.timeIntervalSinceReferenceDate)"
         if let cached, cached.id == input.id, cached.kind == input.kind, cached.name == input.name,
            cached.stamp == stamp, input.kind != .photo || (cached.visual != nil) == visual { return cached }
         guard !cachedOnly else { throw CocoaError(.fileReadCorruptFile) }
-        let bytes = try Self.read(url, password: password, size: input.size)
+        let bytes = try input.live ? LivePhotoPair.preview(url, password: password, size: input.size)
+                                   : Self.read(url, password: password, size: input.size)
         if input.kind == .pdf {
             return try Self.pdf(bytes, id: input.id, name: input.name, stamp: stamp)
         }
@@ -165,9 +169,11 @@ actor VaultLookup {
                  progress: @MainActor @Sendable (Int) -> Void) async throws -> ([LookupHit], Int) {
         func feature(_ input: Media) throws -> VisualAnalysis.Signature {
             guard input.kind == .photo else { throw CocoaError(.fileReadUnsupportedScheme) }
-            let url = try mediaURL(path: input.path, size: input.size)
+            let url = try mediaURL(path: input.path, size: input.size, live: input.live)
             return try autoreleasepool {
-                try VisualAnalysis.feature(Self.read(url, password: password, size: input.size))
+                let bytes = try input.live ? LivePhotoPair.preview(url, password: password, size: input.size)
+                                           : Self.read(url, password: password, size: input.size)
+                return try VisualAnalysis.feature(bytes)
             }
         }
         let reference = try feature(anchor)

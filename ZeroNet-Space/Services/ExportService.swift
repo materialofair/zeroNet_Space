@@ -82,7 +82,7 @@ class ExportService {
         let storage = FileStorageService.shared.getStorageDirectory().resolvingSymlinksInPath()
         let sources = items.map { item in
             (url: FileStorageService.shared.getFileURL(for: item.encryptedPath),
-             name: item.fullFileName, size: item.fileSize)
+             name: item.fullFileName, size: item.fileSize, live: item.isLivePhoto)
         }
         let progress = Progress(totalUnitCount: Int64(sources.count))
         currentExport = progress
@@ -100,7 +100,8 @@ class ExportService {
                     guard !progress.isCancelled else { throw ExportError.cancelled }
                     let input = source.url.resolvingSymlinksInPath()
                     guard input.deletingLastPathComponent().path == storage.path else { throw ExportError.exportFailed }
-                    let url = try Self.destination(named: source.name, in: directory, used: &usedNames)
+                    let url = try Self.destination(named: source.live ? UUID().uuidString : source.name,
+                                                   in: directory, used: &usedNames)
                     do {
                         try EncryptionService.shared.decryptFile(
                             inputURL: input, to: url, password: password,
@@ -113,7 +114,14 @@ class ExportService {
                         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
                         guard attributes[.size] as? Int64 == source.size else { throw ExportError.decryptionFailed }
                     }
-                    exported.append(url)
+                    if source.live {
+                        let pair = try LivePhotoPair.extract(url, named: source.name, in: directory,
+                                                            used: &usedNames, cancelled: { progress.isCancelled })
+                        try FileManager.default.removeItem(at: url)
+                        exported.append(contentsOf: [pair.photo, pair.movie])
+                    } else {
+                        exported.append(url)
+                    }
                     if let progressHandler {
                         DispatchQueue.main.async {
                             if !progress.isCancelled { progressHandler(index + 1, sources.count) }

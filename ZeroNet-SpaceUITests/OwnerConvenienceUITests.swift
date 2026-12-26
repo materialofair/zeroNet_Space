@@ -143,6 +143,61 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertEqual(consent.value as? String, "0")
     }
 
+    /// The newest picker asset on this disposable device is a synthetic paired image and movie.
+    func testLivePhotoPickerStoresOneItemAndReopensNativePlayback() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Live")
+        launch(true)
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'vault.photo.'"))
+        if !tiles.firstMatch.waitForExistence(timeout: 2) {
+            tap("library.pickPhotos")
+            let photos = app.images.matching(identifier: "PXGGridLayout-Info")
+            XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 12), app.debugDescription)
+            capture("live-picker")
+            let live = photos.matching(NSPredicate(format: "label CONTAINS[c] 'Live' OR label CONTAINS '实况'"))
+            let tile = live.count == 1 ? live.firstMatch : photos.firstMatch
+            tile.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+            let add = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add", "Done", "添加", "完成"])).firstMatch
+            XCTAssertTrue(add.waitForExistence(timeout: 5))
+            add.tap()
+            XCTAssertTrue(app.staticTexts["import.result"].waitForExistence(timeout: 25), app.debugDescription)
+            XCTAssertEqual(app.staticTexts["import.inventory"].firstMatch.label, "1 / 75")
+            capture("live-receipt")
+            tap("import.done")
+        }
+        for attempt in 0...1 {
+            if attempt == 1 { app.terminate(); launch(true) }
+            XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertEqual(tiles.count, 1)
+            XCTAssertEqual(tiles.firstMatch.label, "实况照片")
+            tiles.firstMatch.tap()
+            XCTAssertTrue(app.buttons["live.play"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+            if attempt == 0 { capture("live-preview") }
+            tap("live.play")
+            XCTAssertTrue(app.buttons["live.replay"].firstMatch.waitForExistence(timeout: 12), app.debugDescription)
+            XCTAssertFalse(app.descendants(matching: .any)["live.movie"].firstMatch.exists)
+            tap("live.replay")
+            XCTAssertTrue(app.images["live.started"].firstMatch.waitForExistence(timeout: 6), app.debugDescription)
+            if attempt == 0 { capture("live-playing") }
+            if attempt == 1 {
+                tap("live.save")
+                let alert = app.alerts.firstMatch
+                XCTAssertTrue(alert.waitForExistence(timeout: 5))
+                XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS 'iCloud'")).firstMatch.exists)
+                capture("live-confirm")
+                alert.buttons["取消"].tap()
+                tap("live.save")
+                XCTAssertTrue(alert.waitForExistence(timeout: 5))
+                alert.buttons["存到系统相册"].tap()
+                XCTAssertTrue(alert.staticTexts["实况照片已保存到系统相册。"].waitForExistence(timeout: 12),
+                              app.debugDescription)
+                capture("live-saved")
+                alert.buttons["确定"].tap()
+            }
+            tap("live.close")
+            XCTAssertTrue(app.buttons["live.play"].firstMatch.waitForExistence(timeout: 8))
+        }
+    }
+
     func testCameraDenialOrUnavailableHardwareLeavesQuotaUntouched() throws {
         try XCTSkipUnless(deviceName == "SealedPocket-Plus-Camera")
         launch(true)

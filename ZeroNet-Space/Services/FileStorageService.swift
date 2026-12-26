@@ -133,6 +133,14 @@ nonisolated class FileStorageService: @unchecked Sendable {
         return fileName
     }
 
+    func saveLivePhoto(_ pair: LivePhotoPair, password: String) throws -> String {
+        try checkStorageSpace(requiredBytes: pair.byteCount)
+        let name = generateUniqueFileName(originalName: nil)
+        let url = storageDirectory.appendingPathComponent(name)
+        try encryptionService.storeOriginal(to: url, password: password, size: pair.byteCount, produce: pair.write)
+        return name
+    }
+
     /// 读取加密数据
     /// - Parameter path: 文件相对路径（文件名）
     /// - Returns: 加密的数据

@@ -161,7 +161,8 @@ struct BackupBrowser: View {
                         Text(name).font(.body.weight(.medium)).lineLimit(2)
                         Label(ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
                               + " · " + item.createdAt.formatted(date: .abbreviated, time: .omitted),
-                              systemImage: module.protectionIcon).font(.caption).foregroundStyle(.secondary)
+                              systemImage: item.isLivePhoto ? "livephoto" : module.protectionIcon)
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Image(systemName: "eye").foregroundStyle(Color.vaultAccent)

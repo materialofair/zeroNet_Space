@@ -103,7 +103,10 @@ struct FolderMediaPreview: View {
                         .id(item.id)
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("folders.preview.content")
-                } else if !guest.canShare && item.type == .photo {
+                } else if item.isLivePhoto, let managedProfile {
+                    LivePhotoPlayback(item: item, managedProfile: managedProfile)
+                        .accessibilityIdentifier("folders.preview.content")
+                } else if item.isLivePhoto || (!guest.canShare && item.type == .photo) {
                     ZoomableImageView(photo: item)
                         .background(.black)
                         .accessibilityIdentifier("folders.preview.content")
@@ -129,6 +132,7 @@ struct FolderMediaPreview: View {
             }
         }
         .task(id: item.id) {
+            guard !item.isLivePhoto else { return }
             guard !item.isPDFDocument || managedProfile != nil else { return }
             // Only hand a file URL to Quick Look when external sharing is allowed.
             if !guest.canShare {

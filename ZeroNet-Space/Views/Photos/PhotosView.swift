@@ -255,7 +255,7 @@ struct PhotosView: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(photo.type.displayName)
+        .accessibilityLabel(photo.isLivePhoto ? String(localized: "live.title") : photo.type.displayName)
         .accessibilityValue(location.map { photo.fileName + ", " + $0 } ?? photo.fileName)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("vault.photo.\(photo.id)")

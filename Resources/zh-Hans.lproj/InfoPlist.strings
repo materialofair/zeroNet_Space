@@ -19,3 +19,5 @@
 "NSFaceIDUsageDescription" = "验证身份以访问主人资料库。";
 
 "NSCameraUsageDescription" = "直接拍摄照片或视频，加密保存到保险库。";
+
+"NSPhotoLibraryAddUsageDescription" = "仅在你确认后，将实况照片副本保存到系统相册。";

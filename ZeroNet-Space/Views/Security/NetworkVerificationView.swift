@@ -40,7 +40,9 @@ struct NetworkVerificationView: View {
     @ViewBuilder private var permissions: some View {
         Section {
             permission(String(localized: "network.permission.photos"), icon: "photo",
-                       status: photoStatus, purpose: String(localized: "privacy.photos"))
+                       status: photoStatus(.readWrite), purpose: String(localized: "privacy.photos"))
+            permission(String(localized: "live.save"), icon: "photo.badge.plus",
+                       status: photoStatus(.addOnly), purpose: String(localized: "live.purpose"))
             permission(String(localized: "network.permission.camera"), icon: "camera",
                        status: status(.video), purpose: String(localized: "privacy.camera"))
             permission(String(localized: "network.permission.microphone"), icon: "mic",
@@ -69,8 +71,8 @@ struct NetworkVerificationView: View {
         }
     }
 
-    private var photoStatus: String {
-        switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
+    private func photoStatus(_ level: PHAccessLevel) -> String {
+        switch PHPhotoLibrary.authorizationStatus(for: level) {
         case .authorized: String(localized: "privacy.allowed")
         case .limited: String(localized: "privacy.limited")
         case .notDetermined: String(localized: "privacy.pending")
@@ -97,6 +99,7 @@ struct NetworkVerificationView: View {
     @ViewBuilder private var dataFlow: some View {
         Section {
             Text(String(localized: "privacy.photos"))
+            Text(String(localized: "live.copyWarning"))
             Text(String(localized: "network.import.cloud.notice"))
             Text(String(localized: "privacy.temp"))
         } header: { Text(String(localized: "network.dataFlow.title")) }

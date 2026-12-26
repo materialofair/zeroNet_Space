@@ -74,7 +74,7 @@ final class MediaItem {
     /// 完整文件名（带扩展名）
     @Transient
     var fullFileName: String {
-        fileName + fileExtension
+        isLivePhoto ? fileName : fileName + fileExtension
     }
 
     /// 格式化的文件大小
