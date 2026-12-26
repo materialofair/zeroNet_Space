@@ -30,6 +30,8 @@ private struct VaultSearchView: View {
     @ObservedObject private var settings = AppSettings.shared
     @State private var purchase = false
     @State private var clearing = false
+    @State private var changingVision = false
+    @State private var choosingReference = false
     @State private var preview: LookupHit?
     @State private var session: UUID?
     @FocusState private var typing: Bool
@@ -81,6 +83,12 @@ private struct VaultSearchView: View {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
                             if settings.isVIP && model.state != .building {
+                                Button { changingVision = true } label: {
+                                    Label(model.visualEnabled ? String(localized: "visual.disable")
+                                                              : String(localized: "visual.enable"),
+                                          systemImage: "photo.on.rectangle")
+                                }
+                                .accessibilityIdentifier("visual.manage")
                                 Button { model.start(in: context, rebuild: true) } label: {
                                     Label(String(localized: "lookup.rebuild"), systemImage: "arrow.clockwise")
                                 }.accessibilityIdentifier("lookup.rebuild")
@@ -118,6 +126,23 @@ private struct VaultSearchView: View {
                 .accessibilityIdentifier("lookup.confirmClear")
             Button(String(localized: "common.cancel"), role: .cancel) {}
         } message: { Text(String(localized: "lookup.clearHint")) }
+        .alert(String(localized: "visual.title"), isPresented: $changingVision) {
+            Button(model.visualEnabled ? String(localized: "visual.disable") : String(localized: "visual.enable")) {
+                model.start(in: context, rebuild: true, visual: !model.visualEnabled)
+            }
+            .accessibilityIdentifier("visual.confirm")
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+        } message: {
+            Text(model.visualEnabled ? String(localized: "visual.disableHint") : String(localized: "visual.privacy"))
+        }
+        .sheet(isPresented: $choosingReference) {
+            if active && settings.isVIP && model.visualEnabled {
+                ReferencePhotoPicker(photos: model.photos) { item in
+                    choosingReference = false
+                    model.compare(item)
+                }
+            }
+        }
         .sheet(isPresented: $purchase) {
             if active && guest.isOwnerMode { VIPPurchaseView(reason: .lookup) {} }
         }
@@ -133,6 +158,8 @@ private struct VaultSearchView: View {
         model.revoke()
         preview = nil
         clearing = false
+        changingVision = false
+        choosingReference = false
         purchase = false
         dismiss()
     }
@@ -153,6 +180,13 @@ private struct VaultSearchView: View {
             Label(String(localized: "lookup.privacy"), systemImage: "lock.shield")
                 .font(.callout).foregroundStyle(.secondary)
             if settings.isVIP {
+                Toggle(isOn: $model.visualEnabled) {
+                    Label(String(localized: "visual.title"), systemImage: "photo.on.rectangle")
+                }
+                .accessibilityIdentifier("visual.consent")
+                if model.visualEnabled {
+                    Text(String(localized: "visual.privacy")).font(.footnote).foregroundStyle(.secondary)
+                }
                 Button { model.start(in: context, rebuild: true) } label: {
                     Text(String(localized: "lookup.enable")).frame(maxWidth: .infinity)
                 }
@@ -204,10 +238,15 @@ private struct VaultSearchView: View {
             Label(String(format: String(localized: "lookup.ready"), model.completed - model.skipped), systemImage: "lock.fill")
                 .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("lookup.ready")
         }
-        if model.state == .ready && model.total == 0 {
+        if let reference = model.reference {
+            comparison(reference)
+        } else if model.state == .ready && model.total == 0 {
             ContentUnavailableView(String(localized: "lookup.empty"), systemImage: "tray")
         } else {
             field
+            if model.visualEnabled && model.query.isEmpty {
+                visualOptions
+            }
             if model.skipped > 0 {
                 Text(String(format: String(localized: "lookup.skipped"), model.skipped))
                     .font(.footnote).foregroundStyle(.secondary)
@@ -216,14 +255,16 @@ private struct VaultSearchView: View {
                 Text(String(localized: "lookup.partial")).font(.footnote).foregroundStyle(.secondary)
             }
             if model.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(String(localized: model.state == .sample ? "lookup.sampleQuery" : "lookup.hint"))
+                Text(model.visualEnabled ? String(localized: "visual.hint") :
+                        String(localized: model.state == .sample ? "lookup.sampleQuery" : "lookup.hint"))
                     .foregroundStyle(.secondary)
                 Text(String(localized: "lookup.scope")).font(.callout).foregroundStyle(.secondary)
             } else if model.searching {
                 ProgressView().frame(maxWidth: .infinity)
             } else if model.groups.isEmpty {
                 ContentUnavailableView {
-                    Label(String(localized: "lookup.noResults"), systemImage: "text.magnifyingglass")
+                    Label(model.visualEnabled ? String(localized: "library.noMatches") : String(localized: "lookup.noResults"),
+                          systemImage: "text.magnifyingglass")
                 } description: { Text(String(localized: "lookup.noResultsHint")) }
             } else {
                 hitList
@@ -232,10 +273,67 @@ private struct VaultSearchView: View {
         if model.state == .sample { upgrade }
     }
 
+    @ViewBuilder private var visualOptions: some View {
+        let topics = VisualTopic.allCases.filter { model.topicCounts[$0] != nil }
+            .sorted { model.topicCounts[$0, default: 0] > model.topicCounts[$1, default: 0] }
+        if !topics.isEmpty {
+            ScrollView(.horizontal) {
+                HStack {
+                    ForEach(topics, id: \.self) { topic in
+                        Button {
+                            typing = false
+                            model.query = topic.title
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(topic.title)
+                                Text(model.topicCounts[topic, default: 0], format: .number).monospacedDigit()
+                            }
+                        }
+                        .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                        .accessibilityIdentifier("visual.topic." + topic.rawValue)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+        if model.photos.count > 1 {
+            Button { typing = false; choosingReference = true } label: {
+                Label(String(localized: "visual.compare"), systemImage: "square.stack.3d.down.right")
+            }
+            .accessibilityIdentifier("visual.compare")
+        }
+        if model.limitedVision {
+            Text(String(localized: "visual.limited")).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private func comparison(_ name: String) -> some View {
+        HStack {
+            Label(name, systemImage: "photo").font(.headline).lineLimit(2)
+            Spacer()
+            Button(String(localized: "common.close")) { model.endComparison() }
+                .accessibilityIdentifier("visual.close")
+        }
+        if model.searching {
+            ProgressView(value: Double(model.compared), total: Double(max(1, model.compareCount))) {
+                Text(String(format: String(localized: "visual.progress"), model.compared, model.compareCount))
+            }
+        } else {
+            Text(String(localized: "visual.closest")).font(.callout).foregroundStyle(.secondary)
+            if model.compareSkipped > 0 {
+                Text(String(format: String(localized: "visual.skipped"), model.compareSkipped))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            if model.groups.isEmpty { Text(String(localized: "library.noMatches")) }
+            hitList
+        }
+    }
+
     private var field: some View {
         HStack {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField(String(localized: "lookup.placeholder"), text: $model.query)
+            TextField(model.visualEnabled ? String(localized: "visual.placeholder") : String(localized: "lookup.placeholder"),
+                      text: $model.query)
                 .focused($typing).autocorrectionDisabled().textInputAutocapitalization(.never)
                 .modifier(VaultPrivateInput()).privacySensitive().submitLabel(.search).onSubmit { typing = false }
                 .accessibilityIdentifier("lookup.field")
@@ -260,6 +358,9 @@ private struct VaultSearchView: View {
                     ForEach(hits) { hit in
                         Button { typing = false; preview = hit } label: {
                             HStack {
+                                if hit.kind == .photo, let photo = model.photo(for: hit.id) {
+                                    SearchPhotoThumbnail(item: photo, size: 64)
+                                }
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(marked(hit.title)).font(.headline).lineLimit(2)
                                     if !hit.snippet.isEmpty { Text(marked(hit.snippet)).font(.body).lineLimit(3) }
@@ -283,7 +384,7 @@ private struct VaultSearchView: View {
     private func marked(_ text: String) -> AttributedString {
         var label = AttributedString(text)
         let term = model.query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let range = label.range(of: term, options: VaultLookup.options) {
+        if !term.isEmpty, model.reference == nil, let range = label.range(of: term, options: VaultLookup.options) {
             label[range].backgroundColor = Color.yellow.opacity(0.35)
         }
         return label

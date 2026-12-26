@@ -14,6 +14,13 @@ final class VaultLookupModel: ObservableObject {
     @Published private(set) var completed = 0
     @Published private(set) var issue: String?
     @Published var query = ""
+    @Published var visualEnabled = false
+    @Published private(set) var reference: String?
+    @Published private(set) var compared = 0
+    private(set) var compareCount = 0
+    private(set) var compareSkipped = 0
+    private(set) var limitedVision = false
+    private(set) var topicCounts = [VisualTopic: Int]()
     private(set) var entries = [LookupEntry]()
     private(set) var skipped = 0
     private(set) var partial = false
@@ -25,6 +32,8 @@ final class VaultLookupModel: ObservableObject {
     private var generation: UUID?
     private var run = UUID()
     private var sources: [Source] = []
+    private var photoItems = [MediaItem]()
+    private var photosByID = [UUID: MediaItem]()
     private var locations: [UUID: String] = [:]
     private var bytes = 0
     private var cache = [UUID: LookupEntry]()
@@ -81,9 +90,12 @@ final class VaultLookupModel: ObservableObject {
     func folder(for id: UUID) -> String { locations[id] ?? String(localized: "folders.root") }
 
     /// No SwiftData fetch occurs on the free demo or before consent.
-    func start(in context: ModelContext, rebuild: Bool = false) {
+    func start(in context: ModelContext, rebuild: Bool = false, visual: Bool? = nil) {
         guard authorized, GuestWorkspace.permits(context.container), auth?.sessionPasswordData != nil else { return }
+        let wasVisual = visualEnabled
+        let useVision = visual ?? wasVisual
         reset()
+        visualEnabled = useVision
         state = .loading
         let token = run
         work = Task { [weak self] in
@@ -94,6 +106,7 @@ final class VaultLookupModel: ObservableObject {
                     let archive = try await worker.restore(password: password)
                     guard valid(token) else { return }
                     guard let archive else { state = .start; return }
+                    visualEnabled = archive.visualEnabled == true
                     cache = Dictionary(archive.entries.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
                     try collect(in: context)
                     if archive.paused {
@@ -101,6 +114,12 @@ final class VaultLookupModel: ObservableObject {
                         return
                     }
                 } else {
+                    // Revoking visual consent removes the prior cache first.
+                    // Interrupting the rebuild cannot re-enable visual search.
+                    if wasVisual && !useVision {
+                        try await worker.clear()
+                        guard valid(token) else { return }
+                    }
                     try collect(in: context)
                 }
                 await build(token)
@@ -122,6 +141,10 @@ final class VaultLookupModel: ObservableObject {
             predicate: #Predicate { $0.typeRawValue == "photo" || $0.typeRawValue == "document" }))
             .sorted { $0.createdAt > $1.createdAt }
         for item in items where item.type == .photo || item.isPDFDocument {
+            if item.type == .photo {
+                photoItems.append(item)
+                photosByID[item.id] = item
+            }
             if let folder = item.folderID { locations[item.id] = locations[folder] }
             sources.append(.media(item))
         }
@@ -152,7 +175,8 @@ final class VaultLookupModel: ObservableObject {
         case .media(let item):
             let media = VaultLookup.Media(id: item.id, kind: item.isPDFDocument ? .pdf : .photo,
                                           path: item.encryptedPath, size: item.fileSize, name: item.fullFileName)
-            return try await worker.media(media, password: password, cached: previous, cachedOnly: cachedOnly)
+            return try await worker.media(media, password: password, cached: previous, cachedOnly: cachedOnly,
+                                          visual: visualEnabled)
         case .diary(let id, let modified):
             if let previous, previous.kind == .diary, previous.stamp == String(modified.timeIntervalSinceReferenceDate) {
                 return previous
@@ -167,7 +191,11 @@ final class VaultLookupModel: ObservableObject {
         if bytes + cost <= VaultLookup.textBudget {
             bytes += cost
             entries.append(entry)
-            if entry.pages.isEmpty { skipped += 1 }
+            if entry.pages.isEmpty && entry.visual?.topics.isEmpty != false { skipped += 1 }
+            if let analysis = entry.visual {
+                limitedVision = limitedVision || analysis.incomplete
+                for topic in analysis.topics { topicCounts[topic, default: 0] += 1 }
+            }
             partial = partial || entry.partial
         } else {
             partial = true
@@ -224,7 +252,7 @@ final class VaultLookupModel: ObservableObject {
     private func save(_ token: UUID, paused: Bool) async {
         guard valid(token), let password = auth?.sessionPassword else { return }
         do {
-            try await worker.save(.init(entries: entries, paused: paused), password: password)
+            try await worker.save(.init(entries: entries, paused: paused, visualEnabled: visualEnabled), password: password)
         } catch {
             if valid(token) { issue = String(localized: "lookup.saveError") }
         }
@@ -258,6 +286,7 @@ final class VaultLookupModel: ObservableObject {
     }
 
     func search() {
+        guard reference == nil else { return }
         lookup?.cancel()
         groups = []
         searching = false
@@ -276,10 +305,52 @@ final class VaultLookupModel: ObservableObject {
         }
     }
 
+    var photos: [MediaItem] {
+        guard visualEnabled, authorized, state == .ready else { return [] }
+        return photoItems
+    }
+
+    func compare(_ photo: MediaItem) {
+        guard authorized, visualEnabled, state == .ready, let password = auth?.sessionPassword else { return }
+        let items = photos.map {
+            VaultLookup.Media(id: $0.id, kind: .photo, path: $0.encryptedPath, size: $0.fileSize, name: $0.fullFileName)
+        }
+        guard let anchor = items.first(where: { $0.id == photo.id }), items.count > 1 else { return }
+        lookup?.cancel()
+        reference = anchor.name
+        groups = []
+        compareSkipped = 0
+        compared = 0
+        compareCount = items.count
+        searching = true
+        let token = run
+        lookup = Task { @MainActor [weak self, worker] in
+            do {
+                let (hits, skipped) = try await worker.similar(to: anchor, among: items, password: password) {
+                    [weak self] count in
+                    guard let self, self.valid(token), self.reference != nil else { return }
+                    self.compared = count
+                }
+                guard let self, valid(token), reference != nil else { return }
+                groups = VaultLookup.sections(hits)
+                compareSkipped = skipped
+                searching = false
+            } catch {
+                guard let self, valid(token), reference != nil else { return }
+                searching = false
+                compareSkipped = items.count
+            }
+        }
+    }
+
+    func endComparison() {
+        lookup?.cancel()
+        reference = nil
+        search()
+    }
+
     func photo(for id: UUID) -> MediaItem? {
-        guard authorized, case .media(let item) = sources.first(where: { $0.id == id }),
-              item.type == .photo else { return nil }
-        return item
+        authorized ? photosByID[id] : nil
     }
 
     func preview(_ hit: LookupHit) async throws -> Preview {
@@ -337,9 +408,18 @@ final class VaultLookupModel: ObservableObject {
         completed = 0
         context = nil
         sources = []
+        photoItems = []
+        photosByID = [:]
         locations = [:]
         cache = [:]
         skipped = 0
+        visualEnabled = false
+        reference = nil
+        compared = 0
+        compareCount = 0
+        compareSkipped = 0
+        limitedVision = false
+        topicCounts = [:]
         bytes = 0
         partial = false
         issue = nil

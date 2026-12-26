@@ -796,6 +796,711 @@
         "id": {"stringUnit": {"state": "translated", "value": "Privasi dan data"}}
       }
     },
+    "visual.animals": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Animals"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "动物"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "動物"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "動物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Tiere"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Animaux"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Animales"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Animais"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zwierzęta"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hewan"}}
+      }
+    },
+    "visual.beach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Beach"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "海边"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "海邊"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "海辺"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Strand"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Plage"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Playa"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Praia"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Plaża"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pantai"}}
+      }
+    },
+    "visual.bird": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Birds"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "鸟"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "鳥"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "鳥"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Vögel"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Oiseaux"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Aves"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Pássaros"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ptaki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Burung"}}
+      }
+    },
+    "visual.blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Blue"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "蓝色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "藍色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "青"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Blau"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Bleu"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Azul"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Azul"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Niebieski"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Biru"}}
+      }
+    },
+    "visual.building": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Buildings"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "建筑"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "建築"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "建物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Gebäude"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Bâtiments"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Edificios"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Construções"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Budynki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bangunan"}}
+      }
+    },
+    "visual.car": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Cars"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "汽车"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "汽車"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "車"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Autos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Voitures"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Coches"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Carros"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Samochody"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Mobil"}}
+      }
+    },
+    "visual.cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Cats"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "猫"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "貓"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "猫"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Katzen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Chats"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Gatos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Gatos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Koty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kucing"}}
+      }
+    },
+    "visual.city": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "City"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "城市"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "城市"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "街"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Stadt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ville"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ciudad"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cidade"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Miasto"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kota"}}
+      }
+    },
+    "visual.closest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Up to 12 closest photos, in order. Similar images may have different details."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "按画面相似度显示最接近的 12 张以内。细节可能不同。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "依畫面相似度顯示最接近的 12 張以內。細節可能不同。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "類似度順に最大12枚を表示します。細部が異なる場合があります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bis zu 12 ähnlichste Fotos. Details können sich unterscheiden."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Jusqu’à 12 photos par similarité. Certains détails peuvent varier."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Hasta 12 fotos por similitud. Los detalles pueden variar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Até 12 fotos por semelhança. Os detalhes podem variar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Do 12 zdjęć według podobieństwa. Szczegóły mogą się różnić."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hingga 12 foto paling mirip. Detail mungkin berbeda."}}
+      }
+    },
+    "visual.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Find similar photos"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "按图找相似照片"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "依圖找相似照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "似た写真を探す"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ähnliche Fotos finden"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Chercher des photos similaires"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Buscar fotos similares"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Encontrar fotos parecidas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Znajdź podobne zdjęcia"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cari foto serupa"}}
+      }
+    },
+    "visual.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Dark"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "暗色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "暗色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗い色"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dunkel"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sombre"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Oscuro"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escuro"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ciemne"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gelap"}}
+      }
+    },
+    "visual.disable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Turn off visual search"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "关闭画面检索"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "關閉畫面搜尋"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画像検索をオフ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bildsuche ausschalten"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désactiver la recherche visuelle"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desactivar búsqueda visual"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desativar busca visual"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyłącz wyszukiwanie obrazów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Matikan pencarian visual"}}
+      }
+    },
+    "visual.disableHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Remove visual tags and rebuild the text index. Originals are kept."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "清除画面标签并重新建立文字索引，原件会保留。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "清除畫面標籤並重新建立文字索引，原件會保留。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画像タグを消去してテキスト索引を再作成します。原本は残ります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bild-Tags entfernen und Textindex neu erstellen. Originale bleiben erhalten."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Supprime les étiquettes visuelles et recrée l’index de texte. Les originaux sont conservés."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Quita las etiquetas visuales y vuelve a indexar el texto. Conserva los originales."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Remova as etiquetas visuais e refaça o índice de texto. Originais serão mantidos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Usuń etykiety obrazu i odbuduj indeks tekstu. Oryginały pozostaną."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hapus tag visual dan buat ulang indeks teks. Berkas asli tetap ada."}}
+      }
+    },
+    "visual.document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Documents"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "文档"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "文件"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "書類"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Dokumente"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Documents"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Documentos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Documentos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Dokumenty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Dokumen"}}
+      }
+    },
+    "visual.dog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Dogs"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "狗"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "狗"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "犬"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Hunde"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Chiens"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Perros"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cães"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Psy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Anjing"}}
+      }
+    },
+    "visual.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Enable visual search"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "开启画面检索"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟畫面搜尋"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "画像検索をオン"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bildsuche aktivieren"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Activer la recherche visuelle"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Activar búsqueda visual"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ativar busca visual"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Włącz wyszukiwanie obrazów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Aktifkan pencarian visual"}}
+      }
+    },
+    "visual.flowers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Flowers"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "花卉"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "花卉"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "花"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Blumen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Fleurs"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Flores"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Flores"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kwiaty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bunga"}}
+      }
+    },
+    "visual.food": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Food"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "美食"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "美食"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "食べ物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Essen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Nourriture"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comida"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Comida"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Jedzenie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Makanan"}}
+      }
+    },
+    "visual.green": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Green"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "绿色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "綠色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "緑"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Grün"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vert"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Verde"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Verde"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zielony"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hijau"}}
+      }
+    },
+    "visual.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Group"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "合照"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "合照"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "集合写真"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Gruppe"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Groupe"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Grupo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Grupo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Grupa"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Grup"}}
+      }
+    },
+    "visual.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Combine tags like “group beach” or pick a photo. Scene and face estimates may be wrong."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "可组合搜索“海边合照”，或选一张照片找相似画面。场景和人脸数量可能判断有误。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "可組合搜尋「海邊合照」，或選一張照片找相似畫面。場景和人臉數量可能判斷有誤。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "「海辺 集合写真」のように組み合わせるか写真を選択。場面や顔の数は推定です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "„Gruppe Strand“ kombinieren oder Foto wählen. Erkennung kann sich irren."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Combinez « groupe plage » ou choisissez une photo. L’analyse peut se tromper."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Combina «grupo playa» o elige una foto. La detección puede fallar."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Combine “grupo praia” ou escolha uma foto. A detecção pode errar."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Łącz słowa, np. „grupa plaża”, lub wybierz zdjęcie. Analiza może się mylić."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gabungkan “grup pantai” atau pilih foto. Perkiraan bisa salah."}}
+      }
+    },
+    "visual.landscape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Outdoors"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "户外"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "戶外"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "屋外"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Draußen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Plein air"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Exterior"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ar livre"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Plener"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Luar ruangan"}}
+      }
+    },
+    "visual.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Light tones"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "浅色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "淺色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "明るい色"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Hell"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Clair"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Claro"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Claro"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Jasne"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Terang"}}
+      }
+    },
+    "visual.limited": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Some scene or face analysis was unavailable. Other results are still shown."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "部分照片无法分析场景或人脸数量，仍会显示其他可用结果。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "部分照片無法分析場景或人臉數量，仍會顯示其他可用結果。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "一部の場面や顔の数を解析できません。他の結果を表示します。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Szenen oder Gesichter teils nicht erkannt. Andere Ergebnisse sind verfügbar."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Certaines analyses ont échoué. Les autres résultats restent disponibles."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Faltan algunos análisis de escenas o caras. Se muestran los demás resultados."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Algumas análises falharam. Outros resultados continuam disponíveis."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Część analiz była niedostępna. Inne wyniki są widoczne."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Beberapa analisis gagal. Hasil lain tetap ditampilkan."}}
+      }
+    },
+    "visual.match": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Possible match · %@"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "画面可能包含 · %@"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "畫面可能包含 · %@"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "推定 · %@"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Möglicher Treffer · %@"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Correspondance possible · %@"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Posible coincidencia · %@"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Possível resultado · %@"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Możliwe dopasowanie · %@"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kemungkinan cocok · %@"}}
+      }
+    },
+    "visual.mountain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Mountains"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "山景"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "山景"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "山"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Berge"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Montagne"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Montaña"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Montanha"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Góry"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunung"}}
+      }
+    },
+    "visual.orange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "橙色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "橙色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "オレンジ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Naranja"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Laranja"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pomarańczowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Jingga"}}
+      }
+    },
+    "visual.people": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "People"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "人物"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "人物"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "人物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Personen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Personnes"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Personas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Pessoas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Ludzie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Orang"}}
+      }
+    },
+    "visual.pink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pink"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "粉色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "粉色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ピンク"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Rose"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Różowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Merah muda"}}
+      }
+    },
+    "visual.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Text, scenes or colors"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "输入文字、场景或颜色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "輸入文字、場景或顏色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "文字・場面・色"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Text, Szene oder Farbe"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Texte, scène ou couleur"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Texto, escena o color"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Texto, cena ou cor"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Tekst, scena lub kolor"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Teks, suasana, atau warna"}}
+      }
+    },
+    "visual.plants": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Plants"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "植物"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "植物"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "植物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Pflanzen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Plantes"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Plantas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Plantas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rośliny"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tanaman"}}
+      }
+    },
+    "visual.portrait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "One face"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "单人"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "單人"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "1人"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ein Gesicht"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Un visage"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Una cara"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Um rosto"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Jedna twarz"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Satu wajah"}}
+      }
+    },
+    "visual.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Analyze scenes, colors and face counts on this device. Only search tags are saved in the encrypted index. People aren’t identified."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "在本机分析场景、颜色和人脸数量。加密索引只保存画面标签，不识别人物身份。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "在本機分析場景、顏色和人臉數量。加密索引只儲存畫面標籤，不辨識人物身分。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "端末で場面、色、顔の数を解析。暗号化した索引にはタグだけを保存し、個人を特定しません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Szenen, Farben und Gesichtsanzahl hier analysieren. Nur Tags kommen in den verschlüsselten Index. Keine Identifizierung."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Scènes, couleurs et nombre de visages analysés ici. Seuls les mots-clés sont indexés et chiffrés, sans identification des personnes."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Analiza escenas, colores y número de caras aquí. Solo guarda etiquetas en el índice cifrado, sin identificar a nadie."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Analisa cenas, cores e número de rostos aqui. Salva apenas etiquetas no índice criptografado, sem identificar pessoas."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sceny, kolory i liczba twarzy są analizowane lokalnie. Zaszyfrowany indeks zawiera tylko etykiety, bez identyfikacji osób."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Analisis suasana, warna, dan jumlah wajah di perangkat ini. Hanya tag disimpan di indeks terenkripsi. Orang tidak diidentifikasi."}}
+      }
+    },
+    "visual.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Comparing · %d / %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在比较 · %d / %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在比較 · %d / %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "比較中 · %d / %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Vergleich · %d / %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Comparaison · %d / %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comparando · %d / %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Comparando · %d / %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Porównywanie · %d / %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Membandingkan · %d / %d"}}
+      }
+    },
+    "visual.purple": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Purple"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "紫色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "紫色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "紫"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Violett"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Violet"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Morado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Roxo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Fioletowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ungu"}}
+      }
+    },
+    "visual.receipt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Receipts"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "票据"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "票據"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "レシート"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Belege"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Reçus"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Recibos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Recibos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Rachunki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Struk"}}
+      }
+    },
+    "visual.red": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Red"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "红色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "紅色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "赤"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Rot"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Rouge"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Rojo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Vermelho"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Czerwony"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Merah"}}
+      }
+    },
+    "visual.screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Screenshots"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "截图"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "截圖"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "スクリーンショット"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Bildschirmfotos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Captures d’écran"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Capturas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Capturas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zrzuty ekranu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tangkapan layar"}}
+      }
+    },
+    "visual.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Couldn’t compare %d photos"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "有 %d 张照片未能比较"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "有 %d 張照片無法比較"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "%d枚を比較できません"}},
+        "de": {"stringUnit": {"state": "translated", "value": "%d Fotos nicht vergleichbar"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Comparaison impossible pour %d photos"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se pudieron comparar %d fotos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não foi possível comparar %d fotos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie udało się porównać %d zdjęć"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tidak bisa membandingkan %d foto"}}
+      }
+    },
+    "visual.sky": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Sky"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "天空"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "天空"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "空"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Himmel"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ciel"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Cielo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Céu"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Niebo"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Langit"}}
+      }
+    },
+    "visual.snow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Snow"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "雪景"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "雪景"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "雪"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Schnee"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Neige"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Nieve"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Neve"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Śnieg"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salju"}}
+      }
+    },
+    "visual.sunset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Sunrise or sunset"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "日出日落"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "日出日落"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "日の出・日没"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Morgen- oder Abendrot"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Lever ou coucher du soleil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Amanecer o atardecer"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nascer ou pôr do sol"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wschód lub zachód"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Matahari terbit atau terbenam"}}
+      }
+    },
+    "visual.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Search photos by what’s in them"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "按画面找照片"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "依畫面找照片"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "写っているもので検索"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Fotos nach Inhalt suchen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Chercher par contenu visuel"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Buscar por contenido visual"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Buscar por conteúdo visual"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Szukaj po zawartości zdjęć"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cari berdasarkan isi foto"}}
+      }
+    },
+    "visual.train": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Trains"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "列车"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "列車"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "列車"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Züge"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Trains"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Trenes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Trens"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pociągi"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kereta"}}
+      }
+    },
+    "visual.vehicle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Transport"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "交通工具"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "交通工具"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "乗り物"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Verkehr"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Transports"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Transporte"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Transporte"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Transport"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kendaraan"}}
+      }
+    },
+    "visual.water": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Water"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "水景"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "水景"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "水辺"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Wasser"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Eau"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Agua"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Água"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Woda"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Air"}}
+      }
+    },
+    "visual.yellow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Yellow"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "黄色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "黃色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "黄"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Gelb"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Jaune"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Amarillo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Amarelo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Żółty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kuning"}}
+      }
+    },
     "backup.build": {
       "extractionState": "manual",
       "localizations": {

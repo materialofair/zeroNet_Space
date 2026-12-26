@@ -33,7 +33,15 @@ final class LocalizationCoverageTests: XCTestCase {
             "originals.title", "originals.warning", "privacy.allowed", "privacy.camera", "privacy.denied",
             "privacy.files", "privacy.limited", "privacy.local", "privacy.mic", "privacy.offline",
             "privacy.optional", "privacy.pending", "privacy.permission", "privacy.photos", "privacy.system",
-            "privacy.temp", "privacy.title",
+            "privacy.temp", "privacy.title", "visual.animals", "visual.beach", "visual.bird", "visual.blue",
+            "visual.building", "visual.car", "visual.cat", "visual.city", "visual.closest", "visual.compare",
+            "visual.dark", "visual.disable", "visual.disableHint", "visual.document", "visual.dog",
+            "visual.enable", "visual.flowers", "visual.food", "visual.green", "visual.group", "visual.hint",
+            "visual.landscape", "visual.light", "visual.limited", "visual.match", "visual.mountain",
+            "visual.orange", "visual.people", "visual.pink", "visual.placeholder", "visual.plants",
+            "visual.portrait", "visual.privacy", "visual.progress", "visual.purple", "visual.receipt",
+            "visual.red", "visual.screen", "visual.skipped", "visual.sky", "visual.snow", "visual.sunset",
+            "visual.title", "visual.train", "visual.vehicle", "visual.water", "visual.yellow",
         ]
         for language in languages {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))

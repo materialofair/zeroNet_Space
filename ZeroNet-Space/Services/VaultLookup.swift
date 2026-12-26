@@ -16,9 +16,11 @@ nonisolated struct LookupEntry: Codable, Identifiable, Sendable {
     let name: String
     let pages: [Passage]
     var partial = false
+    var visual: VisualAnalysis? = nil
 
     var size: Int {
-        pages.reduce(name.utf8.count + stamp.utf8.count + 128) { $0 + $1.text.utf8.count + 48 }
+        let base = name.utf8.count + stamp.utf8.count + 128 + (visual?.topics.count ?? 0) * 24
+        return pages.reduce(base) { $0 + $1.text.utf8.count + 48 }
     }
 }
 
@@ -51,6 +53,7 @@ actor VaultLookup {
     nonisolated struct Archive: Codable, Sendable {
         let entries: [LookupEntry]
         let paused: Bool
+        var visualEnabled: Bool? = nil
     }
 
     func restore(password: String) throws -> Archive? {
@@ -84,7 +87,8 @@ actor VaultLookup {
             guard let archive = try restore(password: password) else { return }
             let retained = archive.entries.filter { !ids.contains($0.id) }
             guard retained.count != archive.entries.count else { return }
-            try save(Archive(entries: retained, paused: archive.paused), password: password)
+            try save(Archive(entries: retained, paused: archive.paused, visualEnabled: archive.visualEnabled),
+                     password: password)
         } catch {
             try clear()
         }
@@ -118,7 +122,8 @@ actor VaultLookup {
         return bytes
     }
 
-    func media(_ input: Media, password: String, cached: LookupEntry?, cachedOnly: Bool = false) async throws -> LookupEntry {
+    func media(_ input: Media, password: String, cached: LookupEntry?, cachedOnly: Bool = false,
+               visual: Bool = false) async throws -> LookupEntry {
         try Task.checkCancellation()
         let url = try mediaURL(path: input.path, size: input.size)
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey])
@@ -126,22 +131,66 @@ actor VaultLookup {
               size > 0, size <= Self.sourceLimit * 2 else { throw CocoaError(.fileReadTooLarge) }
         let stamp = "\(url.lastPathComponent)/\(size)/\(input.size)/\(modified.timeIntervalSinceReferenceDate)"
         if let cached, cached.id == input.id, cached.kind == input.kind, cached.name == input.name,
-           cached.stamp == stamp { return cached }
+           cached.stamp == stamp, input.kind != .photo || (cached.visual != nil) == visual { return cached }
         guard !cachedOnly else { throw CocoaError(.fileReadCorruptFile) }
         let bytes = try Self.read(url, password: password, size: input.size)
         if input.kind == .pdf {
             return try Self.pdf(bytes, id: input.id, name: input.name, stamp: stamp)
         }
         guard input.kind == .photo else { throw CocoaError(.fileReadUnsupportedScheme) }
+        let image = try VisualAnalysis.thumbnail(bytes, maxPixel: 2800)
         let recognition = Recognition()
-        let text = try await withTaskCancellationHandler {
-            try Self.recognize(bytes, request: recognition.request)
-        } onCancel: {
-            recognition.request.cancel()
+        var text = ""
+        var failed = false
+        do {
+            text = try await withTaskCancellationHandler {
+                try Self.recognize(image, request: recognition.request)
+            } onCancel: {
+                recognition.request.cancel()
+            }
+        } catch {
+            try Task.checkCancellation()
+            guard visual else { throw error }
+            failed = true
         }
+        let analysis = try visual ? VisualAnalysis.analyze(image) : nil
         return LookupEntry(id: input.id, kind: .photo, stamp: stamp, name: input.name,
                            pages: text.isEmpty ? [] : [.init(page: nil, text: String(text.prefix(Self.itemLimit)))],
-                           partial: text.count > Self.itemLimit)
+                           partial: failed || text.count > Self.itemLimit, visual: analysis)
+    }
+
+    /// A one-shot comparison of complete images. The anchor and candidate
+    /// feature prints stay inside this task and never enter the saved cache.
+    func similar(to anchor: Media, among photos: [Media], password: String,
+                 progress: @MainActor @Sendable (Int) -> Void) async throws -> ([LookupHit], Int) {
+        func feature(_ input: Media) throws -> VisualAnalysis.Signature {
+            guard input.kind == .photo else { throw CocoaError(.fileReadUnsupportedScheme) }
+            let url = try mediaURL(path: input.path, size: input.size)
+            return try autoreleasepool {
+                try VisualAnalysis.feature(Self.read(url, password: password, size: input.size))
+            }
+        }
+        let reference = try feature(anchor)
+        var closest = [(Media, Float)]()
+        var skipped = 0
+        for (index, photo) in photos.enumerated() {
+            try Task.checkCancellation()
+            if photo.id != anchor.id {
+                do {
+                    let distance = try reference.distance(to: feature(photo))
+                    closest.append((photo, distance))
+                    closest.sort { $0.1 < $1.1 }
+                    if closest.count > 12 { closest.removeLast() }
+                } catch {
+                    try Task.checkCancellation()
+                    skipped += 1
+                }
+            }
+            await progress(index + 1)
+        }
+        return (closest.map { photo, _ in
+            LookupHit(id: photo.id, kind: .photo, name: photo.name, page: nil, snippet: "", rank: 3)
+        }, skipped)
     }
 
     nonisolated static func pdf(_ bytes: Data, id: UUID, name: String, stamp: String) throws -> LookupEntry {
@@ -173,13 +222,7 @@ actor VaultLookup {
         let request = VNRecognizeTextRequest()
     }
 
-    private nonisolated static func recognize(_ bytes: Data, request: VNRecognizeTextRequest) throws -> String {
-        guard let source = CGImageSourceCreateWithData(bytes as CFData, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 2800
-              ] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
+    private nonisolated static func recognize(_ image: CGImage, request: VNRecognizeTextRequest) throws -> String {
         request.recognitionLevel = .accurate
         request.automaticallyDetectsLanguage = true
         request.usesLanguageCorrection = false
@@ -191,7 +234,7 @@ actor VaultLookup {
             if supported.contains(value), !result.contains(value) { result.append(value) }
         }
         try Task.checkCancellation()
-        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        try VisualAnalysis.perform(request, on: image)
         try Task.checkCancellation()
         let lines = request.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
         return lines.joined(separator: "\n")
@@ -243,11 +286,12 @@ actor VaultLookup {
     nonisolated static func matches(_ query: String, in entries: [LookupEntry]) throws -> [LookupHit] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return [] }
+        let visual = VisualQuery(term)
         var hits = [LookupHit]()
         for entry in entries {
             try Task.checkCancellation()
             // Persist a no-text result to avoid re-running OCR on every visit.
-            guard !entry.pages.isEmpty else { continue }
+            guard !entry.pages.isEmpty || entry.visual != nil else { continue }
             let name = entry.name.range(of: term, options: options)
             var passage: LookupEntry.Passage?
             var snippet = ""
@@ -262,7 +306,13 @@ actor VaultLookup {
                 passage = candidate
                 break
             }
-            guard name != nil || passage != nil else { continue }
+            if name == nil && passage == nil {
+                guard let topics = entry.visual?.topics, let visual, visual.matches(topics) else { continue }
+                let labels = topics.map(\.title).joined(separator: " · ")
+                hits.append(.init(id: entry.id, kind: entry.kind, name: entry.name, page: nil,
+                                  snippet: String(format: String(localized: "visual.match"), labels), rank: 3))
+                continue
+            }
             let exact = entry.name.compare(term, options: options) == .orderedSame
             hits.append(.init(id: entry.id, kind: entry.kind, name: entry.name,
                               page: passage?.page, snippet: snippet, rank: exact ? 0 : (name != nil ? 1 : 2)))
