@@ -3,11 +3,16 @@ import Foundation
 /// Owned by the preview or export sheet. Handing a file to the system is a
 /// separate user action from viewing the encrypted table of contents.
 struct RetrievedOriginals: Identifiable {
+    fileprivate let workspace: URL
     let directory: URL
     let urls: [URL]
     var id: URL { directory }
 
-    func discard() { ExportService.discardDirectory(directory) }
+    // Files can reject an entire multi-file export if one name already
+    // exists. Hand it one new folder, keeping every filename intact inside.
+    var exportURL: URL { urls.count == 1 ? urls[0] : directory }
+
+    func discard() { ExportService.discardDirectory(workspace) }
 }
 
 extension OwnerLibrary {
@@ -24,9 +29,11 @@ extension OwnerLibrary {
         try BackupStorage.requireSpace(needed + scratch, at: .temporaryDirectory)
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
-        let directory = ExportService.reserveDirectory()
+        let workspace = ExportService.reserveDirectory()
+        let directory = workspace.appendingPathComponent("Originals-\(workspace.lastPathComponent.suffix(12))",
+                                                        isDirectory: true)
         var keep = false
-        defer { if !keep { ExportService.discardDirectory(directory) } }
+        defer { if !keep { ExportService.discardDirectory(workspace) } }
 
         do {
             let reader = try await vaultWork {
@@ -58,7 +65,7 @@ extension OwnerLibrary {
             progress(.init(phase: .checking, completed: entries.count, total: entries.count))
             _ = try key()
             keep = true
-            return RetrievedOriginals(directory: directory, urls: urls)
+            return RetrievedOriginals(workspace: workspace, directory: directory, urls: urls)
         } catch {
             _ = try key()
             if let failure = error as? BackupProblem { throw failure }

@@ -540,8 +540,8 @@ final class VaultProtectionUITests: XCTestCase {
     }
 
     // Put the synthetic SealedPocket-Selection file in Files on the full device.
-    // Use a fresh destination. The full-backup test also exports Itinerary.pdf,
-    // and Files can reject a batch that collides with a previously saved file.
+    // Leave the first Itinerary.pdf from testRetrieveWhenFull in place. Files
+    // should save this batch into its own folder without replacing that PDF.
     func testOpenEncryptedSelectionAtLimit() {
         open()
         tap("backup.open")

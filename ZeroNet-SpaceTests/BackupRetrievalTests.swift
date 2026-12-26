@@ -46,9 +46,18 @@ final class BackupRetrievalTests: XCTestCase {
         let matches = BackupFilter(text: "Coast-082").matches(in: backup, eligible: all)
         let last = try XCTUnwrap(matches.first)
         XCTAssertTrue(full.eligible.contains(last.id))
+        let single = try await target.library.retrieveBackup(url, password: password, preview: backup, selected: [last.id])
+        defer { single.discard() }
+        XCTAssertEqual(single.urls.count, 1)
+        XCTAssertEqual(single.exportURL, single.urls.first)
+        XCTAssertEqual(single.exportURL.lastPathComponent, "Coast-082.txt")
+        XCTAssertEqual(try Data(contentsOf: single.exportURL), contents["Coast-082.txt"])
         let result = try await target.library.retrieveBackup(url, password: password, preview: backup, selected: all)
         defer { result.discard() }
         XCTAssertEqual(result.urls.count, contents.count)
+        XCTAssertEqual(result.exportURL, result.directory)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: result.exportURL.path).sorted(),
+                       result.urls.map(\.lastPathComponent).sorted())
         for file in result.urls {
             XCTAssertEqual(try Data(contentsOf: file), contents.removeValue(forKey: file.lastPathComponent))
         }
@@ -74,6 +83,8 @@ final class BackupRetrievalTests: XCTestCase {
         let saved = try await receiver.library.retrieveBackup(url, password: password, preview: preview, selected: ids)
         defer { saved.discard() }
         XCTAssertEqual(saved.urls.count, 4)
+        XCTAssertTrue(saved.exportURL.hasDirectoryPath)
+        XCTAssertTrue(saved.exportURL.lastPathComponent.hasPrefix("Originals-"))
         XCTAssertEqual(Set(saved.urls.map(\.lastPathComponent)).count, 4)
         let images = try saved.urls.filter { $0.pathExtension == "jpg" }.map { try Data(contentsOf: $0) }
         XCTAssertEqual(Set(images), Set([bytes, Data("Other".utf8), Data([2, 5, 8])]))
@@ -83,8 +94,12 @@ final class BackupRetrievalTests: XCTestCase {
         XCTAssertEqual(try ImportQuota(in: receiver.store.mainContext).remaining, 0)
         let again = try await source.library.retrieveBackup(url, password: password, preview: preview, selected: ids)
         defer { again.discard() }
+        XCTAssertNotEqual(saved.directory.lastPathComponent, again.directory.lastPathComponent)
+        XCTAssertEqual(again.exportURL, again.directory)
+        XCTAssertEqual(Set(again.urls.map(\.lastPathComponent)), Set(saved.urls.map(\.lastPathComponent)))
         saved.discard()
         XCTAssertFalse(FileManager.default.fileExists(atPath: saved.directory.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: saved.directory.deletingLastPathComponent().path))
         XCTAssertTrue(again.urls.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
     }

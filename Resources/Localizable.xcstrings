@@ -1399,16 +1399,16 @@
     "originals.warning": {
       "extractionState": "manual",
       "localizations": {
-        "en": {"stringUnit": {"state": "translated", "value": "Saved copies won’t require a password. Notes are exported as text and separate photos. Your vault and backup stay unchanged."}},
-        "zh-Hans": {"stringUnit": {"state": "translated", "value": "另存的副本无需密码即可打开。笔记会导出为文本和单独的图片。保险库与原备份保持不变。"}},
-        "zh-Hant": {"stringUnit": {"state": "translated", "value": "另存的副本無需密碼即可開啟。筆記會輸出為文字和單獨的圖片。保險庫與原備份保持不變。"}},
-        "ja": {"stringUnit": {"state": "translated", "value": "保存したコピーはパスワードなしで開けます。メモはテキストと個別の写真で保存されます。保管庫とバックアップは変更されません。"}},
-        "de": {"stringUnit": {"state": "translated", "value": "Kopien lassen sich ohne Passwort öffnen. Notizen werden als Text und einzelne Fotos gesichert. Tresor und Backup bleiben unverändert."}},
-        "fr": {"stringUnit": {"state": "translated", "value": "Les copies seront lisibles sans mot de passe. Les notes seront exportées en texte et photos séparées. Le coffre et la sauvegarde resteront intacts."}},
-        "es": {"stringUnit": {"state": "translated", "value": "Las copias se abrirán sin contraseña. Las notas se exportan como texto y fotos separadas. La bóveda y la copia de seguridad no cambian."}},
-        "pt-BR": {"stringUnit": {"state": "translated", "value": "As cópias abrem sem senha. As notas serão salvas em texto com fotos separadas. O cofre e o backup não mudam."}},
-        "pl": {"stringUnit": {"state": "translated", "value": "Kopie otworzysz bez hasła. Notatki zostaną zapisane jako tekst i osobne zdjęcia. Sejf i kopia zapasowa pozostaną bez zmian."}},
-        "id": {"stringUnit": {"state": "translated", "value": "Salinan bisa dibuka tanpa kata sandi. Catatan diekspor sebagai teks dan foto terpisah. Brankas dan cadangan tidak berubah."}}
+        "en": {"stringUnit": {"state": "translated", "value": "Saved copies won’t require a password. Notes are exported as text and separate photos. Your vault and backup stay unchanged. Multiple files go into a new folder."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "另存的副本无需密码即可打开。笔记会导出为文本和单独的图片。保险库与原备份保持不变。多份文件会一起保存在新文件夹中。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "另存的副本無需密碼即可開啟。筆記會輸出為文字和單獨的圖片。保險庫與原備份保持不變。多個檔案會一起儲存在新檔案夾中。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "保存したコピーはパスワードなしで開けます。メモはテキストと個別の写真で保存されます。保管庫とバックアップは変更されません。複数のファイルは新しいフォルダにまとめて保存されます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kopien lassen sich ohne Passwort öffnen. Notizen werden als Text und einzelne Fotos gesichert. Tresor und Backup bleiben unverändert. Mehrere Dateien kommen in einen neuen Ordner."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les copies seront lisibles sans mot de passe. Les notes seront exportées en texte et photos séparées. Le coffre et la sauvegarde resteront intacts. Les fichiers multiples seront regroupés dans un nouveau dossier."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Las copias se abrirán sin contraseña. Las notas se exportan como texto y fotos separadas. La bóveda y la copia de seguridad no cambian. Si hay varios archivos, se guardarán en una carpeta nueva."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "As cópias abrem sem senha. As notas serão salvas em texto com fotos separadas. O cofre e o backup não mudam. Se houver vários arquivos, eles serão salvos em uma nova pasta."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kopie otworzysz bez hasła. Notatki zostaną zapisane jako tekst i osobne zdjęcia. Sejf i kopia zapasowa pozostaną bez zmian. Kilka plików trafi do nowego folderu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan bisa dibuka tanpa kata sandi. Catatan diekspor sebagai teks dan foto terpisah. Brankas dan cadangan tidak berubah. Beberapa file akan disimpan bersama dalam folder baru."}}
       }
     },
     "packet.build": {

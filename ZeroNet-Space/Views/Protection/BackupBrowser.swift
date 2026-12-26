@@ -68,7 +68,7 @@ struct BackupBrowser: View {
             } else if let files = originals {
                 let generation = auth.presentationGeneration
                 let request = token
-                FilesExportPicker(urls: files.urls) { saved in
+                FilesExportPicker(urls: [files.exportURL]) { saved in
                     guard auth.canPresentSensitiveResult(generation), GuestModeManager.shared.isOwnerMode,
                           request == token else { return }
                     if saved {

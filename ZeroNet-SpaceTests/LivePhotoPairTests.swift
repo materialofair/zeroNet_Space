@@ -89,6 +89,7 @@ final class LivePhotoPairTests: XCTestCase {
         let result = try await receiver.library.retrieveBackup(url, password: password, preview: preview, selected: [item.id])
         defer { result.discard() }
         XCTAssertEqual(result.urls.map(\.lastPathComponent), ["Blue.png", "Blue.mov"])
+        XCTAssertEqual(result.exportURL, result.directory)
         XCTAssertEqual(try result.urls.map { try Data(contentsOf: $0) }, [image, movie])
         XCTAssertEqual(try ImportQuota(in: receiver.store.mainContext).used, 75)
         let contents = try FileManager.default.contentsOfDirectory(atPath: result.directory.path)
