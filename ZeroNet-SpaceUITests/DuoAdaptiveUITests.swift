@@ -125,8 +125,7 @@ final class DuoAdaptiveUITests: XCTestCase {
         XCTAssertTrue((body.value as? String ?? "").contains(input))
     }
 
-    /// Operate the official Device Hub fold control during this assertion window.
-    @MainActor func testInteractiveFoldKeepsDraft() {
+    @MainActor func testInteractiveFoldKeepsDraft() throws {
         let app = login(); category("Notes", 3, app)
         if app.staticTexts["Fictional Duo Draft"].exists { app.staticTexts["Fictional Duo Draft"].tap() }
         else { app.buttons["New Note"].firstMatch.tap() }
@@ -134,21 +133,22 @@ final class DuoAdaptiveUITests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 5)); title.tap()
         let old = title.value as? String ?? ""
         title.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "Fold Preserved Draft")
-        let content = app.textViews.firstMatch
+        let content = app.textViews["diary.body"]
         content.tap()
         let draftContent = "Synthetic unsaved Duo note. Keep title, body and keyboard through folding."
         let previous = content.value as? String ?? ""
         content.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count) + draftContent)
         capture(app, "fold-draft-start")
-        for i in 0..<90 {
+        let done = app.buttons["diary.editDone"]
+        try exerciseDuoDisplays(in: app, evidence: "UNRELEASED-fold-draft") {
             XCTAssertEqual(title.value as? String, "Fold Preserved Draft")
             XCTAssertEqual(content.value as? String, draftContent)
-            let save = app.buttons["Save"]
-            let reachable = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in save.isHittable }, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [reachable], timeout: 5), .completed)
-            if i % 5 == 0 { capture(app, "fold-draft-\(i)") }
-            sleep(1)
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            XCTAssertTrue(done.wait(for: \.isHittable, toEqual: true, timeout: 6))
         }
+        done.tapWhenStable()
+        XCTAssertTrue(done.wait(for: \.label, toEqual: "Edit", timeout: 8))
+        XCTAssertEqual(content.value as? String, draftContent)
         capture(app, "fold-draft-end")
     }
     @MainActor func testPhotoPreviewExportAndLock() {
@@ -179,16 +179,14 @@ final class DuoAdaptiveUITests: XCTestCase {
         capture(app, "failed-auth-remains-locked")
     }
 
-    @MainActor func testInteractiveFoldKeepsSearchAndSelection() {
+    @MainActor func testInteractiveFoldKeepsSearchAndSelection() throws {
         let app = login(); category("Photos", 0, app)
         XCTAssertTrue(app.buttons["Select"].waitForExistence(timeout: 5))
         app.buttons["Select"].tap()
         app.buttons["Select All"].tap()
         capture(app, "selection-fold-start")
-        for i in 0..<60 {
+        try exerciseDuoDisplays(in: app, evidence: "UNRELEASED-selection-fold") {
             XCTAssertTrue(app.buttons["Deselect All"].exists)
-            if i % 5 == 0 { capture(app, "selection-fold-\(i)") }
-            sleep(1)
         }
         app.buttons["Cancel"].tap()
         // Search is kept by the same screen instance across width changes.
@@ -196,10 +194,8 @@ final class DuoAdaptiveUITests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 3)); search.tap(); search.typeText("Duo search preserved")
         capture(app, "search-fold-start")
-        for i in 0..<45 {
+        try exerciseDuoDisplays(in: app, evidence: "UNRELEASED-search-fold") {
             XCTAssertEqual(search.value as? String, "Duo search preserved")
-            if i % 5 == 0 { capture(app, "search-fold-\(i)") }
-            sleep(1)
         }
     }
 
@@ -237,21 +233,14 @@ final class DuoAdaptiveUITests: XCTestCase {
         capture(app,"voiceover-label-audit")
     }
 
-    @MainActor func testInteractiveSearchFold() {
+    @MainActor func testInteractiveSearchFold() throws {
         let app = login(); category("Photos",0,app)
         if !app.searchFields.firstMatch.isHittable { app.swipeDown() }
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 3)); search.tap(); search.typeText("Duo search preserved")
-        print("SEARCH_FOLD_READY")
-        var widths: Set<Int> = []
-        for i in 0..<60 {
+        try exerciseDuoDisplays(in: app, evidence: "UNRELEASED-search-actual-fold") {
             XCTAssertEqual(search.value as? String, "Duo search preserved")
-            widths.insert(Int(app.frame.width))
-            if i % 5 == 0 { capture(app, "search-actual-fold-\(i)") }
-            sleep(1)
         }
-        XCTAssertTrue(widths.contains { $0 < 640 }, "Must actually fold, not just wait")
-        XCTAssertTrue(widths.contains { $0 >= 640 }, "Must actually unfold, not just wait")
     }
 
     @MainActor func testHoldShareForManualCopy() {

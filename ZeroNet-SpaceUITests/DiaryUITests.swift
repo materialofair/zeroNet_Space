@@ -242,25 +242,13 @@ final class DiaryUITests: XCTestCase {
         app.buttons["diary.format"].tap(); importTwoPhotos(app)
         body.typeText(" Folding keeps this fictional draft.")
         let expected = body.value as? String
-        print("DIARY_FOLD_READY")
-        var widths = Set<Int>()
-        var compact = false, expanded = false
-        for i in 0..<60 {
-            if i == 20 { XCUIDevice.shared.orientation = .landscapeLeft }
-            if i == 40 { XCUIDevice.shared.orientation = .portrait }
-            widths.insert(Int(app.frame.width))
-            compact = compact || (app.frame.width < 640 && app.frame.height < 900)
-            expanded = expanded || app.frame.width >= 640
+        try exerciseDuoDisplays(in: app, evidence: "diary-fold", rotateWhenOpen: true) {
             XCTAssertEqual(body.value as? String, expected)
             XCTAssertGreaterThanOrEqual(body.frame.height, 44)
             let done = app.buttons["diary.editDone"]
             let reachable = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in done.isHittable }, object: nil)
             XCTAssertEqual(XCTWaiter.wait(for: [reachable], timeout: 5), .completed)
-            if i % 10 == 0 { capture(app, "diary-fold-\(i)"); print("DIARY_FOLD_FRAME \(app.frame)") }
-            sleep(1)
         }
-        XCTAssertGreaterThan(widths.count, 1, "Operate Device Hub Open/Closed during this test")
-        XCTAssertTrue(compact && expanded, "Observe the real compact outer display and expanded inner display, not rotation alone")
         app.buttons["diary.editDone"].tap()
         XCTAssertEqual((body.value as? String ?? "").filter { $0 == "\u{fffc}" }.count, 2)
         capture(app, "rich-duo-fold-reading")
