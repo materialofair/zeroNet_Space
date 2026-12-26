@@ -1,5 +1,23 @@
 import XCTest
 
+enum AuthenticationLocaleFixtures {
+    static let cases: [(
+        language: String, setup: String, confirm: String, login: String,
+        unlock: String, settings: String, media: String, restore: String
+    )] = [
+        ("en", "Enter password", "Re-enter password", "Enter password", "Unlock", "Settings", "Media", "Restore Purchases"),
+        ("zh-Hans", "输入密码", "再次输入密码", "请输入密码", "解锁", "设置", "影音", "恢复购买"),
+        ("zh-Hant", "輸入密碼", "再次輸入密碼", "請輸入密碼", "解鎖", "設定", "影音", "恢復購買"),
+        ("ja", "パスワードを入力", "パスワードを再入力", "パスワードを入力", "解除", "設定", "メディア", "購入を復元"),
+        ("pl", "Wpisz hasło", "Wpisz hasło ponownie", "Wpisz hasło", "Odblokuj", "Ustawienia", "Multimedia", "Odtwórz zakupy"),
+        ("de", "Passwort eingeben", "Passwort erneut eingeben", "Passwort eingeben", "Entsperren", "Einstellungen", "Medien", "Käufe wiederherstellen"),
+        ("fr", "Saisir le mot de passe", "Saisir à nouveau le mot de passe", "Saisir le mot de passe", "Déverrouiller", "Réglages", "Médias", "Restaurer les achats"),
+        ("es", "Introduce la contraseña", "Vuelve a introducir la contraseña", "Introduce la contraseña", "Desbloquear", "Ajustes", "Archivos multimedia", "Restaurar compras"),
+        ("pt-BR", "Digite a senha", "Digite a senha novamente", "Digite a senha", "Desbloquear", "Ajustes", "Mídias", "Restaurar compras"),
+        ("id", "Masukkan kata sandi", "Masukkan ulang kata sandi", "Masukkan kata sandi", "Buka kunci", "Pengaturan", "Media", "Pulihkan pembelian")
+    ]
+}
+
 final class MultilingualUITests: XCTestCase {
     @MainActor
     func testAllLanguagesAuthenticationNavigationAndPurchaseCopy() throws {
@@ -7,20 +25,8 @@ final class MultilingualUITests: XCTestCase {
         guard ProcessInfo.processInfo.environment["SPACE_SIGNED_KEYCHAIN_UI_TESTS"] == "1" else {
             throw XCTSkip("Vault setup/navigation requires a signed test app with Keychain access. Production signing is unchanged; unsigned resource and initial-screen tests run separately.")
         }
-        let cases: [(String, String, String, String, String, String, String, String)] = [
-            ("en", "Enter password", "Re-enter password", "Enter password", "Unlock", "Settings", "Media", "Restore Purchases"),
-            ("zh-Hans", "输入密码", "再次输入密码", "请输入密码", "解锁", "设置", "影音", "恢复购买"),
-            ("zh-Hant", "輸入密碼", "再次輸入密碼", "請輸入密碼", "解鎖", "設定", "影音", "恢復購買"),
-            ("ja", "パスワードを入力", "パスワードを再入力", "パスワードを入力", "解除", "設定", "メディア", "購入を復元"),
-            ("pl", "Wpisz hasło", "Wpisz hasło ponownie", "Wpisz hasło", "Odblokuj", "Ustawienia", "Multimedia", "Odtwórz zakupy"),
-            ("de", "Passwort eingeben", "Passwort erneut eingeben", "Passwort eingeben", "Entsperren", "Einstellungen", "Medien", "Käufe wiederherstellen"),
-            ("fr", "Saisir le mot de passe", "Saisir à nouveau le mot de passe", "Saisir le mot de passe", "Déverrouiller", "Réglages", "Médias", "Restaurer les achats"),
-            ("es", "Introduce la contraseña", "Vuelve a introducir la contraseña", "Introduce la contraseña", "Desbloquear", "Ajustes", "Archivos multimedia", "Restaurar compras"),
-            ("pt-BR", "Digite a senha", "Digite a senha novamente", "Digite a senha", "Desbloquear", "Ajustes", "Mídias", "Restaurar compras"),
-            ("id", "Masukkan kata sandi", "Masukkan ulang kata sandi", "Masukkan kata sandi", "Buka kunci", "Pengaturan", "Media", "Pulihkan pembelian")
-        ]
         let password = "I18N-Test-7391"
-        for (language, setup, confirm, login, unlock, settings, media, restore) in cases {
+        for (language, setup, confirm, login, unlock, settings, media, restore) in AuthenticationLocaleFixtures.cases {
             let app = XCUIApplication()
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language, "-DemoModeEnabled", "NO", "-hasUnlockedUnlimited", "NO", "-autoLockTimeout", "-1"]
             app.launch()
