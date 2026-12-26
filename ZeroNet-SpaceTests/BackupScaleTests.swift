@@ -5,6 +5,9 @@ import XCTest
 
 @MainActor
 final class BackupScaleTests: XCTestCase {
+    // Shared with the offline reader tests for synthetic fixtures only.
+    private let fixturePassword = "SyntheticTrip2042"
+
     func testFastRecordsDoNotRedrawTheFormPerFileButSlowRecordsAndPhaseChangesStillAppear() {
         var time = ContinuousClock.now
         var displayed = [Int]()
@@ -90,6 +93,49 @@ final class BackupScaleTests: XCTestCase {
         XCTAssertEqual(try VaultLookup.matches("Sample", in: entries).count, 10_000)
     }
 
+    /// A single original just beyond the desktop ZIP budget must still be
+    /// recoverable. Keep the large attachment off ordinary CI runs.
+    func testStreamOriginalLargerThanZIPLimit() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] == "SealedPocket-Plus-Scale")
+        let source = try RecoveryFixture(), target = try RecoveryFixture()
+        defer { source.clean(); target.clean() }
+
+        let blockSize = 1_024 * 1_024
+        let size = 256 * blockSize + 509
+        let original = source.root.appendingPathComponent("BeyondZIP.bin")
+        try Data().write(to: original)
+        do {
+            let writer = try FileHandle(forWritingTo: original)
+            defer { try? writer.close() }
+            for byte in UInt8.min...UInt8.max {
+                try writer.write(contentsOf: Data(repeating: byte, count: blockSize))
+            }
+            try writer.write(contentsOf: Data(repeating: 0xa9, count: 509))
+        }
+        let path = try source.resources.files.saveEncryptedFile(from: original, password: source.password, expectedBytes: size)
+        let item = MediaItem(fileName: "BeyondZIP", fileExtension: ".bin", fileSize: Int64(size),
+                             type: .document, encryptedPath: path)
+        source.store.mainContext.insert(item)
+        try source.store.mainContext.save()
+
+        let (url, _) = try await source.library.makeBackup(password: fixturePassword)
+        defer { BackupStorage.discard(url) }
+        let preview = try await target.library.verifyBackup(url, password: fixturePassword)
+        let files = try await target.library.retrieveBackup(url, password: fixturePassword,
+                                                            preview: preview, selected: [item.id])
+        defer { files.discard() }
+        XCTAssertEqual(files.urls.count, 1)
+        let saved = try XCTUnwrap(files.urls.first)
+        XCTAssertEqual(saved.lastPathComponent, original.lastPathComponent)
+        XCTAssertTrue(FileManager.default.contentsEqual(atPath: original.path, andPath: saved.path))
+        XCTAssertTrue(try target.library.inventory().manifest.entries.isEmpty)
+
+        let attachment = XCTAttachment(contentsOfFile: url)
+        attachment.name = "StreamFixture.spbackup"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// Deliberately slow. Only run on a disposable device. Serializes actual
     /// encrypted frames using one repeated payload and a distinct last item.
     func testVerifySearchAndExtractTenThousandRecordsWithRepeatedNames() async throws {
@@ -112,7 +158,7 @@ final class BackupScaleTests: XCTestCase {
         let manifest = BackupManifest(created: Date(), folders: [], entries: entries, expectedThumbnails: 0)
         let url = try BackupStorage.newFile()
         defer { BackupStorage.discard(url) }
-        let password = "SyntheticTrip2042"
+        let password = fixturePassword
         let writer = try BackupWriter(url: url, password: password, manifest: manifest)
         let firstPath = source.resources.files.getFileURL(for: repeated.encryptedPath)
         let lastPath = source.resources.files.getFileURL(for: last.encryptedPath)

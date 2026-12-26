@@ -2,11 +2,11 @@
 // Requires Node 22+ and the synthetic attachments from BackupReaderTests.
 // Include BackupRetrievalTests in the same run to also check the 82-item backup.
 // xcrun xcresulttool export attachments --path tests.xcresult --output-path attachments
-// Pass a second attachment directory from BackupScaleTests for the 10,000-item case.
+// Pass the BackupScaleTests attachments for the 10,000-item and 256 MiB+ cases.
 // node scripts/test-backup-reader.cjs attachments [scale-attachments]
 const assert = require("node:assert/strict")
 const { createHash, webcrypto } = require("node:crypto")
-const { readFileSync } = require("node:fs")
+const { readFileSync, openAsBlob } = require("node:fs")
 const { join } = require("node:path")
 const { runInNewContext } = require("node:vm")
 const { crc32 } = require("node:zlib")
@@ -16,11 +16,12 @@ assert(directory, "Supply a directory of exported XCTest attachments")
 const records = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
 const record = records.find(item => item.testIdentifier === "BackupReaderTests/testPortableReaderFixture()")
 assert(record, "Run BackupReaderTests/testPortableReaderFixture first")
-function fixture(name, source = record, folder = directory) {
+function fixturePath(name, source = record, folder = directory) {
     const item = source.attachments.find(file => file.suggestedHumanReadableName.startsWith(name + "_"))
     assert(item && /^[A-F0-9-]+(?:\.\w+)?$/i.test(item.exportedFileName), "Missing fixture " + name)
-    return readFileSync(join(folder, item.exportedFileName))
+    return join(folder, item.exportedFileName)
 }
+const fixture = (...args) => readFileSync(fixturePath(...args))
 
 const project = join(__dirname, "..")
 const html = readFileSync(join(project, "ZeroNet-Space/Resources/SealedPocket-Reader.html"), "utf8")
@@ -89,6 +90,58 @@ function destination(fail = false) {
         }
     }
     return { root, saved, getDirectoryHandle: (_, options) => options?.create ? root : missing() }
+}
+
+// The browser passes a directory handle. Use a bounded sink instead of keeping
+// another full copy in memory. Verify every byte, including the short last frame.
+async function checkStream(file, password) {
+    const block = 1024 * 1024
+    const bytes = 256 * block + 509
+    const original = createHash("sha256")
+    for (let i = 0; i < 256; i++) original.update(Buffer.alloc(block, i))
+    original.update(Buffer.alloc(509, 0xa9))
+    const { signal } = new AbortController()
+    const vault = await archive.open(file, password, signal)
+    try {
+        const items = vault.entries
+        assert.equal(items.length, 1)
+        assert.equal(items[0].size, bytes)
+        assert(output.large(items))
+        await assert.rejects(output.downloadable(vault, items, signal, () => {}), { name: "RangeError" })
+        for (const interrupt of [true, false]) {
+            const action = new AbortController()
+            const actual = createHash("sha256")
+            let count = 0, aborted = false, closed = false, saved = 0
+            const directory = destination()
+            directory.root.getFileHandle = (name, options) => {
+                assert.equal(name, "BeyondZIP.bin")
+                if (!options?.create) throw new DOMException("Missing", "NotFoundError")
+                return { createWritable: async () => ({
+                    async write(data) {
+                        assert(data.length > 0 && data.length <= block)
+                        count += data.length
+                        actual.update(data)
+                        if (interrupt) action.abort()
+                    },
+                    async abort() { aborted = true },
+                    async close() { closed = true }
+                }) }
+            }
+            const result = output.folder(vault, items, directory, action.signal, n => { saved = n })
+            if (interrupt) {
+                await assert.rejects(result, { name: "AbortError" })
+                assert(count > 0 && count <= block)
+                assert(aborted && !closed && saved === 0)
+            } else {
+                await result
+                assert(closed && !aborted && saved === 1)
+                assert.equal(count, bytes)
+                assert.equal(actual.digest("hex"), original.digest("hex"))
+            }
+        }
+    } finally {
+        vault.close()
+    }
 }
 
 async function check() {
@@ -183,6 +236,13 @@ async function check() {
         console.log("PASS  Verified 10,000 items in " + initialReads + " file slices and reread both ends")
     } else if (process.argv[3]) {
         assert.fail("Missing the requested 10,000-item Swift fixture")
+    }
+    const stream = scaleRecords.find(item => item.testIdentifier === "BackupScaleTests/testStreamOriginalLargerThanZIPLimit()")
+    if (stream) {
+        await checkStream(await openAsBlob(fixturePath("StreamFixture", stream, scaleDirectory)), testArchivePassword)
+        console.log("PASS  Rejected ZIP, cancelled a stream and retried all 268,435,965 bytes from Swift")
+    } else {
+        console.log("SKIP  Include BackupScaleTests/testStreamOriginalLargerThanZIPLimit for the large single file")
     }
 }
 check().catch(error => { console.error(error.message); process.exitCode = 1 })
