@@ -40,6 +40,9 @@ struct BackupAvailability {
     let remaining: Int?
     let missingFolders: Int
     let localDifferences: Int
+    // Active records with the same identity but different metadata. Tombstones
+    // still block restoration and never become candidates for making a copy.
+    var versions: [UUID: VaultEntry] = [:]
     var hasChanges: Bool { !eligible.isEmpty || missingFolders > 0 }
 
     func mediaCount(_ selected: Set<UUID>, in manifest: BackupManifest) -> Int {
@@ -79,8 +82,15 @@ extension OwnerLibrary {
         let directories = Dictionary(backup.manifest.folders.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let differences = current.entries.lazy.filter { entries[$0.id] != $0 }.count
             + current.folders.lazy.filter { directories[$0.id] != $0 }.count
+        var versions = [UUID: VaultEntry]()
+        for local in current.entries {
+            if let other = entries[local.id], other.kind == local.kind, other != local {
+                versions[local.id] = local
+            }
+        }
         return BackupAvailability(existing: records.intersection(all), eligible: all.subtracting(records),
-                                  remaining: remaining, missingFolders: plan.insertions.count, localDifferences: differences)
+                                  remaining: remaining, missingFolders: plan.insertions.count,
+                                  localDifferences: differences, versions: versions)
     }
 }
 

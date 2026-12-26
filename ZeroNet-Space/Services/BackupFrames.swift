@@ -214,13 +214,22 @@ actor BackupReader {
         return doc
     }
 
-    func readDiary(_ entry: VaultEntry, storage: DiaryStorage, key: String?) throws -> Data? {
+    func readDiary(_ entry: VaultEntry, storage: DiaryStorage, key: String?, copyID: UUID? = nil) throws -> Data? {
         var doc = try readDocument(entry)
         guard let key else { return nil }
+        if let copyID {
+            doc.id = copyID
+            doc.title = BackupVersions.copyName(doc.title)
+        }
         doc.recoveryID = UUID()
         doc.initialFolderID = nil
         doc.baseModifiedAt = nil
         return try storage.encrypt(doc, password: key)
+    }
+
+    func inspectDiary(_ entry: VaultEntry, excerptID: UUID?) throws -> BackupVersions.Excerpt? {
+        let document = try readDocument(entry)
+        return entry.id == excerptID ? BackupVersions.Excerpt(document) : nil
     }
 
     func finish() throws -> VerifiedBackup {

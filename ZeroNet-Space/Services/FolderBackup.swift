@@ -78,6 +78,7 @@ struct FolderBackup {
         var waiting = Set<UUID>()
         plan.peerFailures = 0
         plan.pending = [:]
+        var differences = plan.differencesAtReceipt ?? [:]
         for peer in peers {
             _ = try library.key()
             do {
@@ -96,6 +97,7 @@ struct FolderBackup {
                 }
                 plan.seen.formUnion(selected)
                 plan.seen.formUnion(available.existing)
+                differences[peer.nonce] = available.versions.count
                 if selected == new {
                     plan.received[peer.device] = peer
                 } else {
@@ -108,6 +110,8 @@ struct FolderBackup {
                 plan.peerFailures += 1
             }
         }
+        let current = Set(plan.received.values.map(\.nonce) + plan.pending.values.map(\.nonce))
+        plan.differencesAtReceipt = differences.filter { current.contains($0.key) }
         plan.deferred = waiting.subtracting(plan.seen).count
     }
 

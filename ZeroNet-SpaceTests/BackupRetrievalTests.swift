@@ -5,6 +5,58 @@ import XCTest
 
 @MainActor
 final class BackupRetrievalTests: XCTestCase {
+    func testFreeOwnerCanReadAndExportAll82OriginalsWhileOnly75FitTheVault() async throws {
+        let source = try RecoveryFixture(), target = try RecoveryFixture()
+        defer { source.clean(); target.clean() }
+        let wasVIP = AppSettings.shared.isVIP
+        defer { AppSettings.shared.isVIP = wasVIP }
+        AppSettings.shared.isVIP = false
+        XCTAssertEqual(AppConstants.freeImportLimit, 75)
+        var contents = [String: Data]()
+        for number in 1...82 {
+            let name = String(format: "Coast-%03d", number)
+            let bytes = Data("SealedPocket · 海岸 · \(name)\n".utf8)
+            let item = try source.media(.document, name: name, data: bytes)
+            item.fileExtension = ".txt"
+            item.createdAt = Date(timeIntervalSinceReferenceDate: 800_000_000 - Double(number))
+            contents[name + ".txt"] = bytes
+        }
+        try source.store.mainContext.save()
+        let password = "SyntheticTrip2042"
+        let (url, backup) = try await source.library.makeBackup(password: password)
+        defer { BackupStorage.discard(url) }
+        let attachment = XCTAttachment(contentsOfFile: url)
+        attachment.name = "OverLimitFixture.spbackup"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let availability = try target.library.availability(for: backup)
+        let all = availability.eligible
+        XCTAssertEqual(all.count, 82)
+        let fitting = availability.fittingSelection(all, in: backup.manifest)
+        XCTAssertEqual(fitting.count, 75)
+        do {
+            try await target.library.restoreBackup(url, password: password, preview: backup, selected: all)
+            XCTFail("Over-limit restoration must not insert any records")
+        } catch let limit as ImportQuota.LimitReached { XCTAssertEqual(limit.remaining, 75) }
+        XCTAssertEqual(try ImportQuota(in: target.library.writer()).used, 0)
+        try await target.library.restoreBackup(url, password: password, preview: backup, selected: fitting)
+        let full = try target.library.availability(for: backup)
+        XCTAssertEqual(full.remaining, 0)
+        XCTAssertEqual(full.eligible.count, 7)
+        let matches = BackupFilter(text: "Coast-082").matches(in: backup, eligible: all)
+        let last = try XCTUnwrap(matches.first)
+        XCTAssertTrue(full.eligible.contains(last.id))
+        let result = try await target.library.retrieveBackup(url, password: password, preview: backup, selected: all)
+        defer { result.discard() }
+        XCTAssertEqual(result.urls.count, contents.count)
+        for file in result.urls {
+            XCTAssertEqual(try Data(contentsOf: file), contents.removeValue(forKey: file.lastPathComponent))
+        }
+        XCTAssertTrue(contents.isEmpty)
+        XCTAssertEqual(try ImportQuota(in: target.library.writer()).used, 75)
+        XCTAssertEqual(try target.library.availability(for: backup).eligible, full.eligible)
+    }
+
     func testFullFreeLibraryCanTakeOriginalsAndDiaryWithoutImportingOrReplacingAnything() async throws {
         let source = try RecoveryFixture(), receiver = try RecoveryFixture()
         defer { source.clean(); receiver.clean() }

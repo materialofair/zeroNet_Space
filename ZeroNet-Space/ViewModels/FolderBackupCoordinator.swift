@@ -10,6 +10,7 @@ struct FolderBackupReport {
     let sync: Bool
     let history: [FolderSnapshot]
     let peers: [FolderEdition]
+    let differencesAtReceipt: [UUID: Int]
     let lastCheck: Date?
     let imported: Int
     let deferred: Int
@@ -21,6 +22,7 @@ struct FolderBackupReport {
         history = plan.history
         let current = plan.received.merging(plan.pending) { _, pending in pending }
         peers = current.values.sorted { $0.device.uuidString < $1.device.uuidString }
+        differencesAtReceipt = plan.differencesAtReceipt ?? [:]
         lastCheck = plan.lastCheck
         imported = plan.imported
         deferred = plan.deferred

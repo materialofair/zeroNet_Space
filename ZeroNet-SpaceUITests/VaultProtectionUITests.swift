@@ -14,10 +14,10 @@ final class VaultProtectionUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
-        if name.contains("testWriteAfterRestoringAndReopening") {
+        if name.contains("testWriteAfterRestoringAndReopening") || name.contains("testKeepArchivedDiaryVersion") {
             try XCTSkipUnless(shortcut)
         } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull")
-                    || name.contains("testOpenEncryptedSelectionAtLimit") {
+                    || name.contains("testOpenEncryptedSelectionAtLimit") || name.contains("testFreeReadBeyond75") {
             try XCTSkipUnless(nearlyFull)
         } else if name.contains("testRestoreOnAnotherDevice") {
             try XCTSkipUnless(receiver && !nearlyFull)
@@ -397,6 +397,42 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
     }
 
+    /// Add the OverLimitFixture attachment to Files as OverLimit.spbackup on
+    /// the full simulator. The last item is outside the free import allowance.
+    func testFreeReadBeyond75() {
+        open()
+        tap("backup.open")
+        chooseAndVerify(prefix: "OverLimit")
+        let quota = element("backup.quota")
+        XCTAssertTrue(quota.waitForExistence(timeout: 40))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        tap("originals.browse")
+        let all = app.buttons["originals.selectAll"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 12))
+        XCTAssertTrue((all.value as? String ?? "").contains("82"), app.debugDescription)
+        capture("free-all82")
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("Coast-082\n")
+        let last = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'originals.preview.' AND label CONTAINS 'Coast-082.txt'")).firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: 10), app.debugDescription)
+        tap("originals.selectAll")
+        XCTAssertFalse(app.buttons["vip.purchase"].exists)
+        capture("free-beyond75")
+        tap("originals.save")
+        tapAlert("Save")
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 30), app.debugDescription)
+        save.tap()
+        XCTAssertTrue(element("originals.saved").waitForExistence(timeout: 35), app.debugDescription)
+        tap("originals.close")
+        XCTAssertTrue(quota.waitForExistence(timeout: 8))
+        XCTAssertTrue(quota.label.contains("0"))
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+    }
+
     func testSaveOfflineReader() {
         open()
         tap("reader.save")
@@ -500,25 +536,32 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(element("check.savings").waitForExistence(timeout: 20))
     }
 
-    private func chooseAndVerify(prefix: String = "SealedPocket-2") {
+    private func chooseAndVerify(prefix: String = "SealedPocket-2", checkFailure: Bool = true) {
         tap("backup.choose")
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
-        if !file.waitForExistence(timeout: 4) && receiver {
+        if !file.waitForExistence(timeout: 8) && receiver {
             let browse = app.buttons["Browse"].firstMatch
-            if browse.waitForExistence(timeout: 8), browse.isHittable { browse.tap() }
-            let local = app.staticTexts["On My iPhone"].firstMatch
-            if !file.exists, local.waitForExistence(timeout: 8), local.isHittable { local.tap() }
+            // Recents can finish loading while Files animates to Browse.
+            // Wait for the actual location cell before testing the file again.
+            if browse.waitForExistence(timeout: 8), browse.isHittable, !file.exists {
+                browse.tap()
+                let local = app.cells["DOC.sidebar.item.On My iPhone"].firstMatch
+                if local.waitForExistence(timeout: 8), local.wait(for: \.isHittable, toEqual: true, timeout: 5) {
+                    local.tap()
+                }
+            }
         } else if !file.exists {
             let recents = app.buttons["Recents"].firstMatch
             if recents.exists { recents.tap() }
         }
         XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(file.wait(for: \.isHittable, toEqual: true, timeout: 8))
         file.tap()
         let openButton = app.buttons["Open"].firstMatch
         if openButton.exists && openButton.isHittable { openButton.tap() }
         let field = app.secureTextFields["backup.password"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-        if shortcut {
+        if shortcut && checkFailure {
             field.tap()
             field.typeText("Sample-Incorrect-2042\n")
             tap("backup.verify")
@@ -556,7 +599,7 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertFalse(element("check.open").exists)
     }
 
-    /// Run last on the synthetic Welcome device. This intentionally edits the
+    /// Run after verification on the synthetic Welcome device. This edits the
     /// receiving copy after the byte-for-byte and rich-text comparisons.
     func testWriteAfterRestoringAndReopening() {
         let continuation = "The evening train arrived."
@@ -584,6 +627,50 @@ final class VaultProtectionUITests: XCTestCase {
         let reopened = openRestoredDiary()
         XCTAssertTrue((reopened.value as? String ?? "").contains(continuation))
         capture("restored-diary-edited")
+    }
+
+    /// Only after testWriteAfterRestoringAndReopening. Both records must stay
+    /// independently editable, including the photo in the original diary.
+    func testKeepArchivedDiaryVersion() {
+        launch(stayInLibrary: true)
+        tap("Settings")
+        authenticateProtection(chinese: false)
+        tap("backup.open")
+        chooseAndVerify(checkFailure: false)
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 30))
+        tap("originals.browse")
+        let compare = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'versions.compare.'")).firstMatch
+        XCTAssertTrue(compare.waitForExistence(timeout: 12), app.debugDescription)
+        if !compare.isHittable { app.swipeUp() }
+        compare.tap()
+        let current = element("versions.local"), previous = element("versions.archive")
+        XCTAssertTrue(current.waitForExistence(timeout: 25), app.debugDescription)
+        XCTAssertTrue(current.label.contains("evening train"), current.label)
+        XCTAssertTrue(previous.label.contains("The early train"), previous.label)
+        XCTAssertFalse(previous.label.contains("evening train"))
+        capture("versions-compare")
+        tap("versions.keep")
+        tapAlert("Cancel")
+        XCTAssertFalse(element("versions.saved").exists)
+        tap("versions.keep")
+        tapAlert("Save")
+        XCTAssertTrue(element("versions.saved").waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertFalse(app.buttons["versions.keep"].exists)
+        capture("versions-saved")
+        app.terminate()
+        launch(stayInLibrary: true)
+        tap("Notes")
+        let diaries = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mountain journal'"))
+        XCTAssertTrue(diaries.element(boundBy: 1).waitForExistence(timeout: 12))
+        XCTAssertEqual(diaries.count, 2)
+        let copy = diaries.matching(NSPredicate(format: "label CONTAINS 'Backup copy'")).firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 6))
+        capture("versions-reopened")
+        copy.tap()
+        let body = app.textViews["diary.body"].firstMatch
+        XCTAssertTrue(body.waitForExistence(timeout: 12))
+        XCTAssertTrue((body.value as? String ?? "").contains("The early train"))
+        XCTAssertFalse((body.value as? String ?? "").contains("evening train"))
     }
 
     private func element(_ id: String) -> XCUIElement {

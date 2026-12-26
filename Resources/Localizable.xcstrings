@@ -1786,6 +1786,216 @@
         "id": {"stringUnit": {"state": "translated", "value": "Batalkan pilihan file yang tak terbaca atau sudah diimpor."}}
       }
     },
+    "versions.archive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "In this backup"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "这份备份中的版本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "這份備份中的版本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このバックアップ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "In diesem Backup"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Dans cette sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "En esta copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Neste backup"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "W tej kopii zapasowej"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Dalam cadangan ini"}}
+      }
+    },
+    "versions.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Compare versions"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "对照版本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "比較版本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バージョンを比較"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Versionen vergleichen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Comparer les versions"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comparar versiones"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Comparar versões"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Porównaj wersje"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bandingkan versi"}}
+      }
+    },
+    "versions.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Folder, tags or favorite status differ between these records."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "两个版本的文件夹、标签或收藏状态有差异。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "兩個版本的資料夾、標籤或喜好狀態有差異。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダ、タグ、お気に入りの状態に違いがあります。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner, Tags oder Favoritenstatus unterscheiden sich."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le dossier, les tags ou les favoris diffèrent."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La carpeta, las etiquetas o el estado de favorito son distintos."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A pasta, as etiquetas ou o status de favorito são diferentes."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wersje różnią się folderem, tagami lub statusem ulubionych."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Folder, tag, atau status favorit berbeda."}}
+      }
+    },
+    "versions.filePolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "This compares file details. The backup original will be added to the top level as a new item and uses one media slot on the free plan. Your current item stays unchanged."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "此处对照文件信息。备份原件会作为新项目存到根目录，免费版占用 1 项额度。本机项目保持原样。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "此處比較檔案資訊。備份原件會作為新項目存到根目錄，免費版占用 1 項額度。本機項目維持原樣。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイル情報を比較します。バックアップの原本を最上位に追加します。無料版では 1 枠使用します。端末の項目は変更されません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die Dateidetails werden verglichen. Das Original wird auf der obersten Ebene als neue Datei abgelegt. Im Gratisplan belegt es einen Platz. Die aktuelle Datei bleibt unverändert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Comparaison des informations du fichier. L’original sera ajouté à la racine et occupera une place dans l’offre gratuite. Le fichier actuel reste intact."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se comparan los datos del archivo. El original se guardará en la raíz como nuevo archivo y ocupará un espacio en el plan gratuito. El archivo actual se conserva."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Comparação dos dados do arquivo. O original será salvo na raiz como novo item. No plano gratuito ocupa uma vaga. O item atual permanece intacto."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Porównanie danych pliku. Oryginał z kopii zapasowej trafi do katalogu głównego. W darmowej wersji zajmie jedno miejsce. Bieżący plik pozostanie bez zmian."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Detail berkas dibandingkan. Berkas asli akan ditambahkan di tingkat teratas dan memakai satu slot pada paket gratis. Berkas saat ini tetap utuh."}}
+      }
+    },
+    "versions.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No media slots left. Close this comparison to preview or save the original for free."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "媒体额度已用完。关闭对照页后，仍可免费预览或保存原件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "媒體額度已用完。關閉比較頁後，仍可免費預覽或儲存原件。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "空き枠がありません。比較を閉じると元のファイルを無料で表示または保存できます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Kein freier Medienplatz. Schließe den Vergleich, um das Original kostenlos anzusehen oder zu sichern."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Plus de place dans le quota. Fermez la comparaison pour consulter ou enregistrer l’original gratuitement."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Sin cupo disponible. Cierra la comparación para ver o guardar el original gratis."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Sem vagas para mídia. Feche a comparação para ver ou salvar o original de graça."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak wolnych miejsc. Zamknij porównanie, aby bezpłatnie obejrzeć lub zapisać oryginał."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kuota media habis. Tutup perbandingan untuk melihat atau menyimpan berkas asli secara gratis."}}
+      }
+    },
+    "versions.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Save backup version as a copy"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "将备份版本另存为副本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "將備份版本另存為副本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップ版をコピーとして保存"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup-Version als Kopie sichern"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ajouter une copie de la sauvegarde"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Guardar esta versión como copia"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Salvar esta versão como cópia"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zachowaj wersję jako kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Simpan versi cadangan sebagai salinan"}}
+      }
+    },
+    "versions.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "On this device"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "这台设备上的版本"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "這台裝置上的版本"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "このデバイス"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Auf diesem Gerät"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sur cet appareil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "En este dispositivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Neste dispositivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Na tym urządzeniu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Di perangkat ini"}}
+      }
+    },
+    "versions.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Backup copy · %@"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "备份副本 · %@"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "備份副本 · %@"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップのコピー · %@"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup-Kopie · %@"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copie de sauvegarde · %@"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copia de seguridad · %@"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópia do backup · %@"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kopia zapasowa · %@"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan cadangan · %@"}}
+      }
+    },
+    "versions.notePolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Excerpts are shown. The complete entry and its photos will be added to the top level as a separate editable copy. Your current entry and drafts stay unchanged."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "这里只显示摘录。完整日记和配图会另存到根目录，可独立编辑。本机日记和草稿保持原样。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "這裡只顯示摘錄。完整日記和附圖會另存到根目錄，可獨立編輯。本機日記和草稿維持原樣。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "抜粋を表示しています。全文と写真を最上位に別の編集可能な日記として保存します。現在の日記と下書きは変わりません。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Du siehst Auszüge. Der vollständige Eintrag mit Fotos wird als bearbeitbare Kopie auf der obersten Ebene gespeichert. Dein Eintrag und Entwürfe bleiben unverändert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vous voyez des extraits. L’entrée complète avec ses photos sera ajoutée à la racine comme copie modifiable. L’entrée actuelle et les brouillons restent intacts."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Se muestran extractos. La entrada completa con fotos se añadirá en la raíz como copia editable. La entrada actual y los borradores se conservan."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Você vê trechos. A entrada completa com as fotos será salva como cópia editável na raiz. A entrada atual e os rascunhos ficarão intactos."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Widać fragmenty. Pełny wpis ze zdjęciami trafi do katalogu głównego jako edytowalna kopia. Bieżący wpis i szkice pozostaną bez zmian."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cuplikan ditampilkan. Entri lengkap beserta foto akan disimpan di tingkat teratas sebagai salinan yang dapat diedit. Entri saat ini dan draf tetap utuh."}}
+      }
+    },
+    "versions.only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show only different versions · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "只看有差异的版本 · %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "只看有差異的版本 · %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "異なるバージョンのみ · %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Nur abweichende Versionen · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Versions différentes uniquement · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Solo versiones distintas · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Só versões diferentes · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Tylko różne wersje · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hanya versi berbeda · %d"}}
+      }
+    },
+    "versions.photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Attached photos · %d"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "日记配图 · %d"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "日記附圖 · %d"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "添付写真 · %d"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Angehängte Fotos · %d"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Photos jointes · %d"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Fotos adjuntas · %d"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Fotos anexadas · %d"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Załączone zdjęcia · %d"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Foto terlampir · %d"}}
+      }
+    },
+    "versions.received": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Version differences when received · %d. Review without overwriting."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "接收时有 %d 项版本差异。可对照查看，不会覆盖本机内容。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "接收時有 %d 項版本差異。可比較查看，不會覆寫本機內容。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "受信時のバージョンの違いは %d 件です。上書きせずに比較できます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Abweichende Versionen beim Empfang · %d. Ohne Überschreiben vergleichen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Versions différentes à la réception · %d. Comparez sans écraser vos données."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Versiones distintas al recibir · %d. Compáralas sin sobrescribir."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Versões diferentes ao receber · %d. Compare sem substituir seus dados."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Różnice wersji przy odbiorze · %d. Porównaj bez nadpisywania."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Perbedaan versi saat diterima · %d. Bandingkan tanpa menimpa."}}
+      }
+    },
+    "versions.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Backup copy added to your library"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已将备份版本另存到资料库"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已將備份版本另存到資料庫"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "バックアップのコピーをライブラリに追加しました"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Backup-Kopie zur Mediathek hinzugefügt"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Copie ajoutée à la bibliothèque"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Copia añadida a la biblioteca"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cópia adicionada à biblioteca"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Dodano kopię do biblioteki"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Salinan ditambahkan ke pustaka"}}
+      }
+    },
+    "versions.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Couldn’t compare local versions. You can still take originals from this backup."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "无法对照本机版本，仍可从备份中取回原件。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "無法比較本機版本，仍可從備份中取回原件。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "端末のバージョンと比較できません。このバックアップから元のファイルは取り出せます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Vergleich nicht möglich. Du kannst weiterhin Originale aus dem Backup sichern."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Comparaison impossible. Vous pouvez toujours récupérer les originaux de la sauvegarde."}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se pudieron comparar las versiones. Aún puedes recuperar los originales de la copia."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não foi possível comparar versões. Você ainda pode obter os originais do backup."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nie można porównać wersji. Nadal możesz pobrać oryginały z kopii zapasowej."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tidak dapat membandingkan versi lokal. Anda masih dapat mengambil berkas asli dari cadangan."}}
+      }
+    },
     "visual.animals": {
       "extractionState": "manual",
       "localizations": {

@@ -133,18 +133,28 @@ extension OwnerLibrary {
     }
 
     func verifyBackup(_ url: URL, password: String, progress: Progress = { _ in }) async throws -> VerifiedBackup {
+        try await inspectBackup(url, password: password, excerptID: nil, progress: progress).0
+    }
+
+    // Only return the requested excerpt after the entire archive, including
+    // all other originals and the end marker, has authenticated successfully.
+    func inspectBackup(_ url: URL, password: String, excerptID: UUID?, progress: Progress = { _ in })
+        async throws -> (VerifiedBackup, BackupVersions.Excerpt?) {
         _ = try key()
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {
             let reader = try await vaultWork { try BackupReader(url: url, password: password) }
             let manifest = reader.manifest
+            var excerpt: BackupVersions.Excerpt?
             let total = manifest.entries.count
             for (index, entry) in manifest.entries.enumerated() {
                 _ = try key()
                 progress(.init(phase: .checking, completed: index, total: total))
                 if entry.isDiary {
-                    _ = try await reader.readDiary(entry, storage: resources.diary, key: nil)
+                    if let requested = try await reader.inspectDiary(entry, excerptID: excerptID) {
+                        excerpt = requested
+                    }
                 } else {
                     _ = try await reader.readMedia(entry, destination: nil, key: nil)
                 }
@@ -152,7 +162,7 @@ extension OwnerLibrary {
             let verified = try await reader.finish()
             _ = try key()
             progress(.init(phase: .checking, completed: total, total: total))
-            return verified
+            return (verified, excerpt)
         } catch {
             _ = try key()
             throw BackupProblem.invalid
@@ -163,14 +173,22 @@ extension OwnerLibrary {
     /// key, re-check the preview and current library, then publish in one save.
     @discardableResult
     func restoreBackup(_ url: URL, password: String, preview: VerifiedBackup, selected: Set<UUID>,
+                       copying current: VaultEntry? = nil,
                        progress: Progress = { _ in },
                        save: (ModelContext) throws -> Void = { try $0.save() }) async throws -> Int {
         let key = try key()
         let initial = try availability(for: preview)
         let manifest = preview.manifest
-        guard selected.isSubset(of: initial.eligible),
-              !selected.isEmpty || (initial.eligible.isEmpty && initial.missingFolders > 0)
-        else { throw BackupProblem.changed }
+        let copyID: UUID?
+        if let current {
+            guard selected == [current.id], initial.versions[current.id] == current else { throw BackupProblem.changed }
+            copyID = UUID()
+        } else {
+            guard selected.isSubset(of: initial.eligible),
+                  !selected.isEmpty || (initial.eligible.isEmpty && initial.missingFolders > 0)
+            else { throw BackupProblem.changed }
+            copyID = nil
+        }
         let count = initial.mediaCount(selected, in: manifest)
         try ImportQuota.check(additional: count, in: writer())
         let bytes = manifest.entries.filter { selected.contains($0.id) }.reduce(Int64(0)) {
@@ -192,20 +210,29 @@ extension OwnerLibrary {
             progress(.init(phase: .restoring, completed: index, total: total))
             let chosen = selected.contains(entry.id)
             if entry.isDiary {
-                if let encrypted = try await decoder.readDiary(entry, storage: resources.diary, key: chosen ? key : nil) {
-                    target.insert(entry.diary(cipher: encrypted, folder: entry.folderID))
+                if let encrypted = try await decoder.readDiary(entry, storage: resources.diary,
+                                                                key: chosen ? key : nil, copyID: copyID) {
+                    let note = entry.diary(cipher: encrypted, folder: copyID == nil ? entry.folderID : nil)
+                    if let copyID { note.id = copyID }
+                    target.insert(note)
                 }
             } else {
                 let destination = chosen ? stage.destination() : nil
                 let thumbnail = try await decoder.readMedia(entry, destination: destination, key: chosen ? key : nil)
                 if let destination {
-                    target.insert(try entry.media(path: destination.lastPathComponent, thumbnail: thumbnail, folder: entry.folderID))
+                    let item = try entry.media(path: destination.lastPathComponent, thumbnail: thumbnail,
+                                               folder: copyID == nil ? entry.folderID : nil)
+                    if let copyID {
+                        item.id = copyID
+                        item.fileName = BackupVersions.copyName(entry.name, ext: entry.ext)
+                    }
+                    target.insert(item)
                 }
             }
         }
         let checked = try await decoder.finish()
         guard checked.fingerprint == preview.fingerprint else { throw BackupProblem.changed }
-        let diaryIDs = Set(manifest.entries.filter { $0.isDiary && selected.contains($0.id) }.map(\.id))
+        let diaryIDs = Set(manifest.entries.filter { $0.isDiary && selected.contains($0.id) }.map { copyID ?? $0.id })
         if !diaryIDs.isEmpty {
             let storage = resources.diary
             let pending = try await vaultWork {
@@ -214,12 +241,15 @@ extension OwnerLibrary {
             guard !pending else { throw BackupProblem.pending }
         }
         let fresh = try availability(for: checked)
+        if let current, fresh.versions[current.id] != current { throw BackupProblem.changed }
         guard fresh.existing == initial.existing, fresh.missingFolders == initial.missingFolders else {
             throw BackupProblem.changed
         }
         let existing = try writer()
         try ImportQuota.check(additional: count, in: existing)
-        let needed = BackupFolderPlan.needed(in: manifest, selected: selected, all: selected == initial.eligible)
+        let needed = copyID == nil
+            ? BackupFolderPlan.needed(in: manifest, selected: selected, all: selected == initial.eligible)
+            : []
         let plan = try BackupFolderPlan(folders: needed, existing: existing.fetch(FetchDescriptor<VaultFolder>()))
         for model in target.insertedModelsArray {
             if let media = model as? MediaItem, let folder = media.folderID { media.folderID = plan.mapping[folder] }

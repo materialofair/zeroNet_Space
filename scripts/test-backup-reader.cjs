@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Requires Node 22+ and the synthetic attachments from BackupReaderTests.
+// Include BackupRetrievalTests in the same run to also check the 82-item backup.
 // xcrun xcresulttool export attachments --path tests.xcresult --output-path attachments
 // node scripts/test-backup-reader.cjs attachments
 const assert = require("node:assert/strict")
@@ -14,8 +15,8 @@ assert(directory, "Supply a directory of exported XCTest attachments")
 const records = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
 const record = records.find(item => item.testIdentifier === "BackupReaderTests/testPortableReaderFixture()")
 assert(record, "Run BackupReaderTests/testPortableReaderFixture first")
-function fixture(name) {
-    const item = record.attachments.find(file => file.suggestedHumanReadableName.startsWith(name + "_"))
+function fixture(name, source = record) {
+    const item = source.attachments.find(file => file.suggestedHumanReadableName.startsWith(name + "_"))
     assert(item && /^[A-F0-9-]+(?:\.\w+)?$/i.test(item.exportedFileName), "Missing fixture " + name)
     return readFileSync(join(directory, item.exportedFileName))
 }
@@ -139,5 +140,23 @@ async function check() {
     vault.close()
     await assert.rejects(vault.extract(live))
     console.log("PASS  Reader CSP, Swift interoperability, rejection, lock, ZIP and folder exports (7 originals)")
+
+    const overLimit = records.find(item => item.testIdentifier.startsWith("BackupRetrievalTests/testFreeOwnerCanReadAndExportAll82Originals"))
+    if (overLimit) {
+        const backup = new Blob([fixture("OverLimitFixture", overLimit)])
+        const large = await archive.open(backup, "SyntheticTrip2042", signal)
+        assert.equal(large.entries.length, 82)
+        const all = await output.downloadable(large, large.entries, signal, () => {})
+        const contents = unpack(Buffer.from(await all.blob.arrayBuffer()))
+        assert.equal(contents.size, 82)
+        for (let index = 1; index <= 82; index++) {
+            const name = "Coast-" + String(index).padStart(3, "0")
+            assert.deepEqual(contents.get(name + ".txt"), Buffer.from("SealedPocket · 海岸 · " + name + "\n"))
+        }
+        large.close()
+        console.log("PASS  Read and export 82 originals from the same Swift backup without an import quota")
+    } else {
+        console.log("SKIP  Add BackupRetrievalTests for the 82-item fixture")
+    }
 }
 check().catch(error => { console.error(error.message); process.exitCode = 1 })

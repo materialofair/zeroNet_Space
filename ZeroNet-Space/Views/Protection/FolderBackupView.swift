@@ -187,8 +187,16 @@ struct FolderBackupView: View {
             Section {
                 ForEach(report.peers, id: \.device) { edition in
                     Button { open(edition) } label: {
-                        Label(String(edition.device.uuidString.prefix(6)) + " · " + String(localized: "originals.browse"),
-                              systemImage: "ipad.and.iphone")
+                        VStack(alignment: .leading, spacing: 5) {
+                            Label(String(edition.device.uuidString.prefix(6)) + " · " + String(localized: "originals.browse"),
+                                  systemImage: "ipad.and.iphone")
+                            if let count = report.differencesAtReceipt[edition.nonce], count > 0 {
+                                Text(String(format: String(localized: "versions.received"), count))
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                     }
                     .accessibilityIdentifier("auto.peer")
                 }

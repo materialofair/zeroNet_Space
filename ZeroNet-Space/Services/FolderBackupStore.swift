@@ -64,6 +64,9 @@ nonisolated struct FolderBackupPlan: Codable, Equatable, Sendable {
     var seen = Set<UUID>()
     var received = [UUID: FolderEdition]()
     var pending = [UUID: FolderEdition]()
+    // Earlier plans contain no comparison data. Store only a count by edition,
+    // never excerpts or filenames. The browser compares again when opened.
+    var differencesAtReceipt: [UUID: Int]?
     var lastCheck: Date?
     var imported = 0
     var deferred = 0

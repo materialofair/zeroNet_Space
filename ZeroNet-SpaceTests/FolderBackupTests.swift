@@ -85,6 +85,50 @@ final class FolderBackupTests: XCTestCase {
         XCTAssertEqual(try b.library.inventory().manifest.entries.count, 4)
     }
 
+    func testPeerRevisionIsReportedWithoutReplacingTheLocalDiaryAndCanBeKeptAsACopy() async throws {
+        let a = try RecoveryFixture(), b = try RecoveryFixture()
+        defer { a.clean(); b.clean() }
+        let folder = try folder(a), sender = service(a), receiver = service(b), password = UUID().uuidString
+        let source = try a.note()
+        try await sender.configure(folder: folder, password: password, login: a.password, sharesAdditions: true)
+        let first = try await sender.run()
+        try await receiver.configure(folder: folder, password: password, login: b.password, sharesAdditions: true)
+        let initial = try await receiver.run()
+        XCTAssertEqual(initial.imported, 1)
+        let old = try XCTUnwrap(initial.received[first.device])
+        XCTAssertEqual(initial.differencesAtReceipt?[old.nonce], 0)
+
+        var doc = try DiarySource(source).read(using: a.resources.diary, key: a.password)
+        doc.runs.append(.init(text: " and sky"))
+        doc.updatedAt = doc.updatedAt.addingTimeInterval(300)
+        source.modifiedAt = doc.updatedAt
+        source.encryptedDiary = try a.resources.diary.encrypt(doc, password: a.password)
+        try a.store.mainContext.save()
+        try await sender.run()
+        let incoming = try await receiver.run()
+        XCTAssertEqual(incoming.imported, 1)
+        XCTAssertEqual(incoming.peerFailures, 0)
+        XCTAssertEqual(incoming.history, initial.history)
+        let changed = try XCTUnwrap(incoming.received[first.device])
+        XCTAssertNotEqual(old.nonce, changed.nonce)
+        let refreshed = try await receiver.run()
+        XCTAssertEqual(FolderBackupReport(refreshed).differencesAtReceipt, [changed.nonce: 1])
+        let (url, preview, key) = try await receiver.open(changed)
+        defer { BackupStorage.discard(url) }
+        let local = try XCTUnwrap(b.library.availability(for: preview).versions[source.id])
+        let comparison = try await b.library.compareDiary(local, with: url, password: key, preview: preview)
+        XCTAssertEqual(comparison.local.text, "Sea")
+        XCTAssertEqual(comparison.archived.text, "Sea and sky")
+        try await b.library.restoreBackup(url, password: key, preview: preview, selected: [source.id], copying: local)
+        let notes = try b.library.writer().fetch(FetchDescriptor<SecretNote>())
+        XCTAssertEqual(notes.count, 2)
+        let copy = try XCTUnwrap(notes.first { $0.id != source.id })
+        let archived = try DiarySource(copy).read(using: b.resources.diary, key: b.password)
+        XCTAssertEqual(archived.runs, doc.runs)
+        let original = try b.library.diarySource(source.id).read(using: b.resources.diary, key: b.password)
+        XCTAssertEqual(BackupVersions.Excerpt(original).text, "Sea")
+    }
+
     func testFullLibraryReceivesDiaryAndCanReadPendingOriginalWithoutSpendingAnotherSlot() async throws {
         let a = try RecoveryFixture(), b = try RecoveryFixture()
         defer { a.clean(); b.clean() }

@@ -21,10 +21,16 @@ struct BackupBrowser: View {
     @State private var confirm = false
     @State private var success = false
     @State private var error: String?
+    @State private var versions = [UUID: VaultEntry]()
+    @State private var differingOnly = false
+    @State private var comparing: VaultEntry?
+    @State private var copies = Set<UUID>()
+    @State private var comparisonUnavailable = false
 
     var body: some View {
         let items = backup.manifest.entries
-        let matches = filter.matches(in: backup, eligible: Set(items.map(\.id)))
+        let eligible = differingOnly ? Set(versions.keys) : Set(items.map(\.id))
+        let matches = filter.matches(in: backup, eligible: eligible)
         NavigationStack {
             Group {
                 if work != nil {
@@ -75,7 +81,21 @@ struct BackupBrowser: View {
                 .ignoresSafeArea()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in cancel(); dismiss() }
+        .task { loadVersions() }
+        .sheet(item: $comparing) { archived in
+            if let local = versions[archived.id] {
+                BackupVersionView(local: local, archived: archived, backup: backup, input: input,
+                                  password: password, alreadySaved: copies.contains(archived.id)) {
+                    copies.insert(archived.id)
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
+            comparing = nil
+            versions.removeAll()
+            cancel()
+            dismiss()
+        }
         .onDisappear { if originals == nil { cancel() } }
     }
 
@@ -93,6 +113,13 @@ struct BackupBrowser: View {
                     ForEach(FolderModule.allCases, id: \.rawValue) { module in
                         Label(module.protectionName, systemImage: module.protectionIcon).tag(module as FolderModule?)
                     }
+                }
+                if !versions.isEmpty {
+                    Toggle(String(format: String(localized: "versions.only"), versions.count), isOn: $differingOnly)
+                        .accessibilityIdentifier("versions.filter")
+                } else if comparisonUnavailable {
+                    Text(String(localized: "versions.unavailable"))
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
             Section {
@@ -113,13 +140,29 @@ struct BackupBrowser: View {
                     .accessibilityValue(Text(matches.count, format: .number))
                     .accessibilityIdentifier("originals.selectAll")
                 }
-                ForEach(matches) { item in row(item) }
+                ForEach(matches) { item in
+                    VStack(spacing: 6) {
+                        row(item)
+                        if versions[item.id] != nil {
+                            Button { comparing = item } label: {
+                                Label(copies.contains(item.id) ? String(localized: "versions.saved") :
+                                        String(localized: "versions.compare"),
+                                      systemImage: copies.contains(item.id) ? "checkmark.circle" : "rectangle.split.2x1")
+                                    .font(.subheadline.weight(.medium))
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("versions.compare." + item.id.uuidString)
+                        }
+                    }
+                }
             }
         }
         .searchable(text: $filter.text, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text(String(localized: "backup.search")))
         .onChange(of: filter.text) { _, _ in selected.removeAll() }
         .onChange(of: filter.module) { _, _ in selected.removeAll() }
+        .onChange(of: differingOnly) { _, _ in selected.removeAll() }
         .safeAreaInset(edge: .bottom) {
             if !selected.isEmpty {
                 Button {
@@ -134,6 +177,19 @@ struct BackupBrowser: View {
                 .padding().background(.regularMaterial)
                 .accessibilityIdentifier("originals.save")
             }
+        }
+    }
+
+    private func loadVersions() {
+        do {
+            let library = try OwnerLibrary(context: context, auth: auth)
+            versions = try library.availability(for: backup).versions
+            comparisonUnavailable = false
+        } catch {
+            // A local database or folder problem must not block file retrieval.
+            comparisonUnavailable = true
+            differingOnly = false
+            versions.removeAll()
         }
     }
 
