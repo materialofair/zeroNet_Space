@@ -55,6 +55,21 @@ final class OriginalMediaTests: XCTestCase {
         return data as Data
     }
 
+    func testDetectLiveBundlesWithoutQueryingPhotoKitForStillImages() {
+        for (type, isLive) in [("public.jpeg", false), ("public.heic", false), ("public.movie", false),
+                               ("com.apple.live-photo", true), ("com.apple.live-photo-bundle", true)] {
+            let picker = NSItemProvider()
+            for identifier in [type, "public.jpeg"] {
+                picker.registerDataRepresentation(forTypeIdentifier: identifier, visibility: .all) { done in
+                    XCTFail("Checking provider types must never load a resource")
+                    done(nil, ImportError.originalUnavailable)
+                    return nil
+                }
+            }
+            XCTAssertEqual(MediaImportService.offersLivePhoto(picker), isLive, type)
+        }
+    }
+
     func testPhotoPickerPreservesAlphaAnimationAndSuggestedNames() async throws {
         for (type, name, frames) in [(UTType.png, "Trip 001.PNG", 1), (.gif, "票据.gif", 2)] {
             let data = try image(type, frames: frames)

@@ -185,12 +185,22 @@ class MediaImportService {
         }
     }
 
+    static func offersLivePhoto(_ provider: NSItemProvider) -> Bool {
+        // PHPicker may advertise a bundle and a JPEG without declaring
+        // conformance to the Live Photo UTI. Preserve both resources.
+        provider.hasItemConformingToTypeIdentifier("com.apple.live-photo") ||
+            provider.hasItemConformingToTypeIdentifier("com.apple.live-photo-bundle")
+    }
+
     func importOriginal(from provider: NSItemProvider, password: String) async throws -> MediaItem {
         guard storageService === FileStorageService.shared,
               !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
         else { throw ImportError.permissionDenied }
         try Task.checkCancellation()
-        if provider.canLoadObject(ofClass: PHLivePhoto.self) {
+        // Asking PHLivePhoto for its readable classes can raise an Objective-C
+        // exception on some runtimes, even for an ordinary JPEG. Only invoke
+        // PhotoKit for a provider that actually advertises a Live Photo.
+        if Self.offersLivePhoto(provider) {
             return try await importLivePhoto(provider, password: password)
         }
         let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }.filter {

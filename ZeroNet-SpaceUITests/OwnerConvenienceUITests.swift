@@ -22,14 +22,12 @@ final class OwnerConvenienceUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         let fresh = app.secureTextFields.count == 2
         field.tap()
-        field.typeText(example)
+        field.typeText(fresh ? example : example + "\n")
         if fresh {
             let confirm = app.secureTextFields.element(boundBy: 1)
             confirm.tap()
-            confirm.typeText(example)
+            confirm.typeText(example + "\n")
         }
-        let button = fresh ? (chinese ? "完成设置" : "Finish Setup") : (chinese ? "解锁" : "Unlock")
-        app.buttons[button].firstMatch.tap()
         XCTAssertTrue(app.buttons[chinese ? "设置" : "Settings"].firstMatch.waitForExistence(timeout: 12))
     }
 
