@@ -19,6 +19,8 @@ final class VaultProtectionUITests: XCTestCase {
         } else if name.contains("testRestoreWithinFreeLimit") || name.contains("testRetrieveWhenFull")
                     || name.contains("testOpenEncryptedSelectionAtLimit") || name.contains("testFreeReadBeyond75") {
             try XCTSkipUnless(nearlyFull)
+        } else if name.contains("testOpenFromFiles") {
+            try XCTSkipUnless(nearlyFull)
         } else if name.contains("testRestoreOnAnotherDevice") {
             try XCTSkipUnless(receiver && !nearlyFull)
         } else if name.contains("testDeleteAndRecoverInEveryLibrary") {
@@ -174,6 +176,99 @@ final class VaultProtectionUITests: XCTestCase {
         XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 18), app.debugDescription)
         XCTAssertFalse(element("backup.completed").exists)
         capture(chinese ? "backup-verified-zh" : "backup-verified")
+    }
+
+    func testTransferRequiresFullLibraryWarningAndCancelLeavesTheSaveActionAvailable() {
+        createBackup()
+        tap("transfer.send")
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS 'journals'")).firstMatch.exists)
+        capture("transfer-scope")
+        tapAlert("Cancel")
+        XCTAssertFalse(app.otherElements["ActivityListView"].exists)
+        tap("transfer.send")
+        tapAlert("Choose destination")
+        let sheet = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 14), app.debugDescription)
+        XCTAssertTrue(sheet.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH 'SealedPocket-2'"
+        )).firstMatch.waitForExistence(timeout: 8))
+        capture("transfer-send")
+        let close = sheet.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        close.tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 25), app.debugDescription)
+        XCTAssertTrue(element("backup.verified").exists)
+        XCTAssertTrue(app.buttons["backup.save"].isEnabled)
+        XCTAssertFalse(element("backup.completed").exists)
+        tap("backup.save")
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 12))
+        cancel.tap()
+        XCTAssertTrue(app.buttons["transfer.send"].waitForExistence(timeout: 8))
+        XCTAssertFalse(element("backup.completed").exists)
+    }
+
+    func testOpenFromFilesColdStartChecksOwnerThenBackupBeforeShowingEntries() {
+        app.terminate()
+        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        files.launch()
+        let file = files.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH 'OverLimit' OR identifier BEGINSWITH 'OverLimit'"
+        )).firstMatch
+        if !file.waitForExistence(timeout: 5) {
+            let browse = files.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "浏览"])).firstMatch
+            if browse.waitForExistence(timeout: 5), browse.isHittable { browse.tap() }
+            let local = files.cells.matching(NSPredicate(
+                format: "identifier BEGINSWITH 'DOC.sidebar.item.' AND label IN %@",
+                ["On My iPhone", "我的 iPhone", "我的iPhone"]
+            )).firstMatch
+            if local.waitForExistence(timeout: 6), local.isHittable { local.tap() }
+        }
+        XCTAssertTrue(file.waitForExistence(timeout: 12), files.debugDescription)
+        file.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 25), files.debugDescription)
+        let login = app.secureTextFields.firstMatch
+        XCTAssertTrue(login.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(app.buttons["transfer.review"].exists)
+        XCTAssertFalse(app.staticTexts["backup.filename"].exists)
+        XCTAssertFalse(app.staticTexts["OverLimit.spbackup"].exists)
+        XCTAssertTrue(login.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        login.tap()
+        // Opening the document can surface the login behind the launch
+        // animation before the app has accepted keyboard focus.
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 4) { login.tap() }
+        login.typeText(owner + "\n")
+        XCTAssertTrue(app.buttons["transfer.review"].waitForExistence(timeout: 14), app.debugDescription)
+        XCTAssertFalse(element("backup.filename").exists)
+        capture("transfer-notice")
+        tap("transfer.review")
+        let gate = app.secureTextFields["spaces.ownerPassword"].firstMatch
+        XCTAssertTrue(gate.waitForExistence(timeout: 10))
+        XCTAssertFalse(element("backup.filename").exists)
+        XCTAssertFalse(element("backup.password").exists)
+        gate.tap()
+        gate.typeText(owner + "\n")
+        let field = app.secureTextFields["backup.password"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(element("backup.filename").label.contains("OverLimit"))
+        XCTAssertFalse(app.buttons["originals.browse"].exists)
+        XCTAssertFalse(app.buttons["backup.restore"].exists)
+        capture("transfer-ready")
+        field.tap()
+        field.typeText(backup + "\n")
+        tap("backup.verify")
+        XCTAssertTrue(element("backup.verified").waitForExistence(timeout: 45), app.debugDescription)
+        XCTAssertFalse(app.buttons["backup.restore"].isEnabled)
+        tap("originals.browse")
+        let all = app.buttons["originals.selectAll"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 12))
+        XCTAssertTrue((all.value as? String ?? "").contains("82"))
+        tap("originals.close")
+        tap("transfer.close")
+        XCTAssertTrue(element("backup.filename").waitForNonExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["transfer.review"].exists)
     }
 
     func testBatchExportEncryptedOptionRequiresOwnerAndCannotExpandSelection() {

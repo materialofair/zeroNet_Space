@@ -1591,6 +1591,66 @@
         "id": {"stringUnit": {"state": "translated", "value": "Perangkat ini tidak mendukung pemindaian. Impor PDF yang sudah ada dari File."}}
       }
     },
+    "transfer.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Choose destination"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "选择接收位置"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "選擇目的地"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "送信先を選択"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ziel wählen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Choisir la destination"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Elegir destino"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Escolher destino"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wybierz miejsce docelowe"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pilih tujuan"}}
+      }
+    },
+    "transfer.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Review received backup"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "查看收到的备份"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "檢視收到的備份"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "受け取ったバックアップを確認"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Empfangenes Backup prüfen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérifier la sauvegarde reçue"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Revisar copia recibida"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Revisar backup recebido"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Sprawdź otrzymaną kopię"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Periksa cadangan yang diterima"}}
+      }
+    },
+    "transfer.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "This encrypted file contains your entire saved owner library, including journals. Choose only your own device in AirDrop or another trusted destination. Keep the backup password separate. Open and verify the copy before erasing anything."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "加密文件含主人资料库内已保存的全部内容，包括日记。请在隔空投送中只选择自己的设备，或选择其他可信位置。备份密码须分开保管。请先在新设备打开并验证，再考虑清除旧机。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "加密檔案包含主人資料庫中已儲存的全部內容，包含日記。請在 AirDrop 中只選擇自己的裝置或其他可信位置。備份密碼須分開保管。請先在新裝置開啟並驗證，再考慮清除舊裝置。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "暗号化ファイルには日記を含む所有者の保存済みライブラリ全体が入っています。AirDrop で自分の端末か、信頼できる保存先を選んでください。バックアップパスワードは別に保管し、消去前に新しい端末で開いて確認してください。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Die verschlüsselte Datei enthält die gesamte gespeicherte Bibliothek samt Tagebüchern. Wähle in AirDrop nur dein eigenes Gerät oder ein anderes vertrauenswürdiges Ziel. Bewahre das Passwort separat auf. Öffne und prüfe die Kopie vor dem Löschen."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ce fichier chiffré contient toute la bibliothèque enregistrée du propriétaire, journaux compris. Sélectionnez votre propre appareil via AirDrop ou une autre destination de confiance. Gardez le mot de passe à part. Ouvrez et vérifiez la copie avant tout effacement."}},
+        "es": {"stringUnit": {"state": "translated", "value": "El archivo cifrado contiene toda la biblioteca guardada del titular, incluidos los diarios. Elige tu propio dispositivo en AirDrop u otro destino de confianza. Guarda la contraseña por separado. Abre y verifica la copia antes de borrar nada."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O arquivo criptografado contém toda a biblioteca salva do proprietário, inclusive os diários. Selecione seu próprio dispositivo no AirDrop ou outro destino confiável. Guarde a senha separadamente. Abra e verifique a cópia antes de apagar qualquer item."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zaszyfrowany plik zawiera całą zapisaną bibliotekę właściciela łącznie z dziennikami. W AirDrop wybierz własne urządzenie lub inne zaufane miejsce. Hasło przechowuj osobno. Otwórz i sprawdź kopię, zanim usuniesz dane."}},
+        "id": {"stringUnit": {"state": "translated", "value": "File terenkripsi berisi seluruh koleksi pemilik yang tersimpan, termasuk jurnal. Pilih perangkat sendiri di AirDrop atau tujuan lain yang tepercaya. Simpan kata sandi secara terpisah. Buka dan periksa salinan sebelum menghapus apa pun."}}
+      }
+    },
+    "transfer.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Send to my other device"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "发送到我的另一台设备"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "傳送到我的另一部裝置"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "別の自分の端末へ送信"}},
+        "de": {"stringUnit": {"state": "translated", "value": "An mein anderes Gerät senden"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Envoyer vers mon autre appareil"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Enviar a mi otro dispositivo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Enviar para meu outro dispositivo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wyślij na drugie urządzenie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kirim ke perangkat saya yang lain"}}
+      }
+    },
     "tray.discard": {
       "extractionState": "manual",
       "localizations": {

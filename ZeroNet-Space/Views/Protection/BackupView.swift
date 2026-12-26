@@ -21,6 +21,7 @@ struct BackupView: View {
     @State private var browsing = false
     @State private var saving = false
     @State private var sharing = false
+    @State private var confirmTransfer = false
     @State private var confirmRestore = false
     @State private var saved = false
     @State private var restored: String?
@@ -29,6 +30,11 @@ struct BackupView: View {
     @State private var progress: BackupProgress?
     @State private var request = UUID()
     @FocusState private var field: Int?
+
+    init(mode: Mode, input: URL? = nil) {
+        self.mode = mode
+        _input = State(initialValue: mode == .restore ? input : nil)
+    }
 
     private var sharedItems: [VaultEntry]? {
         if case .share(let entries) = mode { return entries }
@@ -83,6 +89,14 @@ struct BackupView: View {
                         if sharedItems == nil {
                             primaryButton(String(localized: "backup.save"), icon: "square.and.arrow.down",
                                           id: "backup.save") { saving = true }
+                            Button { confirmTransfer = true } label: {
+                                Label(String(localized: "transfer.send"), systemImage: "iphone.gen3.radiowaves.left.and.right")
+                                    .frame(maxWidth: .infinity, minHeight: 36)
+                            }
+                            .buttonStyle(.bordered)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                            .accessibilityIdentifier("transfer.send")
                         } else {
                             Button { saving = true } label: {
                                 Label(String(localized: "backup.save"), systemImage: "square.and.arrow.down")
@@ -132,6 +146,12 @@ struct BackupView: View {
         )) {
             Button(String(localized: "common.ok")) {}
         } message: { Text(error ?? "") }
+        .alert(String(localized: "transfer.send"), isPresented: $confirmTransfer) {
+            Button(String(localized: "transfer.continue")) { sharing = true }
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "transfer.scope"))
+        }
         .alert(restoreTitle, isPresented: $confirmRestore) {
             Button(restoreTitle) { restore() }
             Button(String(localized: "common.cancel"), role: .cancel) {}
@@ -158,7 +178,7 @@ struct BackupView: View {
             }
         }
         .sheet(isPresented: $sharing) {
-            if let output, sharedItems != nil, auth.isAuthenticated, GuestModeManager.shared.isOwnerMode {
+            if let output, mode != .restore, preview != nil, auth.isAuthenticated, GuestModeManager.shared.isOwnerMode {
                 ShareSheet(items: [output])
             }
         }
@@ -177,6 +197,7 @@ struct BackupView: View {
             clear()
             browsing = false
             sharing = false
+            confirmTransfer = false
             choosing = false
             saving = false
             confirmRestore = false

@@ -120,6 +120,7 @@ struct Private_AlbumApp: App {
                 }
 
             }
+            .modifier(IncomingBackupHandler(auth: authViewModel, guest: guestModeManager, library: sharedModelContainer))
             .background(PrivacySceneObserver(authentication: authViewModel))
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
                 FileStorageService.shared.removePreviousPDFSessions()
