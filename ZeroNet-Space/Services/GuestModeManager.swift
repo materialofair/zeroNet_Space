@@ -7,65 +7,48 @@
 //
 
 internal import Combine
+import CryptoKit
 import Foundation
 
-/// 访客模式管理器
-/// 功能：
-/// 1. 跟踪当前认证模式（主人/访客/未认证）
-/// 2. 提供内容可见性控制
-/// 3. 会话级别存储（App重启后需重新认证）
-///
-/// 安全特性：
-/// - 默认为未认证状态，防止重启后数据泄露
-/// - @MainActor 确保线程安全
 @MainActor
 final class GuestModeManager: ObservableObject {
-
-    // MARK: - Singleton
-
     static let shared = GuestModeManager()
-
     private init() {}
 
-    // MARK: - Published Properties
-
-    /// 当前认证模式
     @Published private(set) var currentMode: AuthenticationMode = .unauthenticated
+    private(set) var profile: GuestProfile?
+    private var ownerProof: SHA256.Digest?
 
-    // MARK: - Public Methods
-
-    /// 设置认证模式
-    /// - Parameter mode: 认证模式（主人/访客/未认证）
     func setAuthenticationMode(_ mode: AuthenticationMode) {
+        profile = nil
+        ownerProof = nil
         currentMode = mode
-        let modeText: String
-        switch mode {
-        case .owner: modeText = "主人模式"
-        case .guest: modeText = "访客模式"
-        case .unauthenticated: modeText = "未认证"
-        }
-        print("🔐 认证模式已切换为: \(modeText)")
     }
 
-    /// 判断是否应该显示内容
-    /// - Returns: 主人模式返回true，访客模式返回false
-    var shouldShowContent: Bool {
-        return currentMode == .owner
+    func startOwnerSession(key: String) {
+        profile = nil
+        ownerProof = SHA256.hash(data: Data(key.utf8))
+        currentMode = .owner
     }
 
-    /// 判断是否为访客模式
-    var isGuestMode: Bool {
-        return currentMode == .guest
+    func authenticatesOwnerKey(_ key: String) -> Bool {
+        isOwnerMode && ownerProof == SHA256.hash(data: Data(key.utf8))
     }
 
-    /// 判断是否为主人模式
-    var isOwnerMode: Bool {
-        return currentMode == .owner
+    func startGuestSession(_ profile: GuestProfile) {
+        ownerProof = nil
+        self.profile = profile
+        currentMode = .guest
     }
 
-    /// 重置为未认证状态（用于登出时）
+    var isGuestMode: Bool { currentMode == .guest }
+    var isOwnerMode: Bool { currentMode == .owner }
+    var hasLibraryAccess: Bool { isOwnerMode || (isGuestMode && profile?.enabled == true) }
+    var shouldShowContent: Bool { hasLibraryAccess }
+    var canImport: Bool { isOwnerMode || (hasLibraryAccess && profile?.allowImport == true) }
+    var canShare: Bool { isOwnerMode || (hasLibraryAccess && profile?.allowShare == true) }
+
     func reset() {
-        currentMode = .unauthenticated
-        print("🔐 认证模式已重置为未认证")
+        setAuthenticationMode(.unauthenticated)
     }
 }

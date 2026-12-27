@@ -83,8 +83,6 @@ class FileReencryptionService: ObservableObject {
                 return 0
             }
 
-            print("📦 开始重新加密 \(totalCount) 个文件...")
-
             // 2. 分批处理文件
             var successCount = 0
             let batches = stride(from: 0, to: allItems.count, by: batchSize).map {
@@ -92,8 +90,6 @@ class FileReencryptionService: ObservableObject {
             }
 
             for (batchIndex, batch) in batches.enumerated() {
-                print("🔄 处理批次 \(batchIndex + 1)/\(batches.count)")
-
                 // 处理批次中的每个文件
                 for item in batch {
                     do {
@@ -106,7 +102,6 @@ class FileReencryptionService: ObservableObject {
                         processedCount = successCount
                         progress = Double(successCount) / Double(totalCount)
                     } catch {
-                        print("❌ 文件重新加密失败: \(item.fileName) - \(error)")
                         throw ReencryptionError.fileReencryptionFailed(
                             fileName: item.fileName,
                             error: error
@@ -120,7 +115,6 @@ class FileReencryptionService: ObservableObject {
                 }
             }
 
-            print("✅ 重新加密完成: \(successCount)/\(totalCount) 个文件")
             isReencrypting = false
 
             return successCount
@@ -164,6 +158,10 @@ class FileReencryptionService: ObservableObject {
             password: newPassword
         )
 
+        let thumbnail = try item.thumbnailData.map {
+            try VaultThumbnail.rewrap($0, from: oldPassword, to: newPassword)
+        }
+
         // 4. 写回文件（原子操作，先写临时文件，再替换）
         let tempURL = encryptedURL.deletingLastPathComponent()
             .appendingPathComponent("temp_\(UUID().uuidString)")
@@ -173,30 +171,8 @@ class FileReencryptionService: ObservableObject {
         // 5. 替换原文件
         _ = try fileManager.replaceItemAt(encryptedURL, withItemAt: tempURL)
 
-        // 6. 处理缩略图（如果存在）
-        if let thumbnailData = item.thumbnailData {
-            do {
-                // 解密旧缩略图
-                let decryptedThumbnail = try encryptionService.decrypt(
-                    encryptedData: thumbnailData,
-                    password: oldPassword
-                )
-
-                // 用新密码加密
-                let reencryptedThumbnail = try encryptionService.encrypt(
-                    data: decryptedThumbnail,
-                    password: newPassword
-                )
-
-                // 更新缩略图
-                item.thumbnailData = reencryptedThumbnail
-            } catch {
-                print("⚠️ 缩略图重新加密失败: \(item.fileName)")
-                // 缩略图失败不影响主流程，继续
-            }
-        }
-
-        print("✅ 重新加密成功: \(item.fileName)")
+        item.thumbnailData = thumbnail
+        item.thumbnailProtected = true
     }
 
     /// 重置状态

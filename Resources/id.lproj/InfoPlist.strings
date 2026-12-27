@@ -1,4 +1,10 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
-"NSMicrophoneUsageDescription" = "Rekam memo audio dan simpan dalam bentuk terenkripsi di perangkat ini.";
-"NSPhotoLibraryUsageDescription" = "Akses perpustakaan foto untuk mengenkripsi foto dan video di ruang pribadi pada perangkat ini. Konten Anda tetap berada di perangkat, tanpa unggahan atau pelacakan.";
+"NSMicrophoneUsageDescription" = "Rekam memo suara dan audio video untuk brankas.";
+"NSPhotoLibraryUsageDescription" = "Impor foto dan video pilihan dan enkripsi di brankas.";
+
+"NSFaceIDUsageDescription" = "Verifikasi identitas untuk membuka brankas pemilik.";
+
+"NSCameraUsageDescription" = "Ambil foto atau video dan pindai dokumen menjadi PDF untuk brankas.";
+
+"NSPhotoLibraryAddUsageDescription" = "Simpan salinan Live Photo ke Foto setelah Anda mengonfirmasi.";

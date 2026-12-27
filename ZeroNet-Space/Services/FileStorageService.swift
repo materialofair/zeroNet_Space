@@ -9,7 +9,7 @@
 import Foundation
 
 /// 文件存储错误类型
-enum FileStorageError: Error {
+nonisolated enum FileStorageError: LocalizedError {
     case directoryCreationFailed  // 目录创建失败
     case fileNotFound  // 文件不存在
     case fileSaveFailed  // 文件保存失败
@@ -18,20 +18,20 @@ enum FileStorageError: Error {
     case fileTooLarge  // 文件过大
     case invalidPath  // 无效路径
 
-    var localizedDescription: String {
+    var errorDescription: String? {
         switch self {
         case .directoryCreationFailed:
             return String(localized: "fileStorage.error.directoryCreation")
         case .fileNotFound:
-            return AppConstants.ErrorMessages.fileNotFound
+            return String(localized: "error.fileNotFound")
         case .fileSaveFailed:
             return String(localized: "fileStorage.error.fileSave")
         case .fileDeleteFailed:
             return String(localized: "fileStorage.error.fileDelete")
         case .insufficientStorage:
-            return AppConstants.ErrorMessages.storageInsufficient
+            return String(localized: "error.storageInsufficient")
         case .fileTooLarge:
-            return AppConstants.ErrorMessages.fileTooLarge
+            return String(format: String(localized: "error.fileTooLarge"), AppConstants.maxFileSize / (1024 * 1024))
         case .invalidPath:
             return String(localized: "fileStorage.error.invalidPath")
         }
@@ -43,9 +43,13 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
     // MARK: - Singleton
 
-    static let shared = FileStorageService()
+    static var shared: FileStorageService { VaultResources.active.files }
 
     // MARK: - Properties
+
+    private static let pdfTemporaryRoot = FileManager.default.temporaryDirectory
+        .appendingPathComponent("SealedPocket-PDFReader", isDirectory: true)
+    private let pdfSessionDirectory = pdfTemporaryRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
     private let fileManager = FileManager.default
     private let storageDirectoryName = AppConstants.encryptedMediaDirectory
@@ -64,9 +68,9 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
     // MARK: - Initialization
 
-    private init() {
+    init(directory: URL? = nil) {
         let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        storageDirectory = documentsURL.appendingPathComponent(storageDirectoryName)
+        storageDirectory = directory ?? documentsURL.appendingPathComponent(storageDirectoryName)
         // 确保存储目录存在
         createStorageDirectoryIfNeeded()
     }
@@ -95,13 +99,9 @@ nonisolated class FileStorageService: @unchecked Sendable {
         // 保存文件
         do {
             try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
-            print(
-                "💾 文件已保存: \(fileName) (\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)))"
-            )
             // 返回相对路径（仅文件名），而不是绝对路径
             return fileName
         } catch {
-            print("❌ 文件保存失败: \(error)")
             throw FileStorageError.fileSaveFailed
         }
     }
@@ -110,7 +110,8 @@ nonisolated class FileStorageService: @unchecked Sendable {
     func saveEncryptedFile(
         from sourceURL: URL,
         password: String,
-        originalFileName: String? = nil
+        originalFileName: String? = nil,
+        expectedBytes: Int? = nil
     ) throws -> String {
         let attributes = try fileManager.attributesOfItem(atPath: sourceURL.path)
         let fileSize = attributes[.size] as? Int64 ?? 0
@@ -122,10 +123,18 @@ nonisolated class FileStorageService: @unchecked Sendable {
         try encryptionService.encryptFile(
             inputURL: sourceURL,
             to: destinationURL,
-            password: password
+            password: password, expectedBytes: expectedBytes
         )
 
         return fileName
+    }
+
+    func saveLivePhoto(_ pair: LivePhotoPair, password: String) throws -> String {
+        try checkStorageSpace(requiredBytes: pair.byteCount)
+        let name = generateUniqueFileName(originalName: nil)
+        let url = storageDirectory.appendingPathComponent(name)
+        try encryptionService.storeOriginal(to: url, password: password, size: pair.byteCount, produce: pair.write)
+        return name
     }
 
     /// 读取加密数据
@@ -137,19 +146,14 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
         // 检查文件是否存在
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            print("❌ 文件不存在: \(fileURL.path)")
             throw FileStorageError.fileNotFound
         }
 
         // 读取文件
         do {
             let data = try Data(contentsOf: fileURL)
-            print(
-                "📂 文件已读取: \(fileURL.lastPathComponent) (\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)))"
-            )
             return data
         } catch {
-            print("❌ 文件读取失败: \(error)")
             throw FileStorageError.fileNotFound
         }
     }
@@ -162,16 +166,15 @@ nonisolated class FileStorageService: @unchecked Sendable {
 
         // 检查文件是否存在
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            print("⚠️ 文件不存在，无需删除: \(fileURL.path)")
             return
         }
 
-        // 删除文件
+        // 媒体记录只能删除单个普通文件，不能递归删除同名目录。
         do {
+            let info = try fileURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard info.isRegularFile == true, info.isSymbolicLink != true else { throw FileStorageError.fileDeleteFailed }
             try fileManager.removeItem(at: fileURL)
-            print("🗑️ 文件已删除: \(fileURL.lastPathComponent)")
         } catch {
-            print("❌ 文件删除失败: \(error)")
             throw FileStorageError.fileDeleteFailed
         }
     }
@@ -223,7 +226,7 @@ nonisolated class FileStorageService: @unchecked Sendable {
                 }
             }
         } catch {
-            print("❌ 计算存储大小失败: \(error)")
+            NSLog("Unable to calculate storage usage (%d)", (error as NSError).code)
         }
 
         return totalSize
@@ -247,7 +250,6 @@ nonisolated class FileStorageService: @unchecked Sendable {
                 }
                 .map { $0.lastPathComponent }
         } catch {
-            print("❌ 获取文件列表失败: \(error)")
             return []
         }
     }
@@ -260,8 +262,6 @@ nonisolated class FileStorageService: @unchecked Sendable {
         for filePath in files {
             try deleteFile(path: filePath)
         }
-
-        print("🗑️ 已清空所有加密文件 (\(files.count)个)")
     }
 
     // MARK: - Private Methods
@@ -275,9 +275,8 @@ nonisolated class FileStorageService: @unchecked Sendable {
                     withIntermediateDirectories: true,
                     attributes: [.protectionKey: FileProtectionType.complete]
                 )
-                print("📁 存储目录已创建: \(storageDirectory.path)")
             } catch {
-                print("❌ 存储目录创建失败: \(error)")
+                NSLog("Unable to prepare app storage (%d)", (error as NSError).code)
             }
         }
     }
@@ -303,25 +302,11 @@ nonisolated class FileStorageService: @unchecked Sendable {
     /// - Parameter requiredBytes: 需要的字节数
     /// - Throws: FileStorageError
     private func checkStorageSpace(requiredBytes: Int64) throws {
-        do {
-            let systemAttributes = try fileManager.attributesOfFileSystem(
-                forPath: storageDirectory.path)
-
-            if let freeSpace = systemAttributes[.systemFreeSize] as? Int64 {
-                // 预留100MB安全空间
-                let safetyMargin: Int64 = 100 * 1024 * 1024
-                let availableSpace = freeSpace - safetyMargin
-
-                if requiredBytes > availableSpace {
-                    print(
-                        "❌ 存储空间不足: 需要 \(ByteCountFormatter.string(fromByteCount: requiredBytes, countStyle: .file)), 可用 \(ByteCountFormatter.string(fromByteCount: availableSpace, countStyle: .file))"
-                    )
-                    throw FileStorageError.insufficientStorage
-                }
-            }
-        } catch {
-            print("⚠️ 无法检查存储空间: \(error)")
-            // 不抛出错误，继续尝试保存
+        guard let attributes = try? fileManager.attributesOfFileSystem(forPath: storageDirectory.path),
+              let freeSpace = attributes[.systemFreeSize] as? Int64 else { return }
+        // 预留100MB安全空间。只有无法查询剩余容量时才直接尝试写入。
+        if requiredBytes > freeSpace - 100 * 1024 * 1024 {
+            throw FileStorageError.insufficientStorage
         }
     }
 }
@@ -361,7 +346,7 @@ nonisolated extension FileStorageService {
                 forPath: storageDirectory.path)
             availableSpace = systemAttributes[.systemFreeSize] as? Int64 ?? 0
         } catch {
-            print("❌ 获取可用空间失败: \(error)")
+            NSLog("Could not check available storage (%d)", (error as NSError).code)
         }
 
         return StorageStatistics(
@@ -373,10 +358,27 @@ nonisolated extension FileStorageService {
 
     /// 获取存储文件的完整 URL
     func getFileURL(for path: String) -> URL {
-        if path.hasPrefix("/") {
-            return URL(fileURLWithPath: path)
+        let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : storageDirectory.appendingPathComponent(path)
+        let directory = storageDirectory.resolvingSymlinksInPath().standardizedFileURL
+        guard !path.isEmpty, url.resolvingSymlinksInPath().standardizedFileURL.deletingLastPathComponent().path == directory.path,
+              (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true else {
+            return directory.appendingPathComponent(".invalid/missing")
         }
-        return storageDirectory.appendingPathComponent(path)
+        return url
+    }
+
+    /// Remove plaintext abandoned by previous app processes, leaving current readers and exports alone.
+    func removePreviousPDFSessions() {
+        let root = Self.pdfTemporaryRoot
+        guard fileManager.fileExists(atPath: root.path) else { return }
+        do {
+            for url in try fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+                where url.lastPathComponent != pdfSessionDirectory.lastPathComponent {
+                try fileManager.removeItem(at: url)
+            }
+        } catch {
+            NSLog("Unable to clean previous PDF reader sessions (%d)", (error as NSError).code)
+        }
     }
 
     /// 将加密文件解密到临时文件
@@ -385,9 +387,17 @@ nonisolated extension FileStorageService {
         password: String,
         preferredExtension: String
     ) throws -> URL {
-        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-            UUID().uuidString + sanitizedExtension(preferredExtension)
-        )
+        let ext = sanitizedExtension(preferredExtension)
+        let directory: URL
+        if ext.lowercased() == ".pdf" {
+            directory = pdfSessionDirectory
+            try fileManager.createDirectory(
+                at: directory, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete]
+            )
+        } else {
+            directory = fileManager.temporaryDirectory
+        }
+        let tempURL = directory.appendingPathComponent(UUID().uuidString + ext)
 
         let sourceURL = getFileURL(for: path)
         do {

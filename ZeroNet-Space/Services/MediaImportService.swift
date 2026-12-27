@@ -8,12 +8,18 @@
 
 import AVFoundation
 import Foundation
+import ImageIO
+import PDFKit
 import PhotosUI
+import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// 导入错误
-enum ImportError: Error {
+nonisolated enum ImportError: LocalizedError {
+    case originalUnavailable
+    case emptyFile
+    case invalidPDF
     case loadFailed  // 加载失败
     case unsupportedType  // 不支持的类型
     case encryptionFailed  // 加密失败
@@ -21,20 +27,26 @@ enum ImportError: Error {
     case cancelled  // 用户取消
     case permissionDenied  // 权限被拒绝
 
-    var localizedDescription: String {
+    var errorDescription: String? {
         switch self {
+        case .originalUnavailable:
+            return String(localized: "importError.originalUnavailable")
+        case .emptyFile:
+            return String(localized: "importError.emptyFile")
+        case .invalidPDF:
+            return String(localized: "pdfReader.invalid")
         case .loadFailed:
             return String(localized: "importError.loadFailed")
         case .unsupportedType:
             return String(localized: "importError.unsupportedType")
         case .encryptionFailed:
-            return AppConstants.ErrorMessages.encryptionFailed
+            return String(localized: "error.encryptionFailed")
         case .saveFailed:
-            return AppConstants.ErrorMessages.saveFailed
+            return String(localized: "error.saveFailed")
         case .cancelled:
             return String(localized: "importError.cancelled")
         case .permissionDenied:
-            return AppConstants.ErrorMessages.permissionDenied
+            return String(localized: "error.permissionDenied")
         }
     }
 }
@@ -56,451 +68,384 @@ class MediaImportService {
 
     // MARK: - Singleton
 
-    static let shared = MediaImportService()
+    static var shared: MediaImportService { MediaImportService() }
+
+    /// Commit the new ciphertext references and their folder membership together.
+    @MainActor
+    static func persist(_ items: [MediaItem], in context: ModelContext, folderID: UUID?,
+                        authentication: AuthenticationViewModel, generation: UUID,
+                        files: FileStorageService = .shared) throws {
+        let paths = items.map(\.encryptedPath)
+        do {
+            try Task.checkCancellation()
+            guard GuestWorkspace.permits(context.container), files === FileStorageService.shared,
+                  authentication.canPresentSensitiveResult(generation) else { throw CancellationError() }
+            try ImportQuota.check(additional: items.count, in: context)
+            if let folderID {
+                try VaultFolderStore(context: context).prepareImport(items, to: folderID)
+            }
+            for item in items { context.insert(item) }
+            do {
+                try context.save()
+            } catch {
+                context.rollback()
+                throw error
+            }
+        } catch {
+            for path in paths { try? files.deleteFile(path: path) }
+            throw error
+        }
+    }
 
     // MARK: - Services
 
-    private let encryptionService = EncryptionService.shared
     private let storageService = FileStorageService.shared
 
     // MARK: - Public Methods
 
-    /// 导入照片/视频（从PHPicker）
-    /// - Parameters:
-    ///   - results: PHPicker结果数组
-    ///   - password: 加密密码
-    ///   - progress: 进度回调
-    /// - Returns: 导入成功的MediaItem数组
     func importMedia(
         from results: [PHPickerResult],
         password: String,
+        onFailure: ((Int, Error) -> Void)? = nil,
         progress: @escaping (ImportProgress) -> Void = { _ in }
     ) async throws -> [MediaItem] {
-        var importedItems: [MediaItem] = []
-        let total = results.count
-
-        for (index, result) in results.enumerated() {
-            try Task.checkCancellation()
-
-            let currentProgress = ImportProgress(
-                current: index + 1,
-                total: total,
-                currentFileName: "媒体 \(index + 1)"
-            )
-            await MainActor.run {
-                progress(currentProgress)
-            }
-
-            do {
-                if let item = try await importSingleMedia(result: result, password: password) {
-                    importedItems.append(item)
-                }
-            } catch {
-                print("⚠️ 导入媒体失败: \(error)")
-                // 继续导入其他文件
-            }
+        guard storageService === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        return try await importBatch(results, onFailure: onFailure, progress: progress,
+                              name: { $0.itemProvider.suggestedName ?? "" }) { result in
+            try await self.importOriginal(from: result.itemProvider, password: password)
         }
-
-        print("✅ 成功导入 \(importedItems.count)/\(total) 个媒体文件")
-        return importedItems
     }
 
-    /// 导入文件（从文档选择器）
-    /// - Parameters:
-    ///   - urls: 文件URL数组
-    ///   - password: 加密密码
-    ///   - progress: 进度回调
-    /// - Returns: 导入成功的MediaItem数组
     func importFiles(
         from urls: [URL],
         password: String,
+        onFailure: ((Int, Error) -> Void)? = nil,
         progress: @escaping (ImportProgress) -> Void = { _ in }
     ) async throws -> [MediaItem] {
-        var importedItems: [MediaItem] = []
-        let total = urls.count
+        guard storageService === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        return try await importBatch(urls, onFailure: onFailure, progress: progress,
+                              name: { $0.lastPathComponent }) { url in
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard url.isFileURL, scoped || FileManager.default.isReadableFile(atPath: url.path) else {
+                throw ImportError.permissionDenied
+            }
+            return try await self.importSingleFile(url: url, password: password)
+        }
+    }
 
-        for (index, url) in urls.enumerated() {
+    private func importBatch<Input>(
+        _ inputs: [Input],
+        onFailure: ((Int, Error) -> Void)?,
+        progress: (ImportProgress) -> Void,
+        name: (Input) -> String,
+        load: (Input) async throws -> MediaItem
+    ) async throws -> [MediaItem] {
+        var items: [MediaItem] = []
+        do {
+            for (index, input) in inputs.enumerated() {
+                try Task.checkCancellation()
+                progress(ImportProgress(current: index + 1, total: inputs.count, currentFileName: name(input)))
+                do {
+                    items.append(try await load(input))
+                } catch {
+                    try Task.checkCancellation()
+                    if error is CancellationError { throw error }
+                    onFailure?(index, error)
+                }
+            }
             try Task.checkCancellation()
-
-            let currentProgress = ImportProgress(
-                current: index + 1,
-                total: total,
-                currentFileName: url.lastPathComponent
-            )
-            await MainActor.run {
-                progress(currentProgress)
-            }
-
-            // 开始访问安全作用域资源
-            guard url.startAccessingSecurityScopedResource() else {
-                print("❌ 无法访问文件: \(url.lastPathComponent)")
-                continue
-            }
-            defer {
-                url.stopAccessingSecurityScopedResource()
-            }
-
-            do {
-                if let item = try await importSingleFile(url: url, password: password) {
-                    importedItems.append(item)
-                }
-            } catch {
-                if error is CancellationError {
-                    throw error
-                }
-                print("⚠️ 导入文件失败: \(error)")
-                // 继续导入其他文件
-            }
+            return items
+        } catch {
+            for item in items { try? storageService.deleteFile(path: item.encryptedPath) }
+            throw error
         }
-
-        print("✅ 成功导入 \(importedItems.count)/\(total) 个文件")
-        return importedItems
     }
 
-    // MARK: - Private Methods - Media Import
+    // MARK: - Photo picker
 
-    /// 导入单个媒体（照片/视频）
-    private func importSingleMedia(result: PHPickerResult, password: String) async throws
-        -> MediaItem?
-    {
-        let itemProvider = result.itemProvider
+    private static let importRoot = FileManager.default.temporaryDirectory
+        .appendingPathComponent("SealedPocket-Import", isDirectory: true)
+    static let importSession = importRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
-        // 检查是否为图片
-        if itemProvider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-            return try await importImage(from: itemProvider, password: password)
+    static func removePreviousImportSessions() {
+        let files = FileManager.default
+        guard files.fileExists(atPath: importRoot.path) else { return }
+        do {
+            for folder in try files.contentsOfDirectory(at: importRoot, includingPropertiesForKeys: nil)
+                where folder.lastPathComponent != importSession.lastPathComponent {
+                try files.removeItem(at: folder)
+            }
+        } catch {
+            NSLog("Unable to remove abandoned import session (%d)", (error as NSError).code)
         }
-
-        // 检查是否为视频
-        if itemProvider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
-            return try await importVideo(from: itemProvider, password: password)
-        }
-
-        print("⚠️ 不支持的媒体类型")
-        return nil
     }
 
-    /// 导入图片
-    private func importImage(from itemProvider: NSItemProvider, password: String) async throws
-        -> MediaItem?
-    {
-        return try await withCheckedThrowingContinuation { continuation in
-            itemProvider.loadObject(ofClass: UIImage.self) { [weak self] (image, error) in
-                guard let self = self else {
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
+    static func offersLivePhoto(_ provider: NSItemProvider) -> Bool {
+        // PHPicker may advertise a bundle and a JPEG without declaring
+        // conformance to the Live Photo UTI. Preserve both resources.
+        provider.hasItemConformingToTypeIdentifier("com.apple.live-photo") ||
+            provider.hasItemConformingToTypeIdentifier("com.apple.live-photo-bundle")
+    }
 
-                if let error = error {
-                    print("❌ 图片加载失败: \(error)")
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
+    func importOriginal(from provider: NSItemProvider, password: String) async throws -> MediaItem {
+        guard storageService === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        try Task.checkCancellation()
+        // Asking PHLivePhoto for its readable classes can raise an Objective-C
+        // exception on some runtimes, even for an ordinary JPEG. Only invoke
+        // PhotoKit for a provider that actually advertises a Live Photo.
+        if Self.offersLivePhoto(provider) {
+            return try await importLivePhoto(provider, password: password)
+        }
+        let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }.filter {
+            $0.conforms(to: .image) || $0.conforms(to: .movie) || $0.conforms(to: .video)
+        }
+        // The provider lists its highest-fidelity representations first.
+        guard let type = types.first else {
+            throw ImportError.unsupportedType
+        }
 
-                guard let image = image as? UIImage else {
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
-
-                Task {
+        // The system removes its file as soon as the provider callback returns.
+        let directory = Self.importSession.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let request = Progress(totalUnitCount: 1)
+        let url: URL = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                let load = provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { url, error in
                     do {
-                        let item = try await self.processImage(image, password: password)
-                        continuation.resume(returning: item)
+                        guard !request.isCancelled else { throw CancellationError() }
+                        guard let url, error == nil, url.isFileURL,
+                              try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                            throw ImportError.originalUnavailable
+                        }
+                        let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]
+                        let files = FileManager.default
+                        try files.createDirectory(at: directory, withIntermediateDirectories: true, attributes: protection)
+                        let copy = directory.appendingPathComponent(url.lastPathComponent)
+                        try files.copyItem(at: url, to: copy)
+                        try files.setAttributes(protection, ofItemAtPath: copy.path)
+                        continuation.resume(returning: copy)
                     } catch {
                         continuation.resume(throwing: error)
                     }
                 }
+                request.addChild(load, withPendingUnitCount: 1)
             }
-        }
+        } onCancel: { request.cancel() }
+
+        try Task.checkCancellation()
+        let name = try Self.originalName(url: url, suggested: provider.suggestedName, type: type)
+        return try await importSingleFile(url: url, password: password, originalName: name,
+                                          pickedType: MediaType.from(utType: type))
     }
 
-    /// 导入视频
-    private func importVideo(from itemProvider: NSItemProvider, password: String) async throws
-        -> MediaItem?
-    {
-        return try await withCheckedThrowingContinuation { continuation in
-            itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier) {
-                [weak self] (url, error) in
-                guard let self = self else {
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
-
-                if let error = error {
-                    print("❌ 视频加载失败: \(error)")
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
-
-                guard let originalURL = url else {
-                    continuation.resume(throwing: ImportError.loadFailed)
-                    return
-                }
-
-                // ⚠️ 关键: 立即复制临时文件到我们自己的临时目录
-                // 因为系统提供的临时文件会在回调后立即被删除
-                let fileManager = FileManager.default
-                let ourTempDir = fileManager.temporaryDirectory.appendingPathComponent(
-                    "video_import", isDirectory: true)
-
-                do {
-                    // 创建临时目录
-                    try? fileManager.createDirectory(
-                        at: ourTempDir, withIntermediateDirectories: true)
-
-                    // 复制到我们的临时目录
-                    let copiedURL = ourTempDir.appendingPathComponent(originalURL.lastPathComponent)
-
-                    // 如果已存在则删除
-                    try? fileManager.removeItem(at: copiedURL)
-
-                    // 复制文件
-                    try fileManager.copyItem(at: originalURL, to: copiedURL)
-                    print("📋 临时视频已复制: \(originalURL.lastPathComponent)")
-
-                    Task {
-                        do {
-                            // 使用复制后的文件处理
-                            let item = try await self.processVideo(copiedURL, password: password)
-
-                            // 处理完成后删除复制的临时文件
-                            try? fileManager.removeItem(at: copiedURL)
-
-                            continuation.resume(returning: item)
-                        } catch {
-                            // 失败时也要清理
-                            try? fileManager.removeItem(at: copiedURL)
-                            continuation.resume(throwing: error)
-                        }
+    /// Only use the two resources PhotoKit supplies for this explicit selection.
+    /// A missing motion component must never silently turn into a still import.
+    private func importLivePhoto(_ provider: NSItemProvider, password: String) async throws -> MediaItem {
+        let progress = Progress(totalUnitCount: 1)
+        let live: PHLivePhoto = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                let work = provider.loadObject(ofClass: PHLivePhoto.self) { value, error in
+                    if let value = value as? PHLivePhoto, error == nil {
+                        continuation.resume(returning: value)
+                    } else {
+                        continuation.resume(throwing: LivePhotoPair.Problem.incomplete)
                     }
-                } catch {
-                    print("❌ 复制临时文件失败: \(error)")
-                    continuation.resume(throwing: ImportError.loadFailed)
+                }
+                progress.addChild(work, withPendingUnitCount: 1)
+            }
+        } onCancel: { progress.cancel() }
+        try Task.checkCancellation()
+        let resources = PHAssetResource.assetResources(for: live)
+        func pair(_ photo: PHAssetResourceType, _ video: PHAssetResourceType) -> (PHAssetResource, PHAssetResource)? {
+            guard let still = resources.first(where: { $0.type == photo }),
+                  let movie = resources.first(where: { $0.type == video }) else { return nil }
+            return (still, movie)
+        }
+        guard let (still, movie) = pair(.fullSizePhoto, .fullSizePairedVideo) ?? pair(.photo, .pairedVideo)
+        else { throw LivePhotoPair.Problem.incomplete }
+        let folder = Self.importSession.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                attributes: [.protectionKey: FileProtectionType.complete])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let image = folder.appendingPathComponent("Photo")
+        let motion = folder.appendingPathComponent("Motion.mov")
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        let manager = PHAssetResourceManager.default()
+        for (resource, url) in [(still, image), (movie, motion)] {
+            try Task.checkCancellation()
+            try await manager.writeData(for: resource, toFile: url, options: options)
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        }
+        return try await importLivePair(still: image, movie: motion,
+                                        suggested: provider.suggestedName ?? still.originalFilename, password: password)
+    }
+
+    func importLivePair(still: URL, movie: URL, suggested: String?, password: String) async throws -> MediaItem {
+        let files = storageService
+        guard files === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        try Task.checkCancellation()
+        let pair = try LivePhotoPair(still: still, movie: movie)
+        let name = try Self.originalName(url: still, suggested: suggested, type: .image)
+        let info = await getVideoMetadata(url: movie)
+        guard let duration = info.duration, duration.isFinite, duration > 0,
+              (info.width ?? 0) > 0, (info.height ?? 0) > 0 else { throw LivePhotoPair.Problem.incomplete }
+        try Task.checkCancellation()
+        let result = try await Self.processFile { () throws -> (String, Data, Int?, Int?) in
+            let bytes = try Data(contentsOf: still)
+            _ = try LivePhotoPair.imageExtension(bytes)
+            guard bytes.count == pair.imageBytes, let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+                  let preview = ThumbnailImageLoader.decode(data: bytes, maxPixelSize: AppConstants.thumbnailMaxSize),
+                  let jpeg = preview.jpegData(compressionQuality: AppConstants.thumbnailCompressionQuality)
+            else { throw LivePhotoPair.Problem.incomplete }
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+            let sealed = try VaultThumbnail.seal(jpeg, key: password)
+            return (try files.saveLivePhoto(pair, password: password), sealed,
+                    properties?[kCGImagePropertyPixelWidth] as? Int, properties?[kCGImagePropertyPixelHeight] as? Int)
+        }
+        guard !Task.isCancelled, files === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport else {
+            try? files.deleteFile(path: result.0)
+            throw CancellationError()
+        }
+        return MediaItem(fileName: (name as NSString).deletingPathExtension, fileExtension: LivePhotoPair.marker,
+                         fileSize: pair.byteCount, type: .photo, encryptedPath: result.0,
+                         thumbnailData: result.1, width: result.2, height: result.3, duration: duration)
+    }
+
+    private static func originalName(url: URL, suggested: String?, type: UTType) throws -> String {
+        let fileType: UTType
+        if type.conforms(to: .image) {
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                  let identifier = CGImageSourceGetType(source), let actual = UTType(identifier as String) else {
+                throw ImportError.originalUnavailable
+            }
+            fileType = actual
+        } else {
+            fileType = type
+        }
+        let name = suggested.flatMap { candidate -> String? in
+            guard !candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  candidate != ".", candidate != "..",
+                  candidate.rangeOfCharacter(from: .controlCharacters) == nil,
+                  candidate.rangeOfCharacter(from: CharacterSet(charactersIn: "/\\:")) == nil else { return nil }
+            return candidate
+        } ?? url.lastPathComponent
+        let ext = (name as NSString).pathExtension
+        if UTType(filenameExtension: ext)?.conforms(to: fileType) == true { return name }
+        let sourceExtension = url.pathExtension
+        let verifiedExtension = UTType(filenameExtension: sourceExtension)?.conforms(to: fileType) == true
+            ? sourceExtension : fileType.preferredFilenameExtension
+        guard let verifiedExtension else { throw ImportError.originalUnavailable }
+        let base = UTType(filenameExtension: ext)?.conforms(to: .audiovisualContent) == true
+            || UTType(filenameExtension: ext)?.conforms(to: .image) == true
+            ? (name as NSString).deletingPathExtension : name
+        return base + "." + verifiedExtension
+    }
+
+    // MARK: - File Import
+
+    /// The sharing app controls the filename. Don't publish a mislabeled
+    /// attachment as an unusable picture or video in the receiving library.
+    func importSharedFile(_ url: URL, password: String) async throws -> MediaItem {
+        guard !GuestModeManager.shared.isGuestMode, storageService === FileStorageService.shared,
+              url.isFileURL else { throw ImportError.permissionDenied }
+        let item = try await importSingleFile(url: url, password: password)
+        if (item.type == .photo && item.thumbnailData == nil)
+            || (item.type == .video && ((item.duration ?? 0) <= 0 || (item.width ?? 0) <= 0)) {
+            try? storageService.deleteFile(path: item.encryptedPath)
+            throw ImportError.unsupportedType
+        }
+        return item
+    }
+
+    private func importSingleFile(url: URL, password: String, originalName: String? = nil,
+                                  pickedType: MediaType? = nil) async throws -> MediaItem {
+        try Task.checkCancellation()
+        let info = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+        guard info.isRegularFile == true else { throw ImportError.unsupportedType }
+        guard let size = info.fileSize, size > 0 else { throw ImportError.emptyFile }
+        let name = (originalName ?? url.lastPathComponent) as NSString
+        let ext = name.pathExtension
+        let mediaType = pickedType ?? MediaType.from(fileExtension: ext)
+        if mediaType == .audio {
+            return try await AudioImportService.importFile(url: url, password: password, files: storageService)
+        }
+
+        var thumbnail: Data?
+        var width: Int?
+        var height: Int?
+        var duration: Double?
+        if mediaType == .video {
+            (width, height, duration) = await getVideoMetadata(url: url)
+            thumbnail = try? await generateVideoThumbnail(url: url)
+        }
+
+        try Task.checkCancellation()
+        let isPhoto = mediaType == .photo
+        let isPDF = ext.lowercased() == "pdf"
+        // Decode only the thumbnail. The encrypted payload is the exact file the picker supplied.
+        let files = storageService
+        let videoPreview = thumbnail
+        let saved = try await Self.processFile {
+            () throws -> (path: String, thumbnail: Data?, width: Int?, height: Int?) in
+            if isPhoto {
+                guard size <= AppConstants.maxFileSize else { throw FileStorageError.fileTooLarge }
+                let bytes = try Data(contentsOf: url)
+                guard bytes.count == size else { throw ImportError.originalUnavailable }
+                let source = CGImageSourceCreateWithData(bytes as CFData, nil)
+                let properties = source.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [CFString: Any] }
+                let preview = ThumbnailImageLoader.decode(data: bytes, maxPixelSize: AppConstants.thumbnailMaxSize)
+                let jpeg = preview?.jpegData(compressionQuality: AppConstants.thumbnailCompressionQuality)
+                let sealed = try jpeg.map { try VaultThumbnail.seal($0, key: password) }
+                try Task.checkCancellation()
+                let cipher = try EncryptionService.shared.encrypt(data: bytes, password: password)
+                try Task.checkCancellation()
+                let path = try files.saveEncrypted(data: cipher)
+                return (path, sealed,
+                        properties?[kCGImagePropertyPixelWidth] as? Int, properties?[kCGImagePropertyPixelHeight] as? Int)
+            }
+            if isPDF {
+                guard let pdf = PDFDocument(url: url), pdf.isLocked || pdf.pageCount > 0 else {
+                    throw ImportError.invalidPDF
                 }
             }
-        }
-    }
-
-    /// 导入单个文件
-    private func importSingleFile(url: URL, password: String) async throws -> MediaItem? {
-        try Task.checkCancellation()
-
-        let fileName = url.deletingPathExtension().lastPathComponent
-        let fileExtension = "." + url.pathExtension
-        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-        let fileSize = attributes[.size] as? Int64 ?? 0
-
-        let mediaType = MediaType.from(fileExtension: url.pathExtension)
-
-        // 针对视频文件走专用处理流程，保证缩略图与元数据一致
-        if mediaType == .video {
-            return try await processVideo(url, password: password)
+            let sealed = try videoPreview.map { try VaultThumbnail.seal($0, key: password) }
+            let path = try files.saveEncryptedFile(from: url, password: password, expectedBytes: size)
+            return (path, sealed, nil, nil)
         }
 
-        if mediaType == .audio {
-            return try await AudioImportService.importFile(url: url, password: password)
+        if Task.isCancelled {
+            try? storageService.deleteFile(path: saved.path)
+            throw CancellationError()
         }
-
-        var encryptedPath: String
-        var thumbnailData: Data?
-
-        if mediaType == .photo {
-            let data = try Data(contentsOf: url)
-            try Task.checkCancellation()
-            let encryptedData = try encryptionService.encrypt(data: data, password: password)
-            encryptedPath = try storageService.saveEncrypted(
-                data: encryptedData,
-                originalFileName: url.lastPathComponent
-            )
-            thumbnailData = generateThumbnail(
-                for: data,
-                type: mediaType,
-                fileExtension: url.pathExtension
-            )
-        } else {
-            encryptedPath = try storageService.saveEncryptedFile(
-                from: url,
-                password: password,
-                originalFileName: url.lastPathComponent
-            )
-            thumbnailData = nil
-        }
-
-        let mediaItem = MediaItem(
-            fileName: fileName,
-            fileExtension: fileExtension,
-            fileSize: fileSize,
-            type: mediaType,
-            encryptedPath: encryptedPath,
-            thumbnailData: thumbnailData
-        )
-
-        print("📥 文件已导入: \(url.lastPathComponent)")
-        return mediaItem
-    }
-
-    // MARK: - Image Processing
-
-    /// 处理图片
-    private func processImage(_ image: UIImage, password: String) async throws -> MediaItem {
-        try Task.checkCancellation()
-        // 转换为JPEG数据
-        guard let imageData = image.jpegData(compressionQuality: 0.9) else {
-            throw ImportError.loadFailed
-        }
-
-        let fileName = "IMG_\(Date().timeIntervalSince1970)"
-        let fileExtension = ".jpg"
-        let fileSize = Int64(imageData.count)
-
-        // 加密图片
-        let encryptedData = try encryptionService.encrypt(data: imageData, password: password)
-
-        // 保存加密文件
-        let encryptedPath = try storageService.saveEncrypted(
-            data: encryptedData, originalFileName: fileName + fileExtension)
-
-        // 生成缩略图
-        let thumbnail = image.thumbnail(maxSize: AppConstants.thumbnailMaxSize)
-        let thumbnailData = thumbnail?.compressedJPEGData(
-            quality: AppConstants.thumbnailCompressionQuality)
-
-        // 获取图片尺寸
-        let width = Int(image.size.width)
-        let height = Int(image.size.height)
-
-        // 创建MediaItem
-        let mediaItem = MediaItem(
-            fileName: fileName,
-            fileExtension: fileExtension,
-            fileSize: fileSize,
-            type: .photo,
-            encryptedPath: encryptedPath,
-            thumbnailData: thumbnailData,
-            width: width,
-            height: height
-        )
-
-        print("📷 照片已导入: \(width)×\(height)")
-        return mediaItem
-    }
-
-    // MARK: - Video Processing
-
-    /// 处理视频
-    private func processVideo(_ url: URL, password: String) async throws -> MediaItem {
-        try Task.checkCancellation()
-        // ⚠️ 重要: 必须先提取元数据和缩略图，再读取数据
-        // 因为临时 URL 可能在读取数据后就失效
-
-        print("📹 开始处理视频: \(url.lastPathComponent)")
-
-        // 1️⃣ 先获取视频元数据（此时临时文件还存在）
-        let (width, height, duration) = await getVideoMetadata(url: url)
-        print("📊 视频元数据: \(width ?? 0)×\(height ?? 0), \(duration ?? 0)秒")
-
-        // 2️⃣ 生成缩略图（此时临时文件还存在）
-        let thumbnailData = try? await generateVideoThumbnail(url: url)
-        if let thumbnailSize = thumbnailData?.count {
-            print("🖼️ 缩略图生成成功: \(thumbnailSize) bytes")
-        } else {
-            print("⚠️ 缩略图生成失败，将使用默认图标")
-        }
-
-        // 3️⃣ 获取文件大小
-        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-        let fileSize = attributes[.size] as? Int64 ?? 0
-        let fileName = url.deletingPathExtension().lastPathComponent
-        let fileExtension = "." + url.pathExtension
-
-        // 4️⃣ 流式加密并保存
-        let encryptedPath = try storageService.saveEncryptedFile(
-            from: url,
-            password: password,
-            originalFileName: url.lastPathComponent
-        )
-        print("💾 加密文件已保存: \(encryptedPath)")
-
-        // 6️⃣ 创建MediaItem（确保所有参数都正确传递）
-        let mediaItem = MediaItem(
-            fileName: fileName,
-            fileExtension: fileExtension,
-            fileSize: fileSize,
-            type: .video,
-            encryptedPath: encryptedPath,
-            thumbnailData: thumbnailData,
-            width: width,
-            height: height,
-            duration: duration
-        )
-
-        // 7️⃣ 验证MediaItem数据
-        print("✅ 视频处理完成:")
-        print("   - 尺寸: \(mediaItem.width ?? 0)×\(mediaItem.height ?? 0)")
-        print("   - 时长: \(mediaItem.duration ?? 0)秒")
-        print(
-            "   - 缩略图: \(mediaItem.thumbnailData != nil ? "有(\(mediaItem.thumbnailData!.count) bytes)" : "无")"
-        )
-        print("   - 文件大小: \(mediaItem.formattedFileSize)")
-
-        return mediaItem
+        return MediaItem(fileName: ext.isEmpty ? name as String : name.deletingPathExtension,
+                         fileExtension: ext.isEmpty ? "" : "." + ext,
+                         fileSize: Int64(size), type: mediaType, encryptedPath: saved.path,
+                         thumbnailData: saved.thumbnail, width: width ?? saved.width,
+                         height: height ?? saved.height, duration: duration)
     }
 
     // MARK: - Thumbnail Generation
-
-    /// 生成缩略图
-    private func generateThumbnail(for data: Data, type: MediaType, fileExtension: String) -> Data?
-    {
-        switch type {
-        case .photo:
-            guard let image = UIImage(data: data),
-                let thumbnail = image.thumbnail(maxSize: AppConstants.thumbnailMaxSize)
-            else {
-                return nil
-            }
-            return thumbnail.compressedJPEGData(quality: AppConstants.thumbnailCompressionQuality)
-
-        case .video:
-            // 视频缩略图需要URL，这里返回nil，在processVideo中单独处理
-            return nil
-
-        case .audio, .document:
-            // 文档使用默认图标，不需要缩略图
-            return nil
-        }
-    }
 
     /// 生成视频缩略图
     private func generateVideoThumbnail(url: URL) async throws -> Data? {
         let asset = AVAsset(url: url)
         let imageGenerator = AVAssetImageGenerator(asset: asset)
         imageGenerator.appliesPreferredTrackTransform = true
-
+        imageGenerator.maximumSize = CGSize(width: AppConstants.thumbnailMaxSize, height: AppConstants.thumbnailMaxSize)
         let time = CMTime(seconds: AppConstants.videoThumbnailTime, preferredTimescale: 600)
-
-        return try await withCheckedThrowingContinuation { continuation in
-            imageGenerator.generateCGImageAsynchronously(for: time) { cgImage, _, error in
-                if let error = error {
-                    print("⚠️ 视频缩略图生成失败: \(error)")
-                    continuation.resume(returning: nil)
-                    return
-                }
-
-                guard let cgImage = cgImage else {
-                    continuation.resume(returning: nil)
-                    return
-                }
-
-                let image = UIImage(cgImage: cgImage)
-                if let thumbnail = image.thumbnail(maxSize: AppConstants.thumbnailMaxSize),
-                    let thumbnailData = thumbnail.compressedJPEGData(
-                        quality: AppConstants.thumbnailCompressionQuality)
-                {
-                    continuation.resume(returning: thumbnailData)
-                } else {
-                    continuation.resume(returning: nil)
-                }
-            }
-        }
+        let frame = try await imageGenerator.image(at: time)
+        return UIImage(cgImage: frame.image).jpegData(compressionQuality: AppConstants.thumbnailCompressionQuality)
     }
 
     /// 获取视频元数据
@@ -510,7 +455,7 @@ class MediaImportService {
 
         // 获取时长
         let duration = try? await asset.load(.duration)
-        let durationSeconds = duration.map { CMTimeGetSeconds($0) }
+        let durationSeconds = duration.flatMap { $0.isNumeric ? $0.seconds : nil }
 
         // 获取视频尺寸
         guard let track = try? await asset.loadTracks(withMediaType: .video).first else {
@@ -518,8 +463,8 @@ class MediaImportService {
         }
 
         let size = try? await track.load(.naturalSize)
-        let width = size.map { Int($0.width) }
-        let height = size.map { Int($0.height) }
+        let width = size.flatMap { Int(exactly: $0.width) }
+        let height = size.flatMap { Int(exactly: $0.height) }
 
         return (width, height, durationSeconds)
     }
@@ -537,77 +482,39 @@ class MediaImportService {
         originalPassword: String,
         newPassword: String
     ) async throws -> [MediaItem] {
-        print("📦 开始导入加密文件: \(url.lastPathComponent)")
-        print("🔄 使用原始密码解密，然后用新密码重新加密")
-
-        // 1. 读取加密文件数据
-        let encryptedData = try Data(contentsOf: url)
-        print("📊 加密数据大小: \(encryptedData.count) bytes")
-
-        // 2. 使用原始密码解密
-        print("🔓 正在解密...")
-        let decryptedData = try encryptionService.decrypt(
-            encryptedData: encryptedData,
-            password: originalPassword
-        )
-        print("✅ 解密成功: \(decryptedData.count) bytes")
-
-        // 3. 使用新密码重新加密
-        print("🔐 使用新密码重新加密...")
-        let reencryptedData = try encryptionService.encrypt(
-            data: decryptedData,
-            password: newPassword
-        )
-        print("✅ 重新加密成功: \(reencryptedData.count) bytes")
-
-        // 4. 保存重新加密的数据
-        // 获取原始文件名（去掉.encrypted后缀）
-        let originalURL = url.deletingPathExtension()
-        let fileName = originalURL.deletingPathExtension().lastPathComponent
-        let fileExtension = "." + originalURL.pathExtension
-
-        let encryptedPath = try storageService.saveEncrypted(
-            data: reencryptedData,
-            originalFileName: url.lastPathComponent
-        )
-        print("💾 重新加密的文件已保存: \(encryptedPath)")
-
-        // 5. 尝试从解密数据中提取元数据
-        let fileSize = Int64(decryptedData.count)
-        let mediaType = MediaType.from(fileExtension: originalURL.pathExtension)
-
-        var thumbnailData: Data?
-        var width: Int?
-        var height: Int?
-        var duration: Double?
-
-        // 尝试生成缩略图（如果是图片或视频）
-        if mediaType == .photo {
-            if let image = UIImage(data: decryptedData) {
-                width = Int(image.size.width)
-                height = Int(image.size.height)
-                if let thumbnail = image.thumbnail(maxSize: AppConstants.thumbnailMaxSize) {
-                    thumbnailData = thumbnail.compressedJPEGData(
-                        quality: AppConstants.thumbnailCompressionQuality
-                    )
-                }
-            }
+        guard storageService === FileStorageService.shared,
+              !GuestModeManager.shared.isGuestMode || GuestModeManager.shared.canImport
+        else { throw ImportError.permissionDenied }
+        try Task.checkCancellation()
+        guard url.isFileURL, url.pathExtension.lowercased() == "encrypted",
+              try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+            throw ImportError.unsupportedType
         }
+        let name = url.deletingPathExtension().lastPathComponent
+        guard !name.isEmpty, name != ".", name != ".." else { throw ImportError.unsupportedType }
 
-        // 创建MediaItem
-        let mediaItem = MediaItem(
-            fileName: fileName,
-            fileExtension: fileExtension,
-            fileSize: fileSize,
-            type: mediaType,
-            encryptedPath: encryptedPath,
-            thumbnailData: thumbnailData,
-            width: width,
-            height: height,
-            duration: duration
-        )
+        // Both legacy single-message files and chunked videos pass through the same
+        // protected import directory. Never change the caller's encrypted source.
+        let directory = Self.importSession.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(
+            at: directory, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+        let source = directory.appendingPathComponent(name, isDirectory: false)
+        try await Self.processFile {
+            try EncryptionService.shared.decryptFile(
+                inputURL: url, to: source, password: originalPassword, isCancelled: { Task.isCancelled })
+        }
+        return [try await importSingleFile(url: source, password: newPassword)]
+    }
 
-        print("✅ 加密文件导入并重新加密完成")
-        return [mediaItem]
+    // Wait for the worker to finish even when cancelled. The caller owns the
+    // security-scoped URL and must not release it while a read is still active.
+    private nonisolated static func processFile<T: Sendable>(
+        _ work: @escaping @Sendable () throws -> T
+    ) async throws -> T {
+        let worker = Task.detached(priority: .userInitiated, operation: work)
+        return try await withTaskCancellationHandler {
+            try await worker.value
+        } onCancel: { worker.cancel() }
     }
 }

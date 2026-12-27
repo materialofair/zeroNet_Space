@@ -216,7 +216,5 @@ struct GuestModeSetupView: View {
 // MARK: - Preview
 
 #Preview {
-    GuestModeSetupView(onComplete: {
-        print("Guest password setup complete")
-    })
+    GuestModeSetupView(onComplete: {})
 }

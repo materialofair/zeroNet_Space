@@ -22,7 +22,7 @@ nonisolated final class MediaLoaderService: @unchecked Sendable {
 
     // MARK: - Services
 
-    private let storage = FileStorageService.shared
+    private var storage: FileStorageService { FileStorageService.shared }
 
     // MARK: - Cache
 
@@ -60,11 +60,15 @@ nonisolated final class MediaLoaderService: @unchecked Sendable {
 
         // 统一走 ZNSC 感知的解密管线，加密格式检测只存在 FileStorageService 一处
         try Task.checkCancellation()
-        let decryptedData = try await storage.loadDecryptedDataAsync(
-            path: encryptedPath,
-            password: password,
-            preferredExtension: mediaItem.fileExtension
-        )
+        let decryptedData: Data
+        if mediaItem.isLivePhoto {
+            let url = storage.getFileURL(for: encryptedPath)
+            let size = mediaItem.fileSize
+            decryptedData = try await vaultWork { try LivePhotoPair.preview(url, password: password, size: size) }
+        } else {
+            decryptedData = try await storage.loadDecryptedDataAsync(
+                path: encryptedPath, password: password, preferredExtension: mediaItem.fileExtension)
+        }
         try Task.checkCancellation()
 
         // 后台解码，避免阻塞主线程
@@ -103,7 +107,6 @@ nonisolated final class MediaLoaderService: @unchecked Sendable {
 
     @objc private func handleMemoryWarning() {
         imageCache.clear()
-        print("⚠️ 内存警告，已清空图片缓存")
     }
 }
 

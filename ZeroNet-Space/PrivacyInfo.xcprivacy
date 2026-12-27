@@ -19,7 +19,7 @@
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<!-- C617.1: 访问用户选择的文件时间戳 -->
+				<!-- C617.1 用于本机检索缓存失效和共享收件箱未完成批次清理 -->
 				<string>C617.1</string>
 			</array>
 		</dict>
@@ -30,7 +30,9 @@
 			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<!-- E174.1: 向用户显示存储空间 -->
+				<!-- 85F4.1 用于在设置中展示可用空间 -->
+				<string>85F4.1</string>
+				<!-- E174.1 用于在导入、解密和备份写入前检查剩余空间 -->
 				<string>E174.1</string>
 			</array>
 		</dict>

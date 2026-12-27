@@ -47,6 +47,9 @@ class PurchaseManager: ObservableObject {
     /// 购买错误信息
     @Published var purchaseError: String?
 
+    /// A pending request is not an entitlement. Suppress another tap in this presentation.
+    @Published private(set) var awaitingApproval = false
+
     /// 可用的产品
     @Published private(set) var products: [Product] = []
 
@@ -65,10 +68,10 @@ class PurchaseManager: ObservableObject {
         // 🔴 重要：不在 init 中初始化 StoreKit，避免触发网络权限请求
         // StoreKit 会在首次调用 loadProducts() 或 purchase() 时才初始化
 
+        hasUnlockedUnlimited = AppSettings.shared.isVIP
         // 🎭 检查演示模式
         if AppConstants.isDemoModeEnabled {
             hasUnlockedUnlimited = true
-            print("🎭 PurchaseManager初始化 - 检测到演示模式，自动解锁")
         }
     }
 
@@ -87,65 +90,33 @@ class PurchaseManager: ObservableObject {
         // 启动购买状态监听
         updateListenerTask = listenForTransactions()
 
-        // 检查已购买的产品
-        Task {
-            await updatePurchaseStatus()
-        }
     }
 
     // MARK: - Public Methods
 
     /// 加载产品信息
     func loadProducts() async {
-        // 🔴 延迟初始化：仅在用户主动访问内购功能时才初始化 StoreKit
+        guard !isLoading else { return }
         initializeStoreKitIfNeeded()
-
         isLoading = true
+        awaitingApproval = false
         purchaseError = nil
+        defer { isLoading = false }
 
+        products = []
         do {
-            // 从App Store加载产品
-            let productIds = PurchaseProduct.allCases.map { $0.rawValue }
-            print("🔍 [IAP Debug] 开始请求产品")
-            print("🔍 [IAP Debug] 产品 IDs: \(productIds)")
-
-            products = try await Product.products(for: productIds)
-
-            print("✅ [IAP Debug] 成功加载 \(products.count) 个内购产品")
-
-            if products.isEmpty {
-                print("⚠️ [IAP Debug] 警告：未找到任何产品！")
-                print("📋 [IAP Debug] 可能原因：")
-                print("   1. App Store Connect 中产品状态不是'准备提交'或'已批准'")
-                print("   2. 未使用沙盒测试账号")
-                print("   3. Bundle ID 不匹配")
-                print("   4. 产品同步未完成（等待2-24小时）")
-                print("   5. 协议、税务和银行信息未完成")
-            } else {
-                for product in products {
-                    print("   📦 [IAP Debug] 产品: \(product.id)")
-                    print("      名称: \(product.displayName)")
-                    print("      价格: \(product.displayPrice)")
-                    print("      类型: \(product.type)")
-                }
-            }
-
-            // 检查购买状态
-            await updatePurchaseStatus()
-
+            products = try await Product.products(for: PurchaseProduct.allCases.map(\.rawValue))
+            if products.isEmpty { purchaseError = String(localized: "iap.error.loadFailed") }
         } catch {
-            print("❌ [IAP Debug] 加载产品失败")
-            print("   错误类型: \(type(of: error))")
-            print("   错误描述: \(error.localizedDescription)")
-            print("   错误详情: \(error)")
             purchaseError = String(localized: "iap.error.loadFailed")
         }
-
-        isLoading = false
+        guard !Task.isCancelled else { products = []; return }
+        await refreshEntitlements(afterSync: false)
     }
 
     /// 购买产品
     func purchase() async -> Bool {
+        guard !isLoading, !awaitingApproval else { return false }
         // 🔴 延迟初始化：仅在用户主动购买时才初始化 StoreKit
         initializeStoreKitIfNeeded()
 
@@ -155,24 +126,14 @@ class PurchaseManager: ObservableObject {
             await loadProducts()
         }
 
-        print("🛒 [IAP Debug] 开始购买流程")
-        print("   当前已加载产品数量: \(products.count)")
-        print("   已加载的产品 IDs: \(products.map { $0.id })")
-        print("   寻找产品 ID: \(PurchaseProduct.unlimitedImport.rawValue)")
-
         guard
             let product = products.first(where: {
                 $0.id == PurchaseProduct.unlimitedImport.rawValue
             })
         else {
-            print("❌ [IAP Debug] 未找到产品！")
-            print("   可能原因：loadProducts() 未成功加载产品")
-            print("   建议：先调用 loadProducts() 再调用 purchase()")
             purchaseError = String(localized: "iap.error.productNotFound")
             return false
         }
-
-        print("✅ [IAP Debug] 找到产品: \(product.displayName)")
 
         isLoading = true
         purchaseError = nil
@@ -185,38 +146,35 @@ class PurchaseManager: ObservableObject {
                 // 验证交易
                 let transaction = try checkVerified(verification)
 
-                // 更新购买状态
-                await updatePurchaseStatus()
+                guard transaction.productID == PurchaseProduct.unlimitedImport.rawValue else {
+                    throw PurchaseError.productNotFound
+                }
+                apply(transaction.revocationDate == nil)
 
                 // 完成交易
                 await transaction.finish()
 
-                print("✅ 购买成功")
                 isLoading = false
-                return true
+                return hasUnlockedUnlimited
 
             case .userCancelled:
-                print("ℹ️ 用户取消购买")
                 purchaseError = String(localized: "iap.error.cancelled")
                 isLoading = false
                 return false
 
             case .pending:
-                print("⏳ 购买等待中（需要家长批准等）")
+                awaitingApproval = true
                 purchaseError = String(localized: "iap.error.pending")
                 isLoading = false
                 return false
 
             @unknown default:
-                print("❌ 未知购买结果")
                 purchaseError = String(localized: "iap.error.unknown")
                 isLoading = false
                 return false
             }
 
         } catch {
-            print("❌ 购买失败: \(error)")
-
             // Check if it's a network-related error
             let nsError = error as NSError
             if nsError.domain == NSURLErrorDomain {
@@ -234,6 +192,7 @@ class PurchaseManager: ObservableObject {
 
     /// 恢复购买
     func restorePurchases() async {
+        guard !isLoading else { return }
         // 🔴 延迟初始化：仅在用户主动恢复购买时才初始化 StoreKit
         initializeStoreKitIfNeeded()
 
@@ -242,32 +201,21 @@ class PurchaseManager: ObservableObject {
 
         do {
             try await AppStore.sync()
-            await updatePurchaseStatus()
+            await refreshEntitlements(afterSync: true)
+            guard purchaseError == nil, !Task.isCancelled else { isLoading = false; return }
 
-            if hasUnlockedUnlimited {
-                print("✅ 成功恢复购买")
-            } else {
-                print("ℹ️ 没有可恢复的购买")
+            if !hasUnlockedUnlimited {
                 purchaseError = String(localized: "iap.error.noPurchaseToRestore")
             }
         } catch {
-            print("❌ 恢复购买失败: \(error)")
             purchaseError = String(localized: "iap.error.restoreFailed")
         }
 
         isLoading = false
     }
 
-    /// 获取价格字符串
-    func getPriceString() -> String {
-        guard
-            let product = products.first(where: {
-                $0.id == PurchaseProduct.unlimitedImport.rawValue
-            })
-        else {
-            return "..."
-        }
-        return product.displayPrice
+    var localizedPrice: String? {
+        products.first { $0.id == PurchaseProduct.unlimitedImport.rawValue }?.displayPrice
     }
 
     // MARK: - Private Methods
@@ -280,53 +228,57 @@ class PurchaseManager: ObservableObject {
                 do {
                     let transaction = try self.checkVerified(result)
 
-                    // 更新购买状态
-                    await self.updatePurchaseStatus()
+                    guard transaction.productID == PurchaseProduct.unlimitedImport.rawValue else { continue }
+                    await self.apply(transaction.revocationDate == nil)
 
                     // 完成交易
                     await transaction.finish()
                 } catch {
-                    print("❌ 交易验证失败: \(error)")
+                    NSLog("Unable to verify transaction (%d)", (error as NSError).code)
                 }
             }
         }
     }
 
-    /// 更新购买状态
-    private func updatePurchaseStatus() async {
-        // 🎭 如果启用了演示模式，直接解锁
-        if AppConstants.isDemoModeEnabled {
-            hasUnlockedUnlimited = true
-            print("🎭 演示模式已启用 - 自动解锁无限导入")
-            return
-        }
+    // Ignore an older enumeration when a verified transaction has since arrived.
+    private var entitlementRevision = 0
 
-        var unlocked = false
+    private func apply(_ unlocked: Bool) {
+        guard !AppConstants.isDemoModeEnabled else { return }
+        if unlocked { awaitingApproval = false }
+        entitlementRevision += 1
+        hasUnlockedUnlimited = unlocked
+        AppSettings.shared.isVIP = unlocked
+    }
 
-        // 检查所有当前的权利
+    private func refreshEntitlements(afterSync: Bool) async {
+        guard !AppConstants.isDemoModeEnabled else { return }
+        let revision = entitlementRevision
+        var verified: Bool?
+        var uncertain = false
         for await result in Transaction.currentEntitlements {
-            do {
-                let transaction = try checkVerified(result)
-
-                // 检查是否是无限导入产品
+            switch result {
+            case .verified(let transaction):
                 if transaction.productID == PurchaseProduct.unlimitedImport.rawValue {
-                    unlocked = true
+                    verified = transaction.revocationDate == nil
                 }
-            } catch {
-                print("❌ 验证交易失败: \(error)")
+            case .unverified:
+                uncertain = true
             }
         }
-
-        hasUnlockedUnlimited = unlocked
-
-        // 将解锁状态同步到持久化的 AppSettings（导入限制读取的来源），
-        // 避免出现"已购买但导入限制仍然生效"的分裂状态；
-        // 演示模式下 AppSettings 已在初始化时解锁，无需覆盖
-        if !AppConstants.isDemoModeEnabled {
-            AppSettings.shared.hasUnlockedUnlimited = unlocked
+        guard !Task.isCancelled, revision == entitlementRevision else { return }
+        if let decision = Self.entitlementChange(verified: verified, uncertain: uncertain, afterSync: afterSync) {
+            apply(decision)
+        } else if uncertain {
+            purchaseError = String(localized: "iap.error.verification")
         }
+    }
 
-        print("📊 购买状态更新: \(unlocked ? "已解锁" : "未解锁")")
+    /// An empty passive lookup is not proof of a refund. Only a successful user sync
+    /// or an explicit verified revocation may remove an existing lifetime entitlement.
+    static func entitlementChange(verified: Bool?, uncertain: Bool, afterSync: Bool) -> Bool? {
+        if let verified { return verified }
+        return afterSync && !uncertain ? false : nil
     }
 
     /// 验证交易

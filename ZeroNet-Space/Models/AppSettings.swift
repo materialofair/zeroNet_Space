@@ -34,19 +34,62 @@ class AppSettings: ObservableObject {
 
     // MARK: - Singleton
 
-    static let shared = AppSettings()
+    static let shared = AppSettings(defaults: .standard)
 
     // MARK: - UserDefaults
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+
+    private var displayPrefix = ""
+
+    // Only opaque IDs and style codes. Names and paths stay in the active vault.
+    @Published private(set) var pinnedFolderIDs = Set<UUID>()
+    @Published private var folderAppearances: [UUID: FolderAppearance] = [:]
+
+    private func readFolderPreferences() {
+        let stored = defaults.stringArray(forKey: displayPrefix + AppConstants.UserDefaultsKeys.pinnedFolders) ?? []
+        pinnedFolderIDs = Set(stored.compactMap(UUID.init(uuidString:)))
+        let choices = defaults.dictionary(forKey: displayPrefix + AppConstants.UserDefaultsKeys.folderAppearances) ?? [:]
+        folderAppearances = choices.reduce(into: [:]) { result, pair in
+            if let id = UUID(uuidString: pair.key), let value = pair.value as? [Int] {
+                result[id] = FolderAppearance(value: value)
+            }
+        }
+    }
+
+    func appearance(for folderID: UUID?) -> FolderAppearance {
+        folderID.flatMap { folderAppearances[$0] } ?? FolderAppearance()
+    }
+
+    func setAppearance(_ appearance: FolderAppearance, folderID: UUID) {
+        folderAppearances[folderID] = appearance == FolderAppearance() ? nil : appearance
+        let key = displayPrefix + AppConstants.UserDefaultsKeys.folderAppearances
+        let choices = Dictionary(uniqueKeysWithValues: folderAppearances.map { ($0.key.uuidString, $0.value.value) })
+        if choices.isEmpty { defaults.removeObject(forKey: key) }
+        else { defaults.set(choices, forKey: key) }
+    }
+
+    func setPinned(_ pinned: Bool, folderID: UUID) {
+        if pinned { pinnedFolderIDs.insert(folderID) } else { pinnedFolderIDs.remove(folderID) }
+        defaults.set(pinnedFolderIDs.map(\.uuidString).sorted(),
+                     forKey: displayPrefix + AppConstants.UserDefaultsKeys.pinnedFolders)
+    }
+
+    func selectDisplayPreferences(_ id: UUID?) {
+        displayPrefix = id.map { $0.uuidString + "." } ?? ""
+        readFolderPreferences()
+        sortOrder = defaults.string(forKey: displayPrefix + AppConstants.UserDefaultsKeys.sortOrder)
+            .flatMap(MediaItem.SortOrder.init(rawValue:)) ?? .dateNewest
+        let count = defaults.integer(forKey: displayPrefix + AppConstants.UserDefaultsKeys.gridColumns)
+        gridColumns = count > 0 ? count : AppConstants.defaultGridColumns
+    }
 
     // MARK: - Published Properties
 
     /// 排序方式
     @Published var sortOrder: MediaItem.SortOrder {
         didSet {
-            defaults.set(sortOrder.rawValue, forKey: AppConstants.UserDefaultsKeys.sortOrder)
-            print("📝 排序方式已更新: \(sortOrder.rawValue)")
+            defaults.set(sortOrder.rawValue, forKey: displayPrefix + AppConstants.UserDefaultsKeys.sortOrder)
         }
     }
 
@@ -60,8 +103,7 @@ class AppSettings: ObservableObject {
             if validColumns != gridColumns {
                 gridColumns = validColumns
             }
-            defaults.set(gridColumns, forKey: AppConstants.UserDefaultsKeys.gridColumns)
-            print("📝 网格列数已更新: \(gridColumns)")
+            defaults.set(gridColumns, forKey: displayPrefix + AppConstants.UserDefaultsKeys.gridColumns)
         }
     }
 
@@ -84,7 +126,6 @@ class AppSettings: ObservableObject {
         didSet {
             defaults.set(
                 hasUnlockedUnlimited, forKey: AppConstants.UserDefaultsKeys.hasUnlockedUnlimited)
-            print("📝 无限导入状态已更新: \(hasUnlockedUnlimited ? "已解锁" : "未解锁")")
         }
     }
 
@@ -98,7 +139,6 @@ class AppSettings: ObservableObject {
     @Published var guestModeEnabled: Bool {
         didSet {
             defaults.set(guestModeEnabled, forKey: AppConstants.UserDefaultsKeys.guestModeEnabled)
-            print("📝 访客模式状态已更新: \(guestModeEnabled ? "已启用" : "未启用")")
         }
     }
 
@@ -112,7 +152,8 @@ class AppSettings: ObservableObject {
 
     // MARK: - Initialization
 
-    private init() {
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
         // 从UserDefaults读取设置
         if let sortOrderString = defaults.string(forKey: AppConstants.UserDefaultsKeys.sortOrder),
             let sortOrder = MediaItem.SortOrder(rawValue: sortOrderString)
@@ -156,28 +197,22 @@ class AppSettings: ObservableObject {
         // 🎭 检查演示模式状态，如果已启用则自动解锁功能
         if AppConstants.isDemoModeEnabled {
             self.hasUnlockedUnlimited = true
-            print("🎭 检测到演示模式已启用 - 自动解锁所有功能")
         }
-
-        print("⚙️ 应用设置已加载")
-        print("   - 排序: \(sortOrder.rawValue)")
-        print("   - 网格列数: \(gridColumns)")
-        print("   - 首次启动: \(isFirstLaunch)")
-        print("   - 无限导入: \(hasUnlockedUnlimited ? "已解锁" : "未解锁")")
-        print("   - 访客模式: \(guestModeEnabled ? "已启用" : "未启用")")
-        print("   - 演示模式: \(AppConstants.isDemoModeEnabled ? "已启用" : "未启用")")
+        readFolderPreferences()
     }
 
     // MARK: - Public Methods
 
     /// 重置所有设置为默认值
     func resetToDefaults() {
+        pinnedFolderIDs.removeAll()
+        defaults.removeObject(forKey: displayPrefix + AppConstants.UserDefaultsKeys.pinnedFolders)
+        folderAppearances.removeAll()
+        defaults.removeObject(forKey: displayPrefix + AppConstants.UserDefaultsKeys.folderAppearances)
         sortOrder = .dateNewest
         gridColumns = AppConstants.defaultGridColumns
         isFirstLaunch = false
         lastAccessTime = Date()
-
-        print("🔄 应用设置已重置为默认值")
     }
 
     /// 更新最后访问时间
@@ -188,7 +223,6 @@ class AppSettings: ObservableObject {
     /// 标记已完成首次启动
     func completeFirstLaunch() {
         isFirstLaunch = false
-        print("✅ 首次启动已完成")
     }
 
     // MARK: - Grid Settings

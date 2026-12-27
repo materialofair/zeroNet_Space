@@ -30,42 +30,58 @@ struct SettingsView: View {
     @State private var storageInfo: StorageInfo?
     @State private var isLoadingStorage = false
     @State private var showClearCacheConfirmation = false
-    @State private var currentMediaCount: Int = 0
+    @State private var quota: ImportQuota?
+    @State private var showVIP = false
+    @State private var exportScope: ExportSelection?
+    @State private var exportUnavailable = false
+
+    private struct ExportSelection: Identifiable {
+        let id = UUID()
+        let ids: Set<UUID>
+    }
 
     // MARK: - Body
 
     var body: some View {
         NavigationStack {
             List {
-                // 显示设置
-                displaySection
-
-                // 导入限制 & 内购
-                iapSection
-
-                // 存储管理
-                storageSection
+                if guestModeManager.isOwnerMode {
+                    VaultProtectionLink()
+                }
+                if guestModeManager.hasLibraryAccess {
+                    displaySection
+                }
+                if guestModeManager.isOwnerMode {
+                    iapSection
+                    storageSection
+                }
 
                 // 安全设置
                 securitySection
+                if guestModeManager.isOwnerMode {
+                    ScreenPrivacySettings()
+                }
 
                 // 关于
                 aboutSection
             }
-            .toolbar(usesSidebar ? .hidden : .visible, for: .tabBar)
+            .toolbar(usesSidebar ? .hidden : .automatic, for: .tabBar)
             .navigationTitle(String(localized: "settings.title"))
+            .vaultProtectionDestination()
             .frame(maxWidth: 960)
             .frame(maxWidth: .infinity)
         }
         .confirmationDialog(
             String(localized: "settings.logout.title"), isPresented: $showLogoutConfirmation
         ) {
-            Button(String(localized: "settings.logout.confirm"), role: .destructive) {
+            Button(AudioSessionController.shared.hasRecording ? String(localized: "spaces.discardLogout") :
+                   String(localized: "settings.logout.confirm"), role: .destructive) {
                 authViewModel.logout()
             }
             Button(String(localized: "common.cancel"), role: .cancel) {}
         } message: {
-            Text(String(localized: "settings.logout.message"))
+            Text(AudioSessionController.shared.hasRecording ? String(localized: "spaces.unsavedAudio") :
+                 String(localized: "settings.logout.message"))
         }
         .sheet(isPresented: $showChangePasswordSheet) {
             ChangePasswordView()
@@ -103,14 +119,38 @@ struct SettingsView: View {
                 Text(String(format: String(localized: "settings.clearCache.message"), cacheSize))
             }
         }
+        .sheet(item: $exportScope) { scope in
+            BatchExportView(visibleItemIDs: scope.ids)
+        }
+        .alert(String(localized: "export.failed"), isPresented: $exportUnavailable) {
+            Button(String(localized: "common.ok"), role: .cancel) {}
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
+            exportScope = nil
+            storageInfo = nil
+            quota = nil
+            showChangePasswordSheet = false
+            showGuestModeSetup = false
+            showGuestModeDisableConfirmation = false
+            showClearCacheConfirmation = false
+            showVIP = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultLibraryChanged)) { _ in
+            guard guestModeManager.isOwnerMode else { return }
+            quota = try? ImportQuota(in: modelContext)
+            Task { await loadStorageInfo() }
+        }
+        .sheet(isPresented: $showVIP) {
+            VIPPurchaseView(reason: .settings) {}
+        }
         .task {
-            await loadStorageInfo()
-            await loadPurchaseData()
+            if guestModeManager.isOwnerMode {
+                quota = try? ImportQuota(in: modelContext)
+                await purchaseManager.loadProducts()
+                if guestModeManager.isOwnerMode { await loadStorageInfo() }
+            }
         }
     }
-
-    // MARK: - Organization Section (Removed)
-    // 文件夹和标签管理功能已删除
 
     // MARK: - Display Section
 
@@ -120,7 +160,7 @@ struct SettingsView: View {
             Stepper(
                 String(format: String(localized: "settings.gridColumns"), settings.gridColumns),
                 value: $settings.gridColumns,
-                in: 2...5
+                in: AppConstants.gridColumnsRange
             )
 
             // Sort order picker
@@ -150,95 +190,62 @@ struct SettingsView: View {
 
     private var iapSection: some View {
         Section {
-            // Current import count
-            HStack {
-                Label(String(localized: "iap.importCount.label"), systemImage: "photo.stack")
-                Spacer()
-                if settings.hasUnlockedUnlimited {
-                    Text(String(localized: "iap.unlimited"))
-                        .foregroundColor(.green)
-                        .fontWeight(.semibold)
-                } else {
-                    Text("\(currentMediaCount) / \(AppConstants.freeImportLimit)")
-                        .foregroundColor(
-                            currentMediaCount >= AppConstants.freeImportLimit ? .red : .secondary)
-                }
-            }
-
-            // Unlock unlimited button (if not unlocked)
-            if !settings.hasUnlockedUnlimited {
-                Button {
-                    purchaseUnlimited()
-                } label: {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            Circle()
-                                .fill(Color.blue.opacity(0.1))
-                                .frame(width: 40, height: 40)
-
-                            Image(systemName: "infinity")
-                                .font(.title3)
-                                .foregroundColor(.blue)
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(String(localized: "iap.unlockUnlimited.title"))
-                                .font(.headline)
-                                .foregroundColor(.primary)
-
-                            Text(String(localized: "iap.unlockUnlimited.description"))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-
-                        Spacer()
-
-                        if purchaseManager.isLoading {
-                            ProgressView()
-                        } else {
-                            Text(purchaseManager.getPriceString())
-                                .font(.headline)
-                                .foregroundColor(.blue)
-                        }
+            if settings.isVIP {
+                Label(String(localized: "vip.title"), systemImage: "checkmark.seal.fill")
+                    .font(.headline).foregroundStyle(Color.vaultAccent)
+            } else {
+                if let quota {
+                    LabeledContent(String(localized: "import.stored"),
+                                   value: "\(quota.used) / \(AppConstants.freeImportLimit)")
+                        .monospacedDigit().accessibilityIdentifier("settings.inventory")
+                    if quota.inTrash > 0 {
+                        Text(String(format: String(localized: "trash.quota"), quota.inTrash))
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
-                    .padding(.vertical, 4)
+                } else {
+                    Button(String(localized: "import.countRetry")) {
+                        quota = try? ImportQuota(in: modelContext)
+                    }
                 }
-                .disabled(purchaseManager.isLoading)
-
-                // Restore purchases button
                 Button {
-                    restorePurchases()
+                    showVIP = true
                 } label: {
                     HStack {
-                        Text(String(localized: "iap.restorePurchases"))
-                            .font(.subheadline)
+                        Label(String(localized: "vip.title"), systemImage: "checkmark.seal")
+                            .font(.headline)
                         Spacer()
-                        if purchaseManager.isLoading {
-                            ProgressView()
-                                .scaleEffect(0.8)
+                        if let price = purchaseManager.localizedPrice {
+                            Text(price).font(.subheadline.weight(.medium))
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 5)
+                }
+                .accessibilityIdentifier("settings.vip")
+            }
+            Label(String(localized: "iap.vipFolders"), systemImage: "folder")
+                .accessibilityIdentifier("settings.vipFolders")
+            Label(String(localized: "vip.extras"), systemImage: "doc.richtext")
+            if !settings.isVIP {
+                Button(String(localized: "iap.restorePurchases")) {
+                    guard guestModeManager.isOwnerMode, authViewModel.isAuthenticated else { return }
+                    Task { await purchaseManager.restorePurchases() }
                 }
                 .disabled(purchaseManager.isLoading)
-            } else {
-                // Already unlocked status
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
-                    Text(String(localized: "iap.alreadyUnlocked"))
-                        .foregroundColor(.secondary)
-                    Spacer()
+            }
+        } header: {
+            Text("SealedPocket")
+        } footer: {
+            if !settings.isVIP {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "vip.restoreHint"))
+                    if let error = purchaseManager.purchaseError {
+                        Text(error).foregroundStyle(.red)
+                    }
                 }
             }
-
-        } header: {
-            Label(String(localized: "iap.section.title"), systemImage: "square.and.arrow.down")
-        } footer: {
-            if let error = purchaseManager.purchaseError {
-                Text(error)
-                    .foregroundColor(.red)
-            }
         }
+        .tint(.vaultAccent)
     }
 
     // MARK: - Storage Section
@@ -273,6 +280,20 @@ struct SettingsView: View {
                 }
             }
 
+            // The old all-library selector is now an explicit, initially empty choice.
+            Button {
+                guard guestModeManager.isOwnerMode, authViewModel.isAuthenticated else { return }
+                do {
+                    let items = try modelContext.fetch(FetchDescriptor<MediaItem>())
+                    exportScope = ExportSelection(ids: Set(items.map(\.id)))
+                } catch {
+                    exportUnavailable = true
+                }
+            } label: {
+                Label(String(localized: "export.allLibraries"), systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("settings.exportAll")
+
             // 清理缓存
             Button {
                 showClearCacheConfirmation = true
@@ -293,7 +314,10 @@ struct SettingsView: View {
         } header: {
             Label(String(localized: "settings.storage.title"), systemImage: "externaldrive")
         } footer: {
-            Text(String(localized: "settings.storage.footer"))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(String(localized: "export.plainCopies"))
+                Text(String(localized: "settings.storage.footer"))
+            }
         }
     }
 
@@ -301,33 +325,60 @@ struct SettingsView: View {
 
     private var securitySection: some View {
         Section {
-            // 计算器登录模式
-            NavigationLink {
-                DisguiseSettingsView()
-            } label: {
-                Label(String(localized: "settings.calculatorLogin"), systemImage: "function")
-            }
-
-            // 访客模式（仅在主人模式且已购买时显示）
-            if guestModeManager.isOwnerMode && purchaseManager.hasUnlockedUnlimited {
-                guestModeRow
-            }
-
-            // 离开后自动锁定
-            Picker(selection: $settings.autoLockTimeout) {
-                ForEach(AutoLockTimeout.allCases) { option in
-                    Text(option.title).tag(option)
+            if guestModeManager.isOwnerMode {
+                NavigationLink {
+                    GuestSpacesView()
+                } label: {
+                    Label(String(localized: "spaces.title"), systemImage: "person.3.fill")
                 }
-            } label: {
-                Label(String(localized: "settings.autoLock.title"), systemImage: "lock.rotation")
-            }
+                .accessibilityIdentifier("spaces.open")
 
-            // 修改密码
-            Button {
-                showChangePasswordSheet = true
-            } label: {
-                Label(String(localized: "settings.changePassword"), systemImage: "key.fill")
-                    .foregroundColor(.primary)
+                NavigationLink {
+                    BiometricSettingsView()
+                } label: {
+                    Label(String(localized: "bio.title"), systemImage: "person.badge.key")
+                }
+                .accessibilityIdentifier("bio.open")
+
+                // 计算器登录模式
+                NavigationLink {
+                    if authViewModel.sessionLoginPassword == nil {
+                        GuestOwnerGate(hint: String(localized: "protection.verify")) { _ in DisguiseSettingsView() }
+                    } else {
+                        DisguiseSettingsView()
+                    }
+                } label: {
+                    Label(String(localized: "settings.calculatorLogin"), systemImage: "function")
+                }
+
+                // 访客模式（仅在主人模式且已购买时显示）
+                if settings.isVIP {
+                    guestModeRow
+                } else if KeychainService.shared.isGuestPasswordSet() {
+                    Button {
+                        showGuestModeDisableConfirmation = true
+                    } label: {
+                        Label(String(localized: "guestMode.disable.title"), systemImage: "person.badge.minus")
+                    }
+                }
+
+                // 离开后自动锁定
+                Picker(selection: $settings.autoLockTimeout) {
+                    ForEach(AutoLockTimeout.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                } label: {
+                    Label(String(localized: "settings.autoLock.title"), systemImage: "lock.rotation")
+                }
+
+                // 修改密码
+                Button {
+                    showChangePasswordSheet = true
+                } label: {
+                    Label(String(localized: "settings.changePassword"), systemImage: "key.fill")
+                        .foregroundColor(.primary)
+                }
+
             }
 
             // 退出登录
@@ -366,13 +417,14 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
             }
 
-            // 离线验证
+            // 隐私与权限
             NavigationLink {
                 NetworkVerificationView()
             } label: {
-                Label(String(localized: "network.verification.title"), systemImage: "network.slash")
+                Label(String(localized: "privacy.title"), systemImage: "network.slash")
             }
 
+            PrivacyPolicyLink()
         } header: {
             Label(String(localized: "settings.about.title"), systemImage: "questionmark.circle")
         }
@@ -381,57 +433,27 @@ struct SettingsView: View {
     // MARK: - Methods
 
     private func loadStorageInfo() async {
+        let generation = authViewModel.presentationGeneration
+        guard guestModeManager.isOwnerMode, authViewModel.canPresentSensitiveResult(generation) else { return }
         isLoadingStorage = true
         defer { isLoadingStorage = false }
 
-        storageInfo = await StorageService.shared.getStorageInfo(modelContext: modelContext)
+        let info = await StorageService.shared.getStorageInfo(modelContext: modelContext)
+        guard guestModeManager.isOwnerMode, authViewModel.canPresentSensitiveResult(generation) else { return }
+        storageInfo = info
     }
 
     private func clearCache() {
+        let generation = authViewModel.presentationGeneration
         Task {
+            guard guestModeManager.isOwnerMode, authViewModel.canPresentSensitiveResult(generation) else { return }
             do {
-                let clearedSize = try StorageService.shared.clearCache()
-                print("✅ 清理缓存成功: \(StorageService.shared.formatBytes(clearedSize))")
+                _ = try StorageService.shared.clearCache()
 
                 // 重新加载存储信息
                 await loadStorageInfo()
             } catch {
-                print("❌ 清理缓存失败: \(error)")
-            }
-        }
-    }
-
-    private func loadPurchaseData() async {
-        // Load IAP products
-        await purchaseManager.loadProducts()
-
-        // Count current media items
-        let descriptor = FetchDescriptor<MediaItem>()
-        currentMediaCount = (try? modelContext.fetchCount(descriptor)) ?? 0
-
-        // Sync purchase state with AppSettings (but don't override demo mode)
-        if !AppConstants.isDemoModeEnabled {
-            settings.hasUnlockedUnlimited = purchaseManager.hasUnlockedUnlimited
-        }
-    }
-
-    private func purchaseUnlimited() {
-        Task {
-            let success = await purchaseManager.purchase()
-            if success {
-                // Update settings
-                settings.hasUnlockedUnlimited = true
-                print("✅ 购买成功，已解锁无限导入")
-            }
-        }
-    }
-
-    private func restorePurchases() {
-        Task {
-            await purchaseManager.restorePurchases()
-            // Update settings (but don't override demo mode)
-            if !AppConstants.isDemoModeEnabled {
-                settings.hasUnlockedUnlimited = purchaseManager.hasUnlockedUnlimited
+                NSLog("Could not clear cache (%d)", (error as NSError).code)
             }
         }
     }
@@ -484,17 +506,23 @@ struct SettingsView: View {
                 }
                 .padding(.top, 4)
             }
+            Text(String(localized: "spaces.legacy"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 4)
         }
     }
 
     private func disableGuestMode() {
+        let generation = authViewModel.presentationGeneration
         Task {
+            guard guestModeManager.isOwnerMode, authViewModel.canPresentSensitiveResult(generation) else { return }
             do {
                 try KeychainService.shared.deleteGuestPassword()
                 settings.guestModeEnabled = false
-                print("✅ 访客模式已禁用")
             } catch {
-                print("❌ 禁用访客模式失败: \(error)")
+                NSLog("Could not update access settings (%d)", (error as NSError).code)
             }
         }
     }
@@ -640,8 +668,6 @@ struct ChangePasswordView: View {
                     isChanging = false
                     dismiss()
                 }
-
-                print("✅ 密码修改成功")
             } catch {
                 await MainActor.run {
                     isChanging = false
@@ -650,7 +676,6 @@ struct ChangePasswordView: View {
                         error.localizedDescription
                     )
                 }
-                print("❌ 密码修改失败: \(error)")
             }
         }
     }
@@ -692,7 +717,7 @@ struct AboutView: View {
 
                     // 核心Slogan
                     VStack(spacing: 8) {
-                        Text(String(localized: "settings.tagline"))
+                        Text(String(localized: "privacy.local"))
                             .font(.headline)
                             .foregroundColor(.blue)
 
@@ -707,13 +732,13 @@ struct AboutView: View {
                         FeatureRow(
                             icon: "network.slash",
                             title: String(localized: "settings.feature.offline.title"),
-                            description: String(localized: "settings.feature.offline.desc")
+                            description: String(localized: "privacy.offline")
                         )
 
                         FeatureRow(
                             icon: "lock.shield.fill",
                             title: String(localized: "settings.feature.encryption.title"),
-                            description: String(localized: "settings.feature.encryption.desc")
+                            description: String(localized: "privacy.files")
                         )
 
                         FeatureRow(

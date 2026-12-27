@@ -1,4 +1,10 @@
 "CFBundleDisplayName" = "SealedPocket";
 "CFBundleName" = "SealedPocket";
-"NSMicrophoneUsageDescription" = "音声メモを録音し、このデバイスに暗号化して保存します。";
-"NSPhotoLibraryUsageDescription" = "写真ライブラリにアクセスして、このデバイスのプライベート空間で写真や動画を暗号化します。コンテンツはデバイス内に保存され、アップロードや追跡は行いません。";
+"NSMicrophoneUsageDescription" = "保管庫に保存するボイスメモやビデオの音声を録音します。";
+"NSPhotoLibraryUsageDescription" = "選択した写真とビデオを取り込み、保管庫で暗号化して保存します。";
+
+"NSFaceIDUsageDescription" = "所有者の保管庫にアクセスするために本人確認を行います。";
+
+"NSCameraUsageDescription" = "写真やビデオを撮影したり、書類をPDFにスキャンして保管庫に保存したりします。";
+
+"NSPhotoLibraryAddUsageDescription" = "確認した場合のみLive Photoのコピーを「写真」に保存します。";

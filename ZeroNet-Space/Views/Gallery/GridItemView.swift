@@ -15,6 +15,7 @@ struct GridItemView: View {
     let mediaItem: MediaItem
     var isSelectionMode: Bool = false
     var isSelected: Bool = false
+    @EnvironmentObject private var auth: AuthenticationViewModel
     @State private var thumbnailImage: UIImage?
     @State private var isLoadingThumbnail = false
     @State private var didFailToLoadThumbnail = false
@@ -45,13 +46,14 @@ struct GridItemView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.blue, lineWidth: isSelected ? 3 : 0)
+                    .strokeBorder(Color.vaultAccent, lineWidth: isSelected ? 3 : 0)
             )
         }
         .aspectRatio(1, contentMode: .fill)
         .task(id: mediaItem.id) {
             await loadThumbnailIfNeeded()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in thumbnailImage = nil }
     }
 
     // MARK: - Thumbnail View
@@ -103,7 +105,7 @@ struct GridItemView: View {
     private var overlayInfo: some View {
         HStack(alignment: .bottom) {
             // 类型图标
-            Image(systemName: mediaItem.type.iconName)
+            Image(systemName: mediaItem.isLivePhoto ? "livephoto" : mediaItem.type.iconName)
                 .font(.caption)
                 .foregroundColor(.white)
                 .padding(6)
@@ -134,9 +136,19 @@ struct GridItemView: View {
         VStack {
             HStack {
                 Spacer()
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundColor(isSelected ? .blue : .white)
+                Circle()
+                    .fill(isSelected ? Color.vaultAccent : Color.black.opacity(0.28))
+                    .frame(width: 24, height: 24)
+                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.75))
+                    .overlay {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .heavy))
+                                .foregroundStyle(Color(uiColor: .systemBackground))
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
+                    .accessibilityHidden(true)
                     .padding(8)
             }
             Spacer()
@@ -146,21 +158,22 @@ struct GridItemView: View {
     // MARK: - Helpers
 
     private func loadThumbnailIfNeeded() async {
+        let generation = auth.presentationGeneration
         // 失败过的缩略图不再重复尝试，避免每次重新出现都重新解密解码
         guard thumbnailImage == nil,
             !isLoadingThumbnail,
             !didFailToLoadThumbnail,
-            let thumbnailData = mediaItem.thumbnailData
+            let thumbnailData = mediaItem.thumbnailData,
+            auth.canPresentSensitiveResult(generation), let key = auth.sessionPassword
         else {
             return
         }
 
         isLoadingThumbnail = true
-        let image = await ThumbnailImageLoader.shared.image(
-            for: mediaItem.id.uuidString,
-            data: thumbnailData
+        let image = await ThumbnailImageLoader.shared.storedImage(
+            for: mediaItem.id, data: thumbnailData, password: key
         )
-        guard !Task.isCancelled else {
+        guard !Task.isCancelled, auth.canPresentSensitiveResult(generation) else {
             isLoadingThumbnail = false
             return
         }
@@ -186,6 +199,7 @@ struct GridItemView: View {
     )
 
     return GridItemView(mediaItem: sampleItem)
+        .vaultPreviewEnvironment()
         .frame(width: 150, height: 150)
         .padding()
 }

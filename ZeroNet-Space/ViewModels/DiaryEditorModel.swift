@@ -6,13 +6,23 @@ import UniformTypeIdentifiers
 @MainActor protocol DiarySessionProviding: AnyObject {
     var isAuthenticated: Bool { get }
     var isDiaryOwner: Bool { get }
+    var canImportDiaryPhotos: Bool { get }
+    var canShareDiary: Bool { get }
     var sessionPassword: String? { get }
     var presentationGeneration: UUID { get }
     func canPresentSensitiveResult(_ generation: UUID) -> Bool
 }
 
+extension DiarySessionProviding {
+    var canImportDiaryPhotos: Bool { isDiaryOwner }
+    var canShareDiary: Bool { isDiaryOwner }
+}
+
 extension AuthenticationViewModel: DiarySessionProviding {
-    var isDiaryOwner: Bool { GuestModeManager.shared.isOwnerMode }
+    // A profile owns the entries within its isolated container.
+    var isDiaryOwner: Bool { GuestModeManager.shared.hasLibraryAccess }
+    var canImportDiaryPhotos: Bool { GuestModeManager.shared.canImport }
+    var canShareDiary: Bool { GuestModeManager.shared.canShare }
 }
 
 @MainActor final class DiaryEditorModel: ObservableObject {
@@ -63,6 +73,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     func configure(container: ModelContainer, authentication: any DiarySessionProviding) {
+        guard GuestWorkspace.permits(container) else { return }
         self.container = container; self.authentication = authentication
         generation = authentication.presentationGeneration
         if sourceRecoveryID != nil, expectedModifiedAt != nil {
@@ -77,18 +88,48 @@ extension AuthenticationViewModel: DiarySessionProviding {
         }
     }
     var authorized: Bool {
-        !revoked && authentication?.canPresentSensitiveResult(generation) == true
+        guard let container, GuestWorkspace.permits(container) else { return false }
+        return !revoked && authentication?.canPresentSensitiveResult(generation) == true
     }
     var canRetryImport: Bool { !failedSelection.isEmpty }
 
     func changed() {
+        scheduleAutosave(afterTyping: true)
+    }
+
+    enum HistoryAction { case undo, redo }
+
+    func applyHistory(_ action: HistoryAction) {
+        guard authorized, editing, !importing, let manager = text.view?.undoManager else { return }
+        switch action {
+        case .undo:
+            guard manager.canUndo else { return }
+            manager.undo()
+        case .redo:
+            guard manager.canRedo else { return }
+            manager.redo()
+        }
+        text.refreshSelection()
+        // UIKit and custom rich-text edits can both schedule a typing save during
+        // the action. Replace it with the final snapshot without the typing delay.
+        scheduleAutosave(afterTyping: false)
+    }
+
+    private func scheduleAutosave(afterTyping: Bool) {
         guard authorized else { return }
         dirty = true; revision += 1
         document.updatedAt = Date()
         status = String(localized: "diary.saving")
-        task?.cancel()
+        let previous = task
+        previous?.cancel()
         task = Task { @MainActor [weak self] in
-            do { try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+            // Detached encryption can outlive cancellation. Serialize autosaves so
+            // rapid history changes cannot encrypt several image-heavy copies at once.
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            if afterTyping {
+                do { try await Task.sleep(nanoseconds: 700_000_000) } catch { return }
+            }
             guard let self, self.authorized else { return }
             await self.saveInBackground()
         }
@@ -129,12 +170,13 @@ extension AuthenticationViewModel: DiarySessionProviding {
     /// No suspension is allowed between this snapshot and the write.
     @discardableResult func flush(atLockBoundary: Bool = false, explicitCommit: Bool = true) -> Bool {
         task?.cancel()
+        guard let container, GuestWorkspace.permits(container) else { return false }
         guard authorized || (atLockBoundary && !revoked && authentication?.isAuthenticated == true
             && authentication?.isDiaryOwner == true) else { return false }
         guard dirty else { return true }
         let snapshot = snapshot()
         guard shouldPersist(snapshot) else { return true }
-        guard let password = authentication?.sessionPassword, let container else { return false }
+        guard let password = authentication?.sessionPassword else { return false }
         do {
             let encrypted = try storage.encrypt(snapshot, password: password)
             if isLegacy && (!explicitCommit || atLockBoundary) {
@@ -161,7 +203,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
         if let sourceRecoveryID { try? storage.removeRecovery(sourceRecoveryID) }
         dirty = false; isLegacy = false; forcePersistence = false
         status = String(localized: "diary.saved")
-        if clearLegacyDraft { SecretNoteDraftManager.shared.clearDraft(); clearLegacyDraft = false }
+        if clearLegacyDraft && GuestModeManager.shared.isOwnerMode { SecretNoteDraftManager.shared.clearDraft(); clearLegacyDraft = false }
     }
 
     private func reportSaveError(_ error: Error) {
@@ -182,7 +224,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     func beginImport(providers results: [NSItemProvider], at range: NSRange) {
-        guard authorized, !results.isEmpty, !importing else { return }
+        guard authorized, authentication?.canImportDiaryPhotos == true, !results.isEmpty, !importing else { return }
         // A bounded entry prevents an accidental multi-gigabyte document.
         guard snapshot().photoCount + results.count <= 20 else {
             error = String(localized: "diary.photoLimit"); return
@@ -201,7 +243,7 @@ extension AuthenticationViewModel: DiarySessionProviding {
     }
 
     private func importNext(token: UUID) {
-        guard authorized, token == importToken else { return }
+        guard authorized, authentication?.canImportDiaryPhotos == true, token == importToken else { return }
         guard !pendingSelection.isEmpty else {
             importing = false
             if !failedSelection.isEmpty {

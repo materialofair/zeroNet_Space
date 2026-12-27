@@ -10,7 +10,7 @@ import SwiftUI
 
 struct CalculatorView: View {
     @StateObject private var viewModel = CalculatorViewModel()
-    @EnvironmentObject private var authViewModel: AuthenticationViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     // 计算器按钮布局（模仿iOS系统计算器）
     let buttons: [[CalculatorButton]] = [
@@ -69,9 +69,8 @@ struct CalculatorView: View {
                 .padding(.vertical, buttonSpacing)
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .unlockFromDisguise)) { _ in
-            // 收到解锁通知
-            authViewModel.isAuthenticated = true
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { viewModel.clearPressed() }
         }
     }
 
@@ -94,6 +93,7 @@ struct CalculatorView: View {
 struct CalculatorButtonView: View {
     let button: CalculatorButton
     @ObservedObject var viewModel: CalculatorViewModel
+    @EnvironmentObject private var authentication: AuthenticationViewModel
     let buttonSize: CGFloat
     let spacing: CGFloat
 
@@ -146,7 +146,7 @@ struct CalculatorButtonView: View {
         case .subtract: viewModel.operationPressed(.subtract)
         case .multiply: viewModel.operationPressed(.multiply)
         case .divide: viewModel.operationPressed(.divide)
-        case .equals: viewModel.equalsPressed()
+        case .equals: viewModel.equalsPressed(using: authentication)
         case .clear: viewModel.clearPressed()
         case .negate: viewModel.negatePressed()
         case .percent: viewModel.percentPressed()

@@ -22,6 +22,8 @@ struct GalleryView: View {
     @StateObject private var viewModel = GalleryViewModel()
     @StateObject private var settings = AppSettings.shared
     @EnvironmentObject private var guestModeManager: GuestModeManager
+    @State private var pendingOperation: GuestDeletion?
+    @State private var confirmBatch = false
     @State private var searchText = ""
     @State private var isSearching = false
 
@@ -30,8 +32,7 @@ struct GalleryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // 访客模式下始终显示空状态
-                if guestModeManager.isGuestMode || mediaItems.isEmpty {
+                if !guestModeManager.hasLibraryAccess || mediaItems.isEmpty {
                     // 空状态
                     emptyStateView
                 } else {
@@ -58,10 +59,10 @@ struct GalleryView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if viewModel.isSelectionMode {
                         cancelButton
-                    } else {
+                    } else if guestModeManager.hasLibraryAccess {
                         HStack(spacing: 16) {
                             selectButton
-                            addButton
+                            if guestModeManager.canImport { addButton }
                         }
                     }
                 }
@@ -72,25 +73,38 @@ struct GalleryView: View {
                 }
             }
             .sheet(isPresented: $viewModel.showImportView) {
-                ImportButtonsView { items in
-                    print("✅ 导入完成: \(items.count) 个文件")
-                }
+                ImportButtonsView { _ in }
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
+            }
+            .guestDeletionConfirmation($pendingOperation)
+            .alert(String(localized: "gallery.delete.title"), isPresented: $confirmBatch) {
+                Button(String(localized: "common.delete"), role: .destructive) {
+                    pendingOperation = GuestDeletion(ids: viewModel.selectedItemIDs) {
+                        viewModel.deselectAll()
+                        viewModel.isSelectionMode = false
+                    }
+                }
+                Button(String(localized: "common.cancel"), role: .cancel) {}
+            } message: {
+                Text(GuestDeletion.message(String(localized: "media.delete.confirmation"),
+                                           count: viewModel.selectedItemIDs.count))
             }
             .confirmationDialog(
                 String(localized: "gallery.delete.title"),
                 isPresented: $viewModel.showDeleteConfirmation
             ) {
                 Button(String(localized: "common.delete"), role: .destructive) {
-                    viewModel.confirmDelete()
+                    if let item = viewModel.mediaItemToDelete {
+                        pendingOperation = GuestDeletion(ids: [item.id], didRemove: viewModel.cancelDelete)
+                    }
                 }
                 Button(String(localized: "common.cancel"), role: .cancel) {
                     viewModel.cancelDelete()
                 }
             } message: {
                 if let item = viewModel.mediaItemToDelete {
-                    Text(String(format: String(localized: "gallery.delete.message"), item.fileName))
+                    Text(GuestDeletion.message(String(format: String(localized: "gallery.delete.message"), item.fileName)))
                 }
             }
             .alert(
@@ -145,8 +159,7 @@ struct GalleryView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
-            // 访客模式下隐藏导入按钮
-            if guestModeManager.isOwnerMode {
+            if guestModeManager.canImport {
                 Button(action: {
                     viewModel.showImport()
                 }) {
@@ -193,31 +206,9 @@ struct GalleryView: View {
                         NavigationLink(
                             destination: MediaDetailView(mediaItem: item)
                                 .environmentObject(authViewModel)
-                                .onAppear {
-                                    print(
-                                        "🚀 NavigationLink destination appeared for: \(item.fullFileName)"
-                                    )
-                                    print("🚀 传递的MediaItem数据:")
-                                    print("   - ID: \(item.id)")
-                                    print("   - 文件名: \(item.fullFileName)")
-                                    print("   - 加密路径: \(item.encryptedPath)")
-                                    print("   - 尺寸: \(item.width ?? 0)×\(item.height ?? 0)")
-                                    print("   - 时长: \(item.duration ?? 0)秒")
-                                    print(
-                                        "   - 缩略图: \(item.thumbnailData != nil ? "有(\(item.thumbnailData!.count) bytes)" : "无")"
-                                    )
-                                }
                         ) {
                             GridItemView(mediaItem: item)
-                                .onTapGesture {
-                                    print("👆 GridItemView tapped: \(item.fullFileName)")
-                                }
                         }
-                        .simultaneousGesture(
-                            TapGesture().onEnded {
-                                print("🔗 NavigationLink tapped: \(item.fullFileName)")
-                            }
-                        )
                         .contextMenu {
                             Button(role: .destructive) {
                                 viewModel.deleteMediaItem(item)
@@ -311,7 +302,7 @@ struct GalleryView: View {
                 Spacer()
 
                 Button(role: .destructive) {
-                    viewModel.deleteSelectedItems(mediaItems)
+                    confirmBatch = true
                 } label: {
                     Label(String(localized: "common.delete"), systemImage: "trash")
                         .font(.subheadline)

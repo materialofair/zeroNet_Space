@@ -12,6 +12,12 @@
 /* App name in Settings and other system locations */
 "CFBundleName" = "SealedPocket";
 
-"NSMicrophoneUsageDescription" = "使用麦克风录制音频备忘录，录音将加密保存在您的设备上。";
+"NSMicrophoneUsageDescription" = "录制语音备忘录或拍摄视频时的声音，加密保存到保险库。";
 
-"NSPhotoLibraryUsageDescription" = "需要访问您的照片库，将照片和视频加密存储到本地私密空间。所有内容仅保存在您的设备上，零上传、零追踪。";
+"NSPhotoLibraryUsageDescription" = "导入你选择的照片和视频，并加密保存到保险库。";
+
+"NSFaceIDUsageDescription" = "验证身份以访问主人资料库。";
+
+"NSCameraUsageDescription" = "拍摄照片或视频，或将纸质文档扫描成 PDF 后存入保险库。";
+
+"NSPhotoLibraryAddUsageDescription" = "仅在你确认后，将实况照片副本保存到系统相册。";

@@ -6,7 +6,6 @@
 //  支持 PDF、文本等多种文件格式预览
 //
 
-import PDFKit
 import SwiftUI
 
 struct FilePreviewView: View {
@@ -17,6 +16,7 @@ struct FilePreviewView: View {
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var authViewModel: AuthenticationViewModel
+    @ObservedObject private var guest = GuestModeManager.shared
     @State private var isLoading: Bool = false
     @State private var isExporting: Bool = false
     @State private var fileContent: String?
@@ -26,6 +26,8 @@ struct FilePreviewView: View {
     @State private var showShareSheet = false
     @State private var exportError: String?
     @State private var showAlert = false
+    @State private var confirmDelete = false
+    @State private var pendingOperation: GuestDeletion?
 
     // MARK: - Body
 
@@ -48,16 +50,18 @@ struct FilePreviewView: View {
 
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button {
-                            shareFile()
-                        } label: {
-                            Label(
-                                String(localized: "common.share"),
-                                systemImage: "square.and.arrow.up")
+                        if guest.canShare {
+                            Button {
+                                shareFile()
+                            } label: {
+                                Label(
+                                    String(localized: "common.share"),
+                                    systemImage: "square.and.arrow.up")
+                            }
                         }
 
                         Button(role: .destructive) {
-                            deleteFile()
+                            confirmDelete = true
                         } label: {
                             Label(String(localized: "common.delete"), systemImage: "trash")
                         }
@@ -68,6 +72,15 @@ struct FilePreviewView: View {
             }
         }
         .onAppear(perform: loadFileContentIfNeeded)
+        .guestDeletionConfirmation($pendingOperation)
+        .alert(String(localized: "media.delete.title"), isPresented: $confirmDelete) {
+            Button(String(localized: "common.delete"), role: .destructive) {
+                pendingOperation = GuestDeletion(ids: [file.id]) { dismiss() }
+            }
+            Button(String(localized: "common.cancel"), role: .cancel) {}
+        } message: {
+            Text(GuestDeletion.message(String(localized: "media.delete.confirmation")))
+        }
         .alert(String(localized: "filePreview.alert.title"), isPresented: $showAlert) {
             Button(String(localized: "common.ok"), role: .cancel) {}
         } message: {
@@ -87,7 +100,7 @@ struct FilePreviewView: View {
                 exportedURLs.removeAll()
             }
         ) {
-            ShareSheet(items: exportedURLs)
+            if guest.canShare { ShareSheet(items: exportedURLs) }
         }
         .loadingOverlay(
             isShowing: isLoading || isExporting,
@@ -106,104 +119,11 @@ struct FilePreviewView: View {
 
         switch ext {
         case "pdf":
-            pdfPreview
+            ProtectedPDFReaderView(item: file).id(file.id)
         case "txt", "md":
             textPreview
         default:
             unsupportedPreview
-        }
-    }
-
-    // MARK: - PDF Preview
-
-    @State private var pdfData: Data?
-    @State private var isPdfLoading: Bool = false
-    @State private var pdfLoadError: String?
-
-    private var pdfPreview: some View {
-        Group {
-            if let data = pdfData {
-                PDFReaderView(data: data, onShare: shareFile)
-            } else if isPdfLoading {
-                VStack(spacing: 16) {
-                    ProgressView()
-                    Text(String(localized: "filePreview.decrypting"))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let error = pdfLoadError {
-                VStack(spacing: 16) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 60))
-                        .foregroundColor(.orange)
-
-                    Text(String(localized: "filePreview.error.title"))
-                        .font(.headline)
-
-                    Text(error)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
-
-                    Button {
-                        loadPdfContent()
-                    } label: {
-                        Label(String(localized: "common.retry"), systemImage: "arrow.clockwise")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 12)
-                            .background(Color.blue)
-                            .cornerRadius(12)
-                    }
-                    .padding(.top)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                Color.clear
-                    .onAppear {
-                        loadPdfContent()
-                    }
-            }
-        }
-    }
-
-    private func loadPdfContent() {
-        guard !isPdfLoading, pdfData == nil else { return }
-        guard let password = authViewModel.sessionPassword, !password.isEmpty else {
-            pdfLoadError = String(localized: "filePreview.error.noPassword")
-            showAlert = true
-            return
-        }
-
-        isPdfLoading = true
-        pdfLoadError = nil
-
-        let generation = authViewModel.presentationGeneration
-        Task {
-            do {
-                let decryptedData = try await FileStorageService.shared.loadDecryptedDataAsync(
-                    path: file.encryptedPath,
-                    password: password,
-                    preferredExtension: file.fileExtension
-                )
-
-                await MainActor.run {
-                    guard authViewModel.canPresentSensitiveResult(generation) else { return }
-                    self.pdfData = decryptedData
-                    self.isPdfLoading = false
-                }
-            } catch {
-                await MainActor.run {
-                    guard authViewModel.canPresentSensitiveResult(generation) else { return }
-                    self.pdfLoadError =
-                        String(localized: "filePreview.error.decrypt")
-                        + ": \(error.localizedDescription)"
-                    self.isPdfLoading = false
-                }
-            }
         }
     }
 
@@ -255,18 +175,20 @@ struct FilePreviewView: View {
                 .background(Color.gray)
                 .cornerRadius(8)
 
-            Button {
-                shareFile()
-            } label: {
-                Label(String(localized: "filePreview.export"), systemImage: "square.and.arrow.up")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .cornerRadius(12)
+            if guest.canShare {
+                Button {
+                    shareFile()
+                } label: {
+                    Label(String(localized: "filePreview.export"), systemImage: "square.and.arrow.up")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .background(Color.blue)
+                        .cornerRadius(12)
+                }
+                .padding(.top)
             }
-            .padding(.top)
         }
     }
 
@@ -284,9 +206,11 @@ struct FilePreviewView: View {
         loadError = nil
 
         let generation = authViewModel.presentationGeneration
+        let files = FileStorageService.shared
         Task {
             do {
-                let decryptedData = try await FileStorageService.shared.loadDecryptedDataAsync(
+                guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
+                let decryptedData = try await files.loadDecryptedDataAsync(
                     path: file.encryptedPath,
                     password: password,
                     preferredExtension: file.fileExtension
@@ -322,7 +246,7 @@ struct FilePreviewView: View {
     }
 
     private func shareFile() {
-        guard !isExporting else { return }
+        guard guest.canShare, !isExporting else { return }
         guard let password = authViewModel.sessionPassword, !password.isEmpty else {
             exportError = String(localized: "filePreview.error.noPassword")
             return
@@ -335,7 +259,7 @@ struct FilePreviewView: View {
         let requestID = UUID()
         exportRequestID = requestID
         ExportService.shared.exportItems([file], password: password) { result in
-            guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
+            guard guest.canShare, authViewModel.canPresentSensitiveResult(generation), exportRequestID == requestID else {
                 if case .success(let urls) = result { ExportService.shared.cleanupExportedFiles(urls) }
                 return
             }
@@ -350,12 +274,6 @@ struct FilePreviewView: View {
 
             isExporting = false
         }
-    }
-
-    private func deleteFile() {
-        // TODO: 实现删除功能
-        print("删除文件：\(file.fileName)")
-        dismiss()
     }
 
     private var isTextFile: Bool {

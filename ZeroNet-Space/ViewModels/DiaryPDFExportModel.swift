@@ -24,7 +24,9 @@ struct DiaryPDFShareItem: Identifiable {
     func configure(session: any DiarySessionProviding, isVIP: @escaping () -> Bool) {
         self.session = session; self.isVIP = isVIP; generation = session.presentationGeneration
     }
-    var authorized: Bool { session?.canPresentSensitiveResult(generation) == true }
+    var authorized: Bool {
+        session?.canShareDiary == true && session?.canPresentSensitiveResult(generation) == true
+    }
     func canShare(_ item: DiaryPDFShareItem) -> Bool {
         authorized && isVIP() && share?.id == item.id
     }

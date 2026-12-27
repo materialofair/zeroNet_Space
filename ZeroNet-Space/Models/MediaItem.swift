@@ -11,13 +11,14 @@ import SwiftData
 
 /// 媒体项模型
 @Model
-@MainActor
 final class MediaItem {
 
     // MARK: - Properties
 
     /// 唯一标识符
     var id: UUID
+
+    var folderID: UUID?
 
     /// 原始文件名（如 "IMG_1234.jpg"）
     var fileName: String
@@ -34,8 +35,9 @@ final class MediaItem {
     /// 加密文件的完整路径
     var encryptedPath: String
 
-    /// 缩略图数据（加密后的）
+    /// 旧库中的明文预览在解锁后分批迁移。
     var thumbnailData: Data?
+    var thumbnailProtected: Bool = false
 
     /// 导入时间
     var createdAt: Date
@@ -72,7 +74,7 @@ final class MediaItem {
     /// 完整文件名（带扩展名）
     @Transient
     var fullFileName: String {
-        fileName + fileExtension
+        isLivePhoto ? fileName : fileName + fileExtension
     }
 
     /// 格式化的文件大小
@@ -146,6 +148,7 @@ final class MediaItem {
         self.typeRawValue = type.rawValue
         self.encryptedPath = encryptedPath
         self.thumbnailData = thumbnailData
+        self.thumbnailProtected = thumbnailData.map(VaultThumbnail.isSealed) ?? true
         self.createdAt = createdAt
         self.modifiedAt = modifiedAt
         self.width = width
@@ -170,12 +173,6 @@ final class MediaItem {
     /// 设置视频时长
     func setDuration(_ duration: Double) {
         self.duration = duration
-        touch()
-    }
-
-    /// 更新缩略图
-    func updateThumbnail(_ data: Data?) {
-        self.thumbnailData = data
         touch()
     }
 }

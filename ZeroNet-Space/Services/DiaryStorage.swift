@@ -4,7 +4,7 @@ import SwiftData
 /// Reuses the vault data password and the existing AES-GCM envelope, never a new key.
 /// Recovery files contain the very same ciphertext as the committed SwiftData value.
 nonisolated final class DiaryStorage: @unchecked Sendable {
-    static let shared = DiaryStorage()
+    static var shared: DiaryStorage { VaultResources.active.diary }
     enum SaveError: Error, Equatable { case conflict }
     struct RecoveryScan: Sendable { var documents: [DiaryDocument] = []; var unreadableCount = 0 }
     let recoveryDirectory: URL
@@ -69,6 +69,7 @@ nonisolated final class DiaryStorage: @unchecked Sendable {
     @MainActor func commit(_ document: DiaryDocument, encrypted: Data, container: ModelContainer,
                            expectedModifiedAt: Date? = nil,
                            save: ((ModelContext) throws -> Void)? = nil) throws {
+        guard GuestWorkspace.permits(container) else { throw CocoaError(.fileWriteNoPermission) }
         try writeRecovery(encrypted, id: document.recoveryID)
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -77,7 +78,17 @@ nonisolated final class DiaryStorage: @unchecked Sendable {
         let existing = try context.fetch(descriptor).first
         guard existing?.modifiedAt == expectedModifiedAt else { throw SaveError.conflict }
         let note = existing ?? SecretNote()
-        if note.modelContext == nil { note.id = id; note.createdAt = document.entryDate; context.insert(note) }
+        if existing == nil {
+            note.id = id
+            note.createdAt = document.entryDate
+            if let folderID = document.initialFolderID, GuestModeManager.shared.hasLibraryAccess, AppSettings.shared.isVIP {
+                let destination = FetchDescriptor<VaultFolder>(predicate: #Predicate { $0.id == folderID })
+                if try context.fetch(destination).first?.moduleRawValue == FolderModule.note.rawValue {
+                    note.folderID = folderID
+                }
+            }
+            context.insert(note)
+        }
         note.encryptedDiary = encrypted
         // The plaintext legacy copy is removed only on an explicit save of this entry.
         note.title = ""

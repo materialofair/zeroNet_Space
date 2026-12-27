@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="SealedPocket 2.0 开发记录。对照八款产品，从免费取回、换机、协作与本机查找看产品的优势、实测表现和边界。">
+<title>库满了，原件还能拿回来 · SealedPocket 2.0</title>
+<link rel="icon" href="assets/app.png">
+<style>
+:root{--ink:#0e3436;--deep:#082b2d;--dark:#072427;--text:#345451;--sub:#526d6b;--accent:#006954;--green:#8de8c5;--lemon:#ffe59d;--paper:#f7f7f1;--edge:#d4dfd8;--white:#fff;--page:1180px;--round:28px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft Yahei",system-ui,sans-serif;--mono:"SF Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:78px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.72;font-size:16px;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,a,input{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent);text-underline-offset:.24em}
+button{background:none;padding:0;border:0;color:inherit;cursor:pointer}
+button[disabled]{cursor:default}
+:focus-visible{outline:3px solid #cd7200;outline-offset:4px}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(44px,5.3vw,76px);font-weight:740;line-height:1.21}
+h2{font-size:clamp(32px,4.2vw,52px);font-weight:700}
+h3{font-size:24px}
+p{color:var(--text)}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+::selection{background:#ffe49c;color:var(--ink)}
+.skip{position:absolute;top:-180px;z-index:9;background:var(--lemon);padding:10px 22px}
+.skip:focus{top:4px;left:4px}
+.wrap{width:min(calc(100% - 96px),var(--page));margin-inline:auto}
+.row{display:flex;align-items:center;gap:12px}
+.spread{justify-content:space-between}
+.num{font-family:var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.label{display:flex;align-items:center;gap:12px;color:var(--accent);font-weight:660;font-size:13px;letter-spacing:.07em;margin-bottom:19px}
+.label .num{font-size:12px;letter-spacing:.04em;line-height:1.8;padding:0 9px;border-radius:6px;background:#def2e8}
+.label:after{content:"";display:block;width:38px;height:1px;background:currentColor;opacity:.44}
+.dark{background:var(--deep);color:white}
+.dark p{color:#c5dbd5}
+.dark .label{color:var(--green)}
+.dark .label .num{background:#174743}
+.dark a:not(.pill){color:#bee8da}
+.dark :focus-visible{outline-color:var(--lemon)}
+.icon{height:20px;width:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.minor{font-size:14px;color:var(--sub)}
+.soft{color:var(--sub)}
+.pill{border-radius:99px;padding:13px 22px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:660;font-size:15px;text-decoration:none;background:var(--accent);color:white;line-height:1.5;transition:transform .18s,background-color .18s;white-space:normal}
+.pill.mint{background:var(--green);color:#093632}
+.pill.outline{border:1px solid #638987;background:transparent;color:#f3fffa}
+.pill:active{transform:scale(.98)}
+@media(hover:hover){.pill:hover{transform:translateY(-2px);background:#005142}.pill.mint:hover{background:#bbfbd7}.pill.outline:hover{background:#1d4849}}
+header{position:sticky;top:0;z-index:6;background:rgba(7,36,39,.97);color:white;border-bottom:1px solid #ffffff1f;backdrop-filter:saturate(1.4) blur(15px)}
+header .wrap{height:70px}
+.brand{display:inline-flex;gap:10px;align-items:center;text-decoration:none;color:white;font-size:21px;font-weight:720;letter-spacing:-.035em}
+.brand img{width:36px;height:36px;border-radius:9px}
+.brand small{font-family:var(--mono);font-size:13px;letter-spacing:0;color:var(--green);padding-top:3px}
+nav{display:flex;gap:clamp(16px,3.3vw,42px);align-items:center}
+nav a{color:#c8dfd8;text-decoration:none;font-size:14px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+nav a:hover,nav a[aria-current="location"]{color:var(--green)}
+nav a:last-of-type{padding-inline:16px;border:1px solid #709e94;border-radius:99px;min-height:36px}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 77% 44%,#174744 0,transparent 44%),linear-gradient(131deg,#072427 3%,#0c3234 98%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:38px;min-height:660px;padding-block:70px 84px}
+.stamp{display:flex;align-items:center;gap:13px;font-weight:500;color:#c8e4dd;font-size:14px;margin-bottom:30px}
+.stamp i,.indicator{display:inline-block;width:8px;height:8px;background:#89e1b5;border-radius:50%;box-shadow:0 0 0 5px #81e7b51e}
+.stamp time{font-size:13px;color:#a3c5bc;padding-left:14px;border-left:1px solid #578582}
+h1 em{color:var(--green);font-style:normal}
+.hero-copy>p{margin:25px 0 30px;font-size:clamp(17px,1.65vw,20px);max-width:28em;line-height:1.8}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-copy .meta{margin-top:28px;color:#a8c8bf;line-height:1.9;font-size:13px}
+.hero-art{position:relative;min-width:0;display:grid;place-items:center;width:100%;height:525px}
+.hero-art:before,.hero-art:after,.orbit{position:absolute;border:1px solid #bde9d525;content:"";width:440px;aspect-ratio:1;border-radius:50%;z-index:-1}
+.hero-art:after{width:600px;border-color:#a3dddb18}
+.orbit{width:740px;border-style:dashed;border-color:#c1dcd019}
+.orbit:before,.orbit:after{position:absolute;content:"";width:9px;height:9px;border-radius:50%;background:#9ae4bc;left:20.9%;top:9%;box-shadow:0 0 20px 5px #86ffd742}
+.orbit:after{left:78.7%;top:auto;bottom:9%;width:5px;height:5px}
+.device{display:block;border:6px solid #112326;background:#101818;border-radius:34px;outline:1px solid #9db1af;overflow:hidden;box-shadow:0 25px 42px -17px #00131570;width:236px;position:relative;flex:none}
+.device img{width:100%;background:#eff0f5;display:block}
+.hero-art .device{transform:rotate(6deg);width:241px;box-shadow:1px 2px 0 2px #637e7a,0 40px 55px -12px #0009}
+.hero-art .device:hover{outline-color:var(--green)}
+.photo-caption{position:absolute;right:3%;top:10px;color:#cee5dc;font-size:12px;writing-mode:vertical-rl;letter-spacing:.17em;display:flex;gap:11px;align-items:center}
+.photo-caption:before{content:"";height:38px;width:1px;background:#9bccbc}
+.receipt{position:absolute;left:0;bottom:40px;background:#f9f7ef;color:var(--deep);padding:18px 22px;transform:rotate(-4deg);min-width:224px;box-shadow:0 15px 50px -8px #02121370;border-radius:15px;line-height:1.47}
+.receipt .top{font-size:12px;font-weight:600;letter-spacing:.08em;color:#326f60;display:flex;align-items:center;gap:8px}
+.receipt .top .icon{width:15px;height:15px}
+.receipt b{display:block;font-size:20px;margin:9px 0 10px}
+.receipt .mark{display:flex;justify-content:space-between;gap:18px;border-top:1px dashed #9bb9ab;padding-top:10px;font-size:13px;color:var(--accent);font-weight:600}
+.receipt .mark span{color:var(--text)}
+.highlights{background:#e7f0e9;border-bottom:1px solid var(--edge)}
+.highlights .wrap{display:grid;grid-template-columns:repeat(3,1fr);padding-block:45px}
+.highlights article{padding-inline:clamp(21px,3.3vw,50px);border-left:1px solid #c1d4cd;min-width:0}
+.highlights article:first-child{border:0;padding-left:0}
+.highlights article:last-child{padding-right:0}
+.highlights article h3{font-size:19px;font-weight:680;margin-bottom:12px}
+.highlights b{font-size:13px;display:block;color:var(--accent);font-weight:620;margin-bottom:9px}
+.highlights article p{line-height:1.76;font-size:15px}
+main section{padding-block:100px}
+.intro{display:flex;gap:48px;align-items:flex-end;justify-content:space-between;margin-bottom:42px}
+.intro>div{flex:1;min-width:0}
+.intro>p{max-width:400px;font-size:16px;line-height:1.82}
+.demo{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;gap:22px}
+.calc{border:1px solid var(--edge);border-radius:var(--round);background:#fff;min-width:0;padding:clamp(22px,3vw,43px);display:flex;flex-direction:column;justify-content:center}
+.calc h3{font-size:21px}
+.value{font-size:46px;line-height:1.14;font-weight:620;color:var(--accent);letter-spacing:-.055em}
+.value small{font-size:18px;letter-spacing:-.015em;font-weight:460;color:var(--sub)}
+input[type=range]{accent-color:var(--accent);display:block;width:100%;margin:20px 0 4px;height:38px;cursor:pointer}
+.quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quick button,.chip{padding:9px 15px;min-height:42px;background:transparent;border:1px solid #cfdcd4;color:var(--text);border-radius:14px;font-size:14px;line-height:1.48;font-weight:550}
+.quick button[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:white}
+.quick button:hover,.chip:hover{border-color:var(--accent)}
+.results{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:23px 0;border-block:1px solid var(--edge)}
+.results>div+div{border-left:1px solid var(--edge);padding-left:24px}
+.results p{font-size:14px}
+.results strong{display:inline-block;font-size:40px;font-weight:640;line-height:1.42;margin-right:6px}
+.results>div:last-child strong{color:var(--accent)}
+.bar{margin-top:12px;display:flex;border-radius:5px;overflow:hidden;background:#dbe7df;align-items:stretch;height:10px}
+.bar i{display:block;flex:none}
+.bar i.active{background:#87cbb0}
+.bar i.end{background:var(--accent)}
+#capacityNote{margin-top:18px;font-size:15px;min-height:3.5em}
+.calc .minor{font-size:13px;margin-top:13px;line-height:1.66}
+.evidence{border-radius:var(--round);background:#e2ede4;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.1vw,28px);padding:36px clamp(18px,2.3vw,36px);min-width:0}
+.evidence .device{width:185px;border-radius:26px;border-width:5px;cursor:zoom-in}
+.evidence figcaption{min-width:0;max-width:190px}
+.paper-tag{font-size:12px;letter-spacing:.08em;display:inline-block;color:#046753;font-weight:650;line-height:1.6;margin-bottom:15px}
+.evidence h3{font-size:23px;margin-bottom:13px}
+.evidence p{font-size:15px}
+.link{font-weight:620;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;font-size:14px;color:var(--accent);margin-top:18px}
+.section-note{margin:20px 0 0;color:var(--sub);font-size:14px}
+
+#market{border-top:1px solid var(--edge);background:#fff}
+.lens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
+.lens span{margin-left:auto;font-size:13px;color:var(--sub)}
+.table-shell{border-top:2px solid var(--ink)}
+table{border-spacing:0;width:100%;font-size:15px;line-height:1.72;table-layout:fixed}
+th,td{padding:22px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--edge);font-weight:450;color:var(--text)}
+th:first-child{padding-left:0}
+thead th{padding-block:16px;font-size:14px;font-weight:620;color:var(--sub)}
+thead th:first-of-type{width:22%}
+thead th:nth-child(2){width:34%}
+thead th:last-of-type{width:44%}
+tbody th{font-size:17px;line-height:1.45;font-weight:650;color:var(--ink)}
+tbody th a{font-size:inherit;color:inherit;text-decoration:none}
+tbody th a span{font-size:13px;font-weight:500;color:var(--accent);white-space:nowrap}
+tbody th a:hover{text-decoration:underline}
+tbody th small{font-weight:400;color:var(--sub);font-size:12px;display:block;padding-top:6px}
+tbody tr:hover td,tbody tr:hover th{background:#f4f9f4}
+td a{color:inherit}
+td:last-child{background:#f4f8f3;color:#254c48;padding-right:20px}
+td b{font-weight:660;color:var(--accent)}
+tr[hidden]{display:none}
+#walk{background:linear-gradient(131deg,#07282a,#113c3b)}
+#walk .intro>p{color:#bed8d1}
+#scenes{display:flex;gap:8px;flex-wrap:wrap;text-wrap:balance;margin-bottom:30px}
+#scenes button{padding:11px 13px;color:#d4ebe4;border:1px solid #52726e;line-height:1.45;border-radius:14px;min-height:44px;font-size:15px}
+#scenes button:hover{border-color:#b9e4d4}
+#scenes button[aria-pressed=true]{color:#112f2d;background:var(--green);font-weight:650;border-color:transparent}
+.walk-stage{background:#123f40;overflow:hidden;border:1px solid #3b6461;border-radius:var(--round);display:grid;grid-template-columns:1fr 1.15fr;min-height:620px}
+.stage-image{background:radial-gradient(ellipse at center,#467466,#23524e 68%,#1e4a49);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:36px;position:relative;isolation:isolate;overflow:hidden}
+.stage-image:before,.stage-image:after{position:absolute;width:460px;aspect-ratio:1;content:"";border:1px dashed #b3e5d53b;border-radius:50%;z-index:-1}
+.stage-image:after{width:710px}
+.stage-image .device{width:228px;cursor:zoom-in}
+#phoneFrame.duo{width:min(74%,286px);border-radius:28px}
+#phoneFrame.duo.wide{width:min(92%,456px);border-radius:22px}
+#phoneFrame.duo img{aspect-ratio:auto}
+@media(max-width:720px){
+ #phoneFrame.duo{width:min(59%,235px);border-radius:20px}
+ .stage-image:has(.duo){min-height:min(106vw,414px)}
+}
+.stage-image .device:hover{outline-color:var(--lemon)}
+.stage-image .device img{aspect-ratio:0.46;object-fit:contain}
+.stage-image>span{display:flex;align-items:center;gap:8px;font-size:13px;color:#daece5}
+.stage-image .icon{width:16px;height:16px}
+.stage-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(28px,4.2vw,65px)}
+.stage-copy h3{font-size:clamp(24px,2.6vw,36px);line-height:1.38;letter-spacing:-.03em}
+.stage-index{color:#9fdabb;font-size:13px;letter-spacing:.02em;margin-bottom:14px}
+.stage-copy>p{margin-top:14px;color:#d0e3dc;line-height:1.85}
+.steps{display:grid;gap:0;margin-block:26px}
+.steps button{display:flex;text-align:left;align-items:flex-start;gap:14px;padding:16px 0;color:#bddcd2;border-top:1px solid #426361}
+.steps button:last-of-type{border-bottom:1px solid #426361}
+.steps button span:first-child{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;font:13px var(--mono);border:1px solid #668e86;margin-top:1px}
+.steps button b{font-size:16px;font-weight:620;display:block}
+.steps small{display:block;font-size:14px;margin-top:5px;color:#e4f4ef;line-height:1.72}
+.steps button[aria-current=step],.steps button:hover{color:var(--green)}
+.steps button[aria-current=step] span:first-child{background:var(--green);color:var(--deep);border-color:transparent}
+.steps button:not([aria-current=step]) small{display:none}
+.stage-copy .caveat{margin:0;color:#fbe6b0;line-height:1.73;font-size:14px}
+.walk-nav{margin-top:20px}
+.walk-nav .minor{color:#b0ccc2}
+.round-btn{height:44px;width:44px;border-radius:50%;border:1px solid #6a9085;display:grid;place-items:center;flex-shrink:0}
+.round-btn:hover{border-color:#cdffdf;background:#ffffff18}
+#desktop .wrap{display:grid;grid-template-columns:.82fr 1.25fr;gap:clamp(30px,5vw,74px);align-items:center}
+#desktop h2{margin-bottom:22px}
+#desktop p:not(.minor){font-size:17px;line-height:1.84}
+#desktop .checklist{margin:22px 0 24px;list-style:none;padding:0;font-size:15px;line-height:1.7}
+.checklist li{position:relative;padding-left:26px;margin-top:8px}
+.checklist li:before{content:"✓";position:absolute;left:0;top:0;color:var(--accent);font-weight:720}
+#desktop .minor{margin-top:16px;font-size:13px}
+.desk-preview{min-width:0}
+.desk-preview .frame{width:100%;display:block;border:1px solid #c4d8d0;border-radius:18px;background:#e4eee4;box-shadow:0 16px 56px -32px #0d37284d;overflow:hidden;cursor:zoom-in}
+.frame .chrome{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid #d3e1db;background:#eaf1ea}
+.chrome i{height:8px;width:8px;border-radius:99px;background:#98b4aa}
+.chrome .num{color:#365e5a;font-size:12px;margin-left:auto;letter-spacing:0}
+.frame img{display:block;width:100%;aspect-ratio:1.335;object-fit:contain;background:#f6f7f0}
+#pc-mode{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+#pc-mode .chip{flex:1;font-size:14px;white-space:nowrap}
+#quality{background:#eef1e9;border-top:1px solid var(--edge)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--edge);background:var(--edge);border-radius:24px;overflow:hidden}
+.fact{padding:28px;background:#fafbf6}
+.fact b{display:block;font-size:clamp(35px,4vw,52px);font-weight:660;line-height:1.25;letter-spacing:-.045em;color:#005f53}
+.fact strong{display:block;margin:7px 0;font-size:16px}
+.fact p{font-size:14px}
+.evaluation{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,82px);margin-top:54px}
+.evaluation h3{margin-bottom:15px;font-size:25px}
+.evaluation p,.evaluation li{font-size:15px;color:var(--text)}
+.evaluation ol{padding-left:1.35em}
+.evaluation li{margin-block:10px;padding-left:4px}
+.evaluation li::marker{color:var(--accent);font-size:14px;font-weight:600}
+details{border-bottom:1px solid #cbd7ce}
+summary{cursor:pointer;font-size:16px;font-weight:620;padding:15px 20px 15px 0;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:2px;top:12px;font:21px var(--mono);color:var(--accent)}
+details[open] summary:after{content:"−"}
+details p{padding-bottom:18px}
+.evaluation .actions{margin-top:25px}
+.evaluation .actions a:not(.pill){font-weight:600;font-size:14px}
+footer{background:#09282a;color:#d5e8e1;padding:38px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:26px;align-items:center}
+footer .row{flex-wrap:wrap;font-size:14px;gap:18px}
+footer small{color:#97bbb1;display:block;font-size:13px;margin-top:6px}
+footer a{color:#d6eee5}
+dialog{background:#0a282b;color:white;border:1px solid #749c8e;max-width:min(95vw,1130px);max-height:95dvh;border-radius:22px;padding:16px;box-shadow:0 30px 90px #041f26a0}
+dialog::backdrop{background:#031415d9;backdrop-filter:blur(6px)}
+dialog figure{display:flex;justify-content:center;align-items:center;padding-top:12px}
+dialog img{max-height:calc(92dvh - 100px);border-radius:12px;width:auto;object-fit:contain}
+dialog .row{font-size:15px;line-height:1.45}
+dialog .round-btn{width:40px;height:40px;font-size:26px}
+html:has(dialog[open]){overflow:hidden}
+.nojs{margin:18px auto;color:var(--ink)}
+@media(max-width:1050px){
+ .wrap{width:min(calc(100% - 64px),var(--page))}
+ .hero .wrap{gap:20px;min-height:580px;padding-block:56px 68px}
+ .hero-art{height:460px}
+ .hero-art .device{width:209px}
+ .receipt{left:-5px;bottom:12px;min-width:200px;padding:14px 18px}
+ .receipt b{font-size:18px}
+ .photo-caption{right:0}
+ .intro{gap:26px}
+ .intro>p{max-width:365px;font-size:15px}
+ .demo{grid-template-columns:1.17fr 1fr}
+ .evidence .device{width:155px}
+ .evidence{gap:16px;padding-inline:19px}
+ .evidence h3{font-size:20px}
+ .stage-copy{padding:34px}
+ .fact{padding:20px}
+}
+@media(max-width:860px){
+ .wrap{width:calc(100% - 48px)}
+ .brand{font-size:18px;gap:8px}
+ .brand img{width:32px;height:32px}
+ nav{gap:16px}
+ nav a{font-size:13px}
+ nav a:last-of-type{padding-inline:10px}
+ .hero .wrap{grid-template-columns:1.22fr 1fr;gap:20px}
+ .hero-art .device{width:188px}
+ .hero-art{height:425px}
+ .hero-art:after{width:465px}
+ .hero-art:before{width:335px}
+ .hero-copy h1{font-size:clamp(36px,5.4vw,46px)}
+ .hero-copy .pill{padding:12px 15px;font-size:14px}
+ .highlights .wrap{padding-block:30px}
+ .highlights article{padding-inline:17px}
+ .highlights article h3{font-size:17px}
+ .highlights article p{font-size:14px}
+ .intro{display:block;margin-bottom:26px}
+ .intro>p{max-width:40em;margin-top:14px}
+ main section{padding-block:72px}
+ .demo{grid-template-columns:1fr 1fr}
+ .evidence{flex-direction:column;text-align:center}
+ .evidence .device{width:151px}
+ .evidence figcaption{max-width:290px}
+ .evidence .paper-tag{margin-bottom:4px}
+ .evidence h3{margin-bottom:8px}
+ .evidence .link{margin-top:9px}
+ .evidence p,.calc .minor{font-size:13px}
+ .calc .value{font-size:36px}
+ .calc .value small{font-size:14px}
+ .calc h3{font-size:16px}
+ .quick button{font-size:13px;padding-inline:9px}
+ .results{gap:12px}
+ .results>div+div{padding-left:16px}
+ .results p{font-size:13px}
+ .results strong{font-size:34px}
+
+ td,th{padding:18px 13px;font-size:14px}
+ tbody th{font-size:16px}
+ .walk-stage{grid-template-columns:.83fr 1fr}
+ .stage-copy{padding:24px}
+ .stage-image{padding:24px 12px}
+ .stage-image .device{width:204px}
+ .stage-copy>p{font-size:15px}
+ .steps{margin-block:18px}
+ .steps button{padding:12px 0}
+ #desktop .wrap{grid-template-columns:1fr 1.1fr;gap:28px}
+ #desktop p:not(.minor){font-size:16px}
+ #pc-mode{gap:6px}
+ #pc-mode .chip{flex:1 1 38%}
+ .facts{grid-template-columns:repeat(2,1fr)}
+ footer .wrap{align-items:flex-start;flex-direction:column}
+}
+
+@media(max-width:700px){
+ html{scroll-padding-top:98px}
+ .wrap{width:calc(100% - 36px)}
+ header .wrap{height:auto;display:block;padding:9px 0 2px}
+ .brand{font-size:17px}
+ .brand img{width:27px;height:27px}
+ .brand small{font-size:11px}
+ nav{justify-content:space-between;gap:4px}
+ nav a{font-size:13px;min-height:38px}
+ nav a:last-of-type{border:0;min-height:38px;padding:0;color:var(--green)}
+ .hero .wrap{display:flex;flex-direction:column;align-items:flex-start;padding:48px 0 44px;gap:30px;min-height:0}
+ .hero-copy{position:relative;z-index:1}
+ .hero-copy h1{font-size:clamp(31px,10.1vw,58px);line-height:1.27}
+ .hero-copy>p{font-size:16px;margin:19px 0 23px}
+ .hero-copy .meta{margin-top:17px;font-size:12px}
+ .stamp{margin-bottom:21px;font-size:12px;gap:10px}
+ .stamp time{font-size:12px}
+ .hero-art{height:355px;align-self:center;max-width:400px}
+ .hero-art .device{width:157px;margin-left:42px}
+ .hero-art:before{width:290px}.hero-art:after{width:390px}.orbit{width:475px}
+ .receipt{left:10px;bottom:15px;min-width:170px;padding:11px 14px}
+ .receipt .top,.receipt .mark{font-size:11px}
+ .receipt b{font-size:16px;margin:5px 0}
+ .receipt .mark{padding-top:6px;gap:12px}
+ .photo-caption{font-size:11px;right:7px}
+ .highlights .wrap{grid-template-columns:1fr;padding:12px 0}
+ .highlights article{border-left:none;border-top:1px solid #c1d4cd;padding:20px 0}
+ .highlights b{font-size:12px;margin-bottom:6px}
+ .highlights article h3{margin-bottom:6px;font-size:19px}
+ main section{padding-block:56px}
+ .label{margin-bottom:13px;font-size:12px}
+ h2{font-size:clamp(27px,7.8vw,40px);line-height:1.35}
+ .demo,#desktop .wrap,.walk-stage,.evaluation{grid-template-columns:1fr}
+ .demo{gap:15px}
+ .calc{padding:24px 20px;border-radius:22px}
+ .calc h3{font-size:18px}
+ .results{margin-top:21px;padding:15px 0}
+ .evidence{flex-direction:row;justify-content:space-evenly;text-align:left;gap:20px;padding:25px 20px;border-radius:22px}
+ .evidence .device{width:41%;max-width:165px;border-radius:21px;border-width:4px}
+ .evidence h3{font-size:19px}
+ .evidence figcaption{max-width:none;flex:1}
+ .lens{gap:7px;margin-bottom:16px}
+ .lens span{margin-left:0}
+ .chip{padding-inline:13px;font-size:13px}
+ table,tbody,th,td,tr{display:block}
+ thead{display:none}
+ tbody tr{padding:22px 0;border-bottom:1px solid var(--edge)}
+ tbody tr:last-child{padding-bottom:0;border:0}
+ tbody th{margin-bottom:8px;font-size:18px}
+ tbody th small{display:inline-block;padding:0 0 0 9px}
+ th,td{padding:0;border:0}
+ tbody td,tbody td:last-child{padding:0;background:none;font-size:15px}
+ tbody td:last-child{margin-top:10px;background:#eff6f0;border-radius:11px;padding:14px;color:var(--text)}
+ tbody td:last-child:before{content:"SealedPocket 2.0";font-weight:650;display:block;color:var(--accent);font-size:12px;margin-bottom:4px}
+ #scenes{gap:6px;margin-bottom:20px}
+ #scenes button{font-size:14px;flex:1 1 23%;padding:8px 7px;border-radius:11px;white-space:nowrap}
+ .walk-stage{border-radius:22px}
+ .stage-image{padding:24px 0 17px;gap:16px}
+ .stage-image .device{width:clamp(145px,41vw,196px);border-radius:25px;border-width:4px}
+ .stage-image>span{font-size:12px}
+ .stage-copy{padding:24px 20px}
+ .stage-index{margin-bottom:9px}
+ .stage-copy h3{font-size:25px}
+ .stage-copy .caveat{font-size:13px}
+ .steps button b{font-size:15px}
+ .walk-nav{flex-wrap:wrap;gap:10px}
+ .walk-nav .minor{font-size:12px;max-width:60%}
+ #pc-mode .chip{flex:1 1 28%;font-size:13px;padding-inline:6px}
+ .evaluation{gap:32px;margin-top:34px}
+ .evaluation h3{font-size:22px}
+ .fact{padding:20px 15px}
+ .fact p{font-size:13px}
+ .fact strong{font-size:15px}
+ .fact b{font-size:32px}
+ footer .row{gap:14px}
+ dialog{padding:12px}
+}
+@media(max-width:370px){
+ .wrap{width:calc(100% - 28px)}
+ .hero-copy .pill{font-size:13px;min-height:44px;padding-inline:11px;gap:6px}
+ .actions{gap:8px}
+ .hero-copy .meta{max-width:22em}
+ #scenes button{flex:1 1 30%;font-size:13px}
+ .evidence{gap:14px;padding:20px 15px}
+ .evidence h3{font-size:16px}
+ .evidence .paper-tag{font-size:11px}
+ .quick button{font-size:12px;padding-inline:7px}
+ .fact{padding:15px 12px}
+ .fact b{font-size:28px}
+ .walk-nav .minor{width:100%;max-width:none}
+ .stage-copy{padding:20px 15px}
+ .stage-copy h3{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{
+ @page{margin:13mm}
+ body{font-size:11pt}
+ html{scroll-behavior:auto}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,.actions,.orbit,.photo-caption,.walk-nav,.lens,.quick,#scenes,#pc-mode,.link,dialog,footer .row{display:none!important}
+ .wrap{width:100%}
+ main section,#quality{padding:30px 0;break-before:page}
+ .intro{margin-bottom:24px}
+ h2{font-size:24pt}
+ .hero .wrap{min-height:0;padding:40px;grid-template-columns:1.25fr 1fr}
+ .hero h1{font-size:35pt}
+ .hero-art{height:360px}
+ .hero-art .device{width:165px}
+ .highlights .wrap{padding:24px}
+ .wrap,.highlights .wrap{max-width:100%}
+ .highlights .wrap{grid-template-columns:1fr}
+ .highlights article,.highlights article:first-child{padding:15px 0;border:0}
+ .demo{grid-template-columns:1fr}
+ .evidence{flex-direction:row;text-align:left}
+ .evidence .device{width:125px}
+ .evidence figcaption{max-width:360px}
+ .walk-stage,.facts,.calc,.evidence,table tr,.evaluation>div{break-inside:avoid}
+ table{display:table}
+ tbody{display:table-row-group}
+ thead{display:table-header-group}
+ tr,tr[hidden]{display:table-row!important}
+ th,td,tbody td,tbody td:last-child{display:table-cell;font-size:10pt;padding:10px 9px}
+ tbody th{font-size:11pt}
+ tbody td:last-child:before{display:none}
+ .steps button small{display:block!important}
+ #desktop .wrap,.evaluation{grid-template-columns:1fr}
+ #desktop .frame{max-width:550px;margin:auto}
+ details>p{display:block!important}
+}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5l7 7-7 7"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M4 12H20M11 5l-7 7 7 7"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+</defs></svg>
+<a class="skip" href="#quota">跳到免费额度演示</a>
+<header><div class="wrap row spread">
+  <a class="brand" href="#top"><img src="assets/app.png" width="36" height="36" alt="">SealedPocket <small>2.0</small></a>
+  <nav aria-label="报告目录"><a href="#quota">免费取回</a><a href="#market">竞品</a><a href="#walk">实测</a><a href="#desktop">读取器</a><a href="#quality">验收</a></nav>
+</div></header>
+<main>
+<div class="hero dark">
+ <div class="wrap">
+  <div class="hero-copy">
+   <div class="stamp"><i aria-hidden="true"></i>SealedPocket 2.0 开发版<time class="num" datetime="2026-12-26">2026.12.26</time></div>
+   <h1>库满了，<br><em>原件还能拿回来。</em></h1>
+   <p>新手机已经用满 75 个免费名额。旧备份里的第 82 份文件，验证后照样能搜到、打开、原样取走。</p>
+   <div class="actions">
+    <a class="pill mint" href="#quota">试算免费额度 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="pill outline" href="#market">对照 8 款产品</a>
+   </div>
+   <div class="meta">iPhone 与 iPad　·　2.0（34）　·　开发分支，尚未上架</div>
+  </div>
+  <div class="hero-art">
+   <div class="orbit"></div>
+   <button type="button" class="device" data-zoom="live-playing" aria-label="放大实况照片播放实测"><img src="assets/live-playing.png" alt="模拟器中播放合成的夕阳山景实况照片"></button>
+   <span class="photo-caption">实况照片　·　模拟器实测</span>
+   <div class="receipt">
+    <div class="top"><svg class="icon" aria-hidden="true"><use href="#check"/></svg>原件核对记录　082 / 082</div>
+    <b class="num">Coast-082.txt</b>
+    <div class="mark">逐字节一致 <span class="num">36 B</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="highlights"><div class="wrap">
+ <article><b>已有优势</b><h3>把出借和隐私分开</h3><p>给家人一份可编辑的车票副本，自己的日记留在主人空间。出借后可以收回修改，暂停访客访问。</p></article>
+ <article><b>2.0 的进展</b><h3>在另一台设备上验完再换机</h3><p>备份可在手机上逐项还原，也可在电脑上离线取回。日记恢复后保留可编辑排版。</p></article>
+ <article><b>仍有差距</b><h3>首批迁入和跨平台协作</h3><p>部分竞品免费不限数量。我们的自动备份需要自选目录，原生编辑仍限于 iPhone 和 iPad。</p></article>
+</div></div>
+<noscript><p class="wrap nojs">启用本地 JavaScript 后可切换用例和计算额度。竞品对照、开发范围和下载链接仍可直接阅读。</p></noscript>
+<section id="quota"><div class="wrap">
+ <div class="intro">
+  <div><div class="label"><span class="num">01</span> 免费取回</div><h2>还能恢复几项？<br>能取走多少份原件？</h2></div>
+  <p>这份备份里有 82 个文件，与本机内容没有重合。拖动滑块，看看当前库还能装下多少，哪些文件可以直接取走。</p>
+ </div>
+ <div class="demo">
+  <div class="calc">
+   <div class="row spread"><h3><label for="used">本机已用名额</label></h3><div class="value num"><output id="usedLabel" for="used">75</output><small> / 75</small></div></div>
+   <input id="used" type="range" min="0" max="75" value="75" aria-describedby="capacityNote">
+   <div class="quick" role="group" aria-label="选择本机状态">
+    <button type="button" data-used="0" aria-pressed="false">新机空库</button>
+    <button type="button" data-used="73" aria-pressed="false">仅剩 2 项</button>
+    <button type="button" data-used="75" aria-pressed="true">已满</button>
+   </div>
+   <div class="results">
+    <div><p>可恢复入库</p><strong class="num" id="freeSlots">0</strong>项<div class="bar" id="applyBar" aria-hidden="true"></div></div>
+    <div><p>免费浏览与取回</p><strong class="num">82</strong>项<div class="bar" id="readBar" aria-hidden="true"></div></div>
+   </div>
+   <p id="capacityNote" aria-live="polite">本机已满。验证后仍可把全部 82 份原件保存到系统「文件」，名额保持 75 / 75。</p>
+   <p class="minor">录音、最近删除中保留的媒体也占名额。一组实况照片或一份多页扫描 PDF 各用一项，日记不占这 75 项。买断可无限导入。演示假定可用磁盘空间充足。</p>
+  </div>
+  <figure class="evidence">
+   <button class="device" data-zoom="free-beyond75" aria-label="放大搜索第 82 份原件的实测画面"><img src="assets/free-beyond75.png" alt="已筛选并勾选 Coast-082.txt，下方有存储到文件的操作"></button>
+   <figcaption><span class="paper-tag">iPhone 17 模拟器</span><h3>查到第 82 份</h3><p>用主人身份和备份密码验证，搜索文件名，选中后存到「文件」。实际读回 36 字节，内容与原件完全相同。</p><button type="button" class="link" id="goOriginals">查看取回步骤 →</button></figcaption>
+  </figure>
+ </div>
+ <p class="section-note">滑块用于解释规则。截图记录了满额情形。取出的文件已经解密，请选自己信任的保存位置。</p>
+</div></section>
+<section id="market"><div class="wrap">
+ <div class="intro">
+  <div><div class="label"><span class="num">02</span> 八款产品对照</div><h2>用户为什么会留下？</h2></div>
+  <p>系统相册已经能隐藏和找回照片。独立保险库要回答的，是大量迁入、只借出一部分、设备损坏后怎样取回这些具体问题。</p>
+ </div>
+ <div class="lens" role="group" aria-label="按使用场景筛选竞品">
+  <button class="chip" data-use="all" aria-pressed="true">全部</button>
+  <button class="chip" data-use="free" aria-pressed="false">免费门槛</button>
+  <button class="chip" data-use="move" aria-pressed="false">备份换机</button>
+  <button class="chip" data-use="share" aria-pressed="false">出借分享</button>
+  <button class="chip" data-use="organize" aria-pressed="false">查找整理</button>
+  <span id="marketCount" aria-live="polite">8 / 8 款</span>
+ </div>
+ <div class="table-shell">
+  <table aria-label="竞品官方公开说明和 SealedPocket 开发版的对照">
+   <thead><tr><th scope="col">产品与来源</th><th scope="col">公开提供的能力</th><th scope="col">SealedPocket 2.0 的表现</th></tr></thead>
+   <tbody>
+    <tr data-scope="organize"><th scope="row"><a href="https://support.apple.com/en-euro/guide/iphone/iphb4defbde9/27/ios/27">Apple 照片 <span>↗</span></a><small>内置相册</small></th>
+     <td>已隐藏和最近删除可受系统保护，误删后 30 天内可找回。可<a href="https://support.apple.com/en-gb/104967">合并重复照片</a>。</td>
+     <td><b>五类资料都能找回。</b>按内容检查完全重复的文件，移动到最近删除之前再次核对。相似照片仅供参考。</td></tr>
+    <tr data-scope="free share"><th scope="row"><a href="https://www.getkeepsafe.com/products/photo-vault/">Keepsafe <span>↗</span></a><small>私密相册</small></th>
+     <td>有私有云、受保护的分享和节省空间功能。<a href="https://support.getkeepsafe.com/hc/en-us/articles/360035445111-Recovering-items-from-Trash">帮助页</a>把从回收站取回列为会员权益。</td>
+     <td><b>免费找回误删资料。</b>本机可给多个访客分配副本，按需收回修改。长期异地协作相册仍有差距。</td></tr>
+    <tr data-scope="move"><th scope="row"><a href="https://privatephotovault.com/cloud-vault-encrypted-backups/">Private Photo Vault <span>↗</span></a><small>相册与云备份</small></th>
+     <td>Cloud Vault 有独立密码，提供加密云备份与<a href="https://privatephotovault.com/faq/">跨手机平台换机</a>。</td>
+     <td><b>自选存放位置。</b>独立密码或随机备份码可打开备份。在电脑上可以直接读，Android 原生编辑仍缺失。</td></tr>
+    <tr data-scope="free move organize"><th scope="row"><a href="https://apps.apple.com/us/app/private-photo-secret-album/id1414244027">Private Photo <span>↗</span></a><small>Secret Album · 美国</small></th>
+     <td>宣称免费不限数量，提供 24 词恢复、iCloud 备份、扫描和回收站。另有隐私检查和存储优化。</td>
+     <td><b>补上自动目录备份、扫描、翻面锁定和分享前遮挡。</b>36 位码只用于对应备份。登录密码无法重置，原件仍保留在本地。</td></tr>
+    <tr data-scope="free move share"><th scope="row"><a href="https://apps.apple.com/us/app/photo-vault-vaultaire/id6758529311">Vaultaire <span>↗</span></a><small>多库与分享</small></th>
+     <td>提供多个独立库、库分享、直接传输与 iCloud 备份。公开免费额度为每次安装 3 个库、100 张照片和 10 个视频。</td>
+     <td><b>允许只发选中的资料。</b>可以发送加密文件，或在自己设备之间迁移。传输通道由系统提供，接收者保留副本。</td></tr>
+    <tr data-scope="move share organize"><th scope="row"><a href="https://apps.apple.com/us/app/ente-photos/id1542026904">Ente Photos <span>↗</span></a><small>跨平台图库</small></th>
+     <td>有原生跨平台应用、本机人脸和语义检索、<a href="https://help-content.ente.io/help/photos/faq/albums-and-organization">重复与相似整理</a>及可设置期限的<a href="https://help-content.ente.io/help/photos/features/sharing-and-collaboration/public-links">分享链接</a>。</td>
+     <td><b>本机可搜文字、场景、颜色和人数。</b>可跳到扫描 PDF 中的对应页。仍缺按人识别、持续协作和可远程停用的链接。</td></tr>
+    <tr data-scope="free share move"><th scope="row"><a href="https://apps.apple.com/cn/app/pv%E7%A7%81%E5%AF%86%E7%9B%B8%E5%86%8C%E7%AE%A1%E5%AE%B6/id867586326">PV 私密相册管家 <span>↗</span></a><small>中国大陆</small></th>
+     <td>免费不限量照片视频，支持手机互传、系统分享、实况照片、相机及最近删除。提供付费自动云备份。</td>
+     <td><b>系统分享收件箱、双资源实况照片和直接拍摄已加入。</b>收件箱需主人确认入库。真机分发前仍要配置应用组签名。</td></tr>
+    <tr data-scope="free organize share"><th scope="row"><a href="https://apps.apple.com/cn/app/%E7%AE%80%E6%A0%BC%E7%A7%81%E5%AF%86%E7%9B%B8%E5%86%8C%E7%AE%A1%E5%AE%B6-%E7%85%A7%E7%89%87%E6%96%87%E4%BB%B6%E4%BF%9D%E9%99%A9%E7%AE%B1/id6799349614">简格 <span>↗</span></a><small>中国大陆</small></th>
+     <td>免费支持本机加密、目录、生物识别和不限数量的导入导出。高级版有独立假密码空间。</td>
+     <td><b>免费开放生物识别和超额备份取回。</b>保留 75 个媒体与文件名额，目录与无限导入仍是买断权益。大量首次导入需要权衡。</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <details id="priceNotes">
+  <summary>第一次存入和换机取回，哪里需要付费？</summary>
+  <p><b>中国大陆</b>　<a href="https://apps.apple.com/cn/app/%E7%AE%80%E6%A0%BC%E7%A7%81%E5%AF%86%E7%9B%B8%E5%86%8C%E7%AE%A1%E5%AE%B6-%E7%85%A7%E7%89%87%E6%96%87%E4%BB%B6%E4%BF%9D%E9%99%A9%E7%AE%B1/id6799349614">简格</a>列出年付 48 元、永久 98 元。<a href="https://apps.apple.com/cn/app/pv%E7%A7%81%E5%AF%86%E7%9B%B8%E5%86%8C%E7%AE%A1%E5%AE%B6/id867586326">PV</a>列出年付 128 元、永久 298 元。两款均允许免费存入不限数量的照片和视频。</p>
+  <p><b>美国</b>　<a href="https://apps.apple.com/us/app/photo-vault-sealedpocket/id6755504480">SealedPocket</a>列出高级会员 3.99 美元，沿用一次性买断。<a href="https://apps.apple.com/us/app/secret-photo-vault-keepsafe/id510873505">Keepsafe</a>列出年付 23.99 美元。<a href="https://apps.apple.com/us/app/photo-vault-vaultaire/id6758529311">Vaultaire</a>列出个人年付 29.99 美元、永久 59.99 美元。</p>
+  <p>一次导入 100 个媒体文件，SealedPocket 免费新库最多接收 75 个。若这 100 个文件在一份可验证的 SealedPocket 备份里，全部原件都能免费取走。</p>
+  <p class="minor">价格为当地商店列出的内购示例。云服务、功能和销售地区有差异，实际可购项目及价格以系统确认页为准。</p>
+ </details>
+ <p class="section-note">2026 年 12 月 26 日按厂商帮助和中美区商店说明核对，未购买或上手测试竞品。点产品名可联网核对。未提及的功能视为未知。<a href="https://apps.apple.com/us/app/photo-vault-sealedpocket/id6755504480">我们的商店版 1.5</a> 与开发版能力有别。</p>
+</div></section>
+<section class="dark" id="walk"><div class="wrap">
+ <div class="intro">
+  <div><div class="label"><span class="num">03</span> 使用过程</div><h2>跟着一份资料走一遍。</h2></div>
+  <p>选择任务，再点每一步查看画面。使用合成资料在 iPhone 模拟器上操作，保留实测时的中英文界面。</p>
+ </div>
+ <div id="scenes" role="group" aria-label="选择实测任务"></div>
+ <div class="walk-stage">
+  <div class="stage-image">
+   <button type="button" class="device" id="phoneFrame" aria-label="放大当前步骤截图"><img id="demoShot" src="assets/public-demo-initial.png" alt="空库验证含 82 个文件的演示备份"></button>
+   <span><svg class="icon" aria-hidden="true"><use href="#expand"/></svg> 点图片放大</span>
+  </div>
+  <div class="stage-copy">
+   <div class="stage-index num" id="stageIndex"></div>
+   <h3 id="stageTitle">已满的库，照样浏览所有备份项目</h3>
+   <p id="stageLead"></p>
+   <div class="steps" id="steps" role="group" aria-label="切换步骤"></div>
+   <p class="caveat" id="stageLimit"></p>
+  </div>
+ </div>
+ <div class="walk-nav row spread">
+  <span class="minor" id="current" aria-live="polite"></span>
+  <div class="row">
+   <button class="round-btn" id="prev" aria-label="上一步"><svg class="icon" aria-hidden="true"><use href="#back"/></svg></button>
+   <button class="round-btn" id="next" aria-label="下一步"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+</div></section>
+<section id="desktop"><div class="wrap">
+ <div>
+  <div class="label"><span class="num">04</span> 电脑离线取回</div>
+  <h2>只剩一份备份，<br>电脑也能打开。</h2>
+  <p>在信任的电脑下载完整的离线读取器，用浏览器从本地打开，再选择 <span class="num">.spbackup</span> 文件并输入备份密码或备份码。</p>
+  <ul class="checklist">
+   <li>读取器在本机工作，文件不用交给网站。</li>
+   <li>验证通过后可以逐份取出，也可批量打包。</li>
+   <li>5 分钟无操作自动锁定。已下载的文件仍是明文。</li>
+  </ul>
+  <a class="pill" href="../../ZeroNet-Space/Resources/SealedPocket-Reader.html"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>打开离线读取器</a>
+  <p class="minor">ZIP 最多 2,000 项、256 MiB。大文件可在支持目录写入的浏览器另存，或回到手机操作。使用前核对文件来源，备份文件不能重置登录密码。</p>
+ </div>
+ <div class="desk-preview">
+  <button class="frame" id="deskFrame" aria-label="放大电脑读取器画面">
+   <span class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="num">SealedPocket-Reader.html</span></span>
+   <img id="deskShot" src="assets/desktop-overlimit.png" alt="在电脑查看全部 82 项的最后一页">
+  </button>
+  <div id="pc-mode" role="group" aria-label="选择读取器画面">
+   <button class="chip" data-desktop="overlimit" aria-pressed="true">查看第 82 项</button>
+   <button class="chip" data-desktop="preview" aria-pressed="false">日记预览</button>
+   <button class="chip" data-desktop="export" aria-pressed="false">保存提醒</button>
+   <button class="chip" data-desktop="night" aria-pressed="false">深色外观</button>
+  </div>
+ </div>
+</div></section>
+<section id="quality"><div class="wrap">
+ <div class="intro">
+  <div><div class="label"><span class="num">05</span> 验收范围</div><h2>有什么证据，还缺什么？</h2></div>
+  <p>本轮在 Xcode 27.3 与 iOS / iPadOS 27.2 模拟器上使用合成资料。按不同测试方法统计，重跑与跨设备重复执行只计一次。</p>
+ </div>
+ <div class="facts">
+  <article class="fact"><b>305</b><strong>单元和集成通过</strong><p>通用环境通过 286 项，另有 19 项在专用环境补测。</p></article>
+  <article class="fact"><b>117</b><strong>界面用例通过</strong><p>测试目录共 120 项，选跑 117 项，0 项失败。</p></article>
+  <article class="fact"><b>10,000</b><strong>原件逐份比对一致</strong><p>9,999 份同名小文本与一份不同的末项。整包验证、逐份取出均成功。</p></article>
+  <article class="fact"><b>3</b><strong>浏览器引擎离线验证</strong><p>Chrome、WebKit 与 Firefox。覆盖十种语言、自动锁定与原件取回。</p></article>
+ </div>
+ <div class="evaluation">
+  <div>
+   <h3>怎样验证的</h3>
+   <details open><summary>新手机已经装满</summary><p>先用满 75 个名额，再打开 82 项与 10,000 项备份。分别查找最后一项并用系统「文件」保存。重新读回 36 字节和 30 字节，内容一致。主库的已用名额保持 75。</p></details>
+   <details><summary>从另一台设备迁入</summary><p>只传递备份文件，用不同的保险库密码接收。实测两张图片、一个视频、一段音频、一份 PDF 和一篇可编辑日记。恢复后重开、分五类删除，再从最近删除找回并核对。</p></details>
+   <details><summary>资料很多，或者目录发生冲突</summary><p>一万项文本样本用于检验同名处理、查找和逐项取回。移动端验证进度合并显示，保留逐项检查。电脑读取器合并连续的加密片段，在同一样本上将首次扫描的文件切片请求从 40,005 次减至 6 次。实际读取速度取决于设备。遇到本机目录冲突时，已验证的原件仍可单独取走。</p></details>
+   <details><summary>资料完整性与隐私</summary><p>测试了密码错误、文件被替换、截断、取消、切换至后台、访客隔离和分享范围。分别检查照片预览，以及 PDF、视频打开分享面板后的卡片。在应用切换器中，三种场景都未检出对应的测试标记色。模拟录屏状态与真实系统录制有区别。</p></details>
+   <details><summary>一个文件就超过 256 MiB 怎么办？</summary><p>可从手机取回，或在电脑端选用支持目录写入的浏览器。测试中，手机取回 268,435,965 字节，逐字节一致。三个浏览器的导出代码也都通过了隔离目录写入和读回。实测只有 Chrome 显示目录选择按钮。未操作真实外部文件夹的授权弹窗。</p></details>
+   <details><summary>旧手机升级后，还能读到资料吗？</summary><p>从 1.3.11 和 1.4 源码构建的测试安装分别升级到 2.0 交付包。两次均保留五份原件和一篇日记的密文、记录标识及原有位置。旧版没有文件夹的资料仍在根目录，有文件夹的资料保留目录标识。每次两张旧缩略图都已加密，资料能读回。商店版 1.5 升级仍须真机复核。</p></details>
+   <details><summary>测试统计口径</summary><p>采用开发过程中每个方法最近一次实际运行的结果。不同模拟器需要不同测试资料。通用运行中的条件跳过另行补测，重跑前的失败尝试保留在明细中。未选跑 3 个界面方法，详见验收记录。</p></details>
+  </div>
+  <div>
+   <h3>对外发布前</h3>
+   <ol>
+    <li><b>签名和升级。</b>为分享扩展和主应用配置同一 App Group。用真机从商店版原位升级，检查旧资料和购买权益。</li>
+    <li><b>系统硬件和云盘。</b>用真机验面容变化、拍摄、扫描、实况照片、镜像与翻面。让两台真机通过真实云盘互传，并验证离线、低空间和中断。</li>
+    <li><b>隐私承诺。</b>媒体原件和新缩略图有加密。名称、日期和目录等本地元数据的保护范围不同，仍需独立安全审查。</li>
+    <li><b>领先性。</b>用相同任务对照竞品的无提示完成率、取回耗时和误操作。一次成功迁移不足以证明行业领先。</li>
+   </ol>
+   <div class="actions">
+    <a class="pill" href="https://github.com/materialofair/zeroNet_Space/tree/feature/sealedpocket-2.0">查看 GitHub 分支 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="测试明细.json">查看测试明细</a>
+   </div>
+  </div>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <div><b>SealedPocket　·　2.0（34）</b><small>合成样本与开发版实测　·　未提交商店</small></div>
+ <div class="row"><a href="../SealedPocket-2.0-竞品调研.md">完整调研</a><a href="验收记录.md">复测步骤</a><a href="../../PRIVACY_POLICY.md">数据处理说明</a><a href="#top">返回顶部 ↑</a></div>
+</div></footer>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+ <div class="row spread"><b id="zoomTitle">截图</b><button class="round-btn" id="dismiss" aria-label="关闭大图">×</button></div>
+ <figure><img id="largeImage" alt=""></figure>
+</dialog>
+<script>
+"use strict";
+const assets = {"all-five-recovery":"assets/all-five-recovery.png","auto-received":"assets/auto-received.png","auto-return":"assets/auto-return.png","auto-saved":"assets/auto-saved.png","backup-verified":"assets/backup-verified.png","bio-settings":"assets/bio-settings.png","desktop-export":"assets/desktop-export.png","desktop-night":"assets/desktop-night.png","desktop-overlimit":"assets/desktop-overlimit.png","desktop-preview":"assets/desktop-preview.png","duo-done":"assets/duo-done.png","duo-inner":"assets/duo-inner.png","duo-outer":"assets/duo-outer.png","duo-turned":"assets/duo-turned.png","free-all82":"assets/free-all82.png","free-beyond75":"assets/free-beyond75.png","inbox-photo":"assets/inbox-photo.png","inbox-review":"assets/inbox-review.png","inbox-sent":"assets/inbox-sent.png","live-playing":"assets/live-playing.png","packet-choice":"assets/packet-choice.png","packet-full":"assets/packet-full.png","packet-privacy":"assets/packet-privacy.png","pair-files":"assets/pair-files.png","pair-reopened":"assets/pair-reopened.png","privacy-drag":"assets/privacy-drag.png","privacy-original":"assets/privacy-original.png","privacy-result":"assets/privacy-result.png","privacy-suggestions":"assets/privacy-suggestions.png","protection-zh":"assets/protection-zh.png","public-demo-fit":"assets/public-demo-fit.png","public-demo-initial":"assets/public-demo-initial.png","public-demo-restored":"assets/public-demo-restored.png","scale-all":"assets/scale-all.png","scale-last":"assets/scale-last.png","scale-quota":"assets/scale-quota.png","scale-saved":"assets/scale-saved.png","scans-diary":"assets/scans-diary.png","scans-jump":"assets/scans-jump.png","scans-results":"assets/scans-results.png","screen-privacy":"assets/screen-privacy.png","transfer-ready":"assets/transfer-ready.png","transfer-scope":"assets/transfer-scope.png","versions-compare":"assets/versions-compare.png","versions-reopened":"assets/versions-reopened.png","versions-saved":"assets/versions-saved.png","visual-similar":"assets/visual-similar.png","visual-topics":"assets/visual-topics.png"};
+const groups = [
+ {
+  label:"免费取回",title:"留住第 82 份文件",lead:"通过验证即可取走原件。只有把文件恢复到当前库时，才会用到剩余名额。",
+  steps:[
+   ["public-demo-initial","验证 82 项备份","从免费空库起步。主人验证后选取备份、输入独立口令。这里可直接取回全部原件，也可按剩余名额恢复。"],
+   ["public-demo-fit","只选能放下的 75 项","点按「保留已选笔记，按剩余额度选取最新文件」。本例全是文本文件，下方显示选中 75 项。"],
+   ["public-demo-restored","确认已经装满","恢复后实查 75 条记录和 75 份加密文件，第 82 份没有入库。退出并重新启动应用，再打开原备份。"],
+   ["free-all82","浏览所有 82 项","进入免费浏览与取回页面。完整清单可搜索，点名称可预览支持的资料。"],
+   ["free-beyond75","选中最后一份","输入 Coast-082，另存到系统「文件」。读回内容与原件逐字节一致。"]
+  ],limit:"手机上一次取回多个文件会新建独立文件夹，减少重名冲突。日记可另存文字和插图，恢复入库才能继续编辑原排版。"
+ },
+ {
+  label:"一万项",title:"在一万份文件中找到末项",lead:"将 9,999 条相同名称的合成记录和 1 条不同的末项写入同一份加密备份，再用免费额度已满的手机打开。",
+  steps:[
+   ["scale-quota","确认名额为 0","备份中有 10,000 份文件。恢复按钮不可用，免费取回入口正常显示。"],
+   ["scale-all","载入完整清单","使用者能看见 10,000 项。相同的名称不会覆盖不同记录。"],
+   ["scale-last","查到第 10,000 份","搜索 Coast-10000，确认只有一项，再单独保存。"],
+   ["scale-saved","核对存储回执","系统保存成功后显示回执，取回的 30 字节与原件相同，名额没有变化。"]
+  ],limit:"这里用小文本文件验证数量和重名边界。大照片、长视频和低容量真机的速度仍需测量。"
+ },
+ {
+  label:"换机",title:"先在新设备打开，再处理旧手机",lead:"设置 → 资料保护。整库备份包含主人资料、目录和已保存的日记，可用独立密码或核对过的 36 位备份码。",
+  steps:[
+   ["protection-zh","查看主人资料库","先核对文件数量和类型。访客空间、草稿、最近删除和购买权益不进入备份。"],
+   ["backup-verified","确认已校验，再保存","生成后会读回校验。这里仍是临时文件，必须点保存，或选择发送到自己的设备。"],
+   ["transfer-scope","明确发送范围","整库发送前会再次提醒。通过另一条途径交付密码，在接收端重新验证。"],
+   ["transfer-ready","从系统「文件」打开","接收方从系统打开备份时仍需验证主人身份和备份密码。此处的 OverLimit.spbackup 为另一份合成样本。"]
+  ],limit:"备份码不能解锁本机。仅在原手机保存一份备份，仍有随设备一起损失的风险。"
+ },
+ {
+  label:"自动备份",title:"把新增资料带到另一台设备",lead:"主人可选一个私人目录，开启前台自动备份。新增同步需要另行打开，其他设备使用同一位置和备份密码。",
+  steps:[
+   ["auto-saved","保留本机最近三个版本","启用后检查目录并在变化时写入新版本，校验通过后轮换。"],
+   ["auto-received","接收其他设备的新增资料","另一台模拟器读到合成备份，收到六项。接收仍检查本机名额。"],
+   ["auto-return","反方向新增也能读到","在第二台设备写下返程日记，第一台设备收到新增并成功打开。"]
+  ],limit:"只在主人解锁并处于前台时运行。未自动传播编辑和删除。本次在独立测试目录间传递文件，真实云盘同步仍需验证。"
+ },
+ {
+  label:"版本对照",title:"留住两种不同的写法",lead:"新手机上的日记已经多写了一句。打开旧备份，先比对，再决定是否另存。",
+  steps:[
+   ["versions-compare","比一比两个版本","上面是本机，下面是备份。日记只展示节选，媒体比较的是元数据。"],
+   ["versions-saved","保留独立副本","选择备份版本另存。原件、当前修改和未完成草稿都会留下。"],
+   ["versions-reopened","重启后再看","原日记和备份副本都在列表中，有各自的标识。"]
+  ],limit:"提取当前已删除的内容时，先查看最近删除。本流程不会自动合并或覆盖当前版本。"
+ },
+ {
+  label:"加密分享",title:"只把选中的两份交给家人",lead:"从资料保护或批量导出进入加密分享，核对清单后创建独立加密包。接收者拿到包和密码后可离线读取。",
+  steps:[
+   ["packet-choice","从六项中选两项","示例只选中一篇日记和一份 PDF。"],
+   ["packet-privacy","核实范围","确认类型与总数。包中排除原目录、标签、收藏和草稿，保留选定的原件和日记内容。"],
+   ["packet-full","在接收端核对","满额设备也能取回选中的两份。文件中的日期和原有位置等信息可能仍在。"]
+  ],limit:"接收者可保存副本。已经发送的文件无法远程收回，请把密码和文件分开交付。"
+ },
+ {
+  label:"分享收件箱",title:"从系统相册送进来，再由主人确认",lead:"主人先开启分享收件箱。主应用锁定时，其他应用仍可通过系统分享菜单送来文件，待收内容加密暂存。",
+  steps:[
+   ["inbox-sent","看清送达状态","扩展提示已放入加密收件箱。此时尚未导入主人资料库。"],
+   ["inbox-review","选择导入或丢弃","主人复核名称、大小和可用名额。访客无法打开收件箱。"],
+   ["inbox-photo","导入后查看照片","主应用从待收项导入，打开合成山景照片。也实测了从系统「文件」接收 PDF。"]
+  ],limit:"扩展需要两端 App Group 签名。模拟器通过不能代替正式签名和真机测试。"
+ },
+ {
+  label:"分享前遮挡",title:"在副本上遮挡，保留原图",lead:"分享车票前，可先查找文字、人脸和条码。手动补充遮挡后，按实际成图体积决定格式。",
+  steps:[
+   ["privacy-original","查看未处理的原图","测试票面保留 TRAIN 2042 原文。"],
+   ["privacy-suggestions","检查自动建议","本机识别出文字区域，可自行决定保留哪些遮挡。"],
+   ["privacy-drag","手动补画区域","拖动增加不透明遮挡。发现偏差，可以撤销重做。"],
+   ["privacy-result","核对最终成图","样本 PNG 为 11 KB，JPEG 为 37 KB。这张图选 PNG 更小。不同照片需要各自比较。"]
+  ],limit:"检测会遗漏，发出前请放大检查。此流程生成静态分享副本，直接发送原件仍可能包含位置。"
+ },
+ {
+  label:"实况照片",title:"把画面和动作一起带走",lead:"相册能提供配套资源时直接导入。如果手头有原图和配对视频，也可从系统「文件」选取两份原件。",
+  steps:[
+   ["pair-files","同时选择两份资源","只在明确选择双资源导入时配对，核对原图与 MOV 的关联信息。"],
+   ["pair-reopened","重开后仍是一项","一组占一个免费名额。在照片详情点击实况标记播放。"],
+   ["live-playing","核对回放和取回","另一条路径从系统相册导入并回放。实况照片取回时保留图像与视频两份资源。"]
+  ],limit:"系统若只交付静态图片，无法凭空还原运动部分。相机、相册资源交付和播放仍需真机复测。"
+ },
+ {
+  label:"扫描检索",title:"用一个编号找到两处原文",lead:"可把多页扫描保存成一份 PDF。会员授权本机检索后，扫描页和日记插图里的文字也能参与查找。",
+  steps:[
+   ["scans-results","输入票据编号 7316","同一编号同时命中一篇日记和一份 PDF。"],
+   ["scans-jump","直接打开 PDF 第 2 页","结果落在命中页，便于核对原文。"],
+   ["scans-diary","打开对应的日记","找到插图中的编号，结合正文阅读。"]
+  ],limit:"本例使用合成扫描页。文字识别可能有误，每份 PDF 最多检查 20 个扫描页，每篇日记最多检查 12 张插图。"
+ },
+ {
+  label:"找相似",title:"不记得文件名，也能按画面找",lead:"主人按需开启本机图像分析。可以按颜色、场景、人物数量查找，也可以用一张照片寻找相似画面。",
+  steps:[
+   ["visual-topics","查看自动建议","合成照片被分到蓝色与红色。关闭可选索引后可清除缓存。"],
+   ["visual-similar","选择参考照片","选择 East.png 后，另外两张由近到远排列。相似的判断只帮助浏览。"]
+  ],limit:"相似照片不会自动删除。人数标签不用于识别个人身份。"
+ },
+ {
+  label:"折叠写作",title:"写到一半，展开屏幕继续",lead:"同一篇日记有中英文、列表和两张图片。把光标放在图片后的句子末尾，展开模拟器，旋转后再合拢。",
+  steps:[
+   ["duo-outer","在外屏写下最后一句","图片下方的段落已输入，键盘仍在。此时编辑窗口为 466 × 678 点。"],
+   ["duo-inner","展开后继续编辑","窗口变成 951 × 669 点，左侧出现资料库。正文保持一致，完成按钮可用。"],
+   ["duo-turned","把内屏转到竖向","窗口变成 669 × 951 点。视野变长，图片下方的文字仍能看到。"],
+   ["duo-done","合拢后完成编辑","内屏转回横向，合拢并恢复至竖向外屏。点完成后，核对正文里的两张图片仍在。"]
+  ],limit:"iPhone Duo 27.2 模拟器实测。按阅读方向展示截屏，真实折叠设备的体验待实测。"
+ },
+ {
+  label:"找回与保护",title:"误删能找回，把手机放下也有选择",lead:"主人最近删除的媒体和日记保留 30 天。还能按自己的使用习惯开启生物识别、录屏遮挡和翻面锁定。",
+  steps:[
+   ["all-five-recovery","找回五类资料","恢复相片、视频、音频、文档与日记。保留期间媒体仍占用空间和名额。"],
+   ["screen-privacy","选择屏幕保护方式","识别到录屏或镜像时遮挡窗口，或屏幕朝下时锁定。两项都默认关闭。"],
+   ["bio-settings","由主人启用生物识别","启用前确认系统已录入生物特征。可选解锁使用本机能力，仍须记住保险库密码。"]
+  ],limit:"无法阻止单次截屏或录制声音。录音时暂停翻面手势。真机录屏、生物识别与传感器仍待实测。"
+ }
+];
+
+const id = name => document.getElementById(name);
+const all = selector => Array.from(document.querySelectorAll(selector));
+function pressed(element, state) { element.setAttribute("aria-pressed",String(state)) }
+function drawBar(where, available) {
+ const piece = document.createElement("i");
+ piece.className = available === 82 ? "end" : "active";
+ piece.style.width = (available * 100 / 82) + "%";
+ id(where).replaceChildren(piece);
+}
+function updateQuota(){
+ const used = Number(id("used").value);
+ const available = 75 - used;
+ id("usedLabel").textContent=String(used);
+ id("freeSlots").textContent=String(available);
+ id("capacityNote").textContent=available===0
+   ?"本机已满。验证后仍可把全部 82 份原件保存到系统「文件」，名额保持 75 / 75。"
+   :"可选择最多 "+available+" 项加入本机。剩下的 "+(82-available)+" 项也可以另存。直接取回全部 82 项时，本机仍是 "+used+" / 75。";
+ all("[data-used]").forEach(b=>pressed(b,Number(b.dataset.used)===used));
+ drawBar("applyBar",available);
+}
+id("used").addEventListener("input",updateQuota);
+all("[data-used]").forEach(b=>b.onclick=()=>{ id("used").value=b.dataset.used;updateQuota() });
+drawBar("readBar",82);
+updateQuota();
+const marketRows=all("#market tbody tr");
+all("[data-use]").forEach(button=>button.onclick=()=>{
+ const key=button.dataset.use;
+ all("[data-use]").forEach(b=>pressed(b,b===button));
+ marketRows.forEach(row=>row.hidden=key!=="all" && !row.dataset.scope.split(" ").includes(key));
+ id("marketCount").textContent=marketRows.filter(row=>!row.hidden).length+" / "+marketRows.length+" 款";
+});
+let scene=0,step=0;
+const digits=n=>String(n).padStart(2,"0");
+groups.forEach((group,index)=>{
+ const button=document.createElement("button");
+ button.textContent=group.label;
+ button.type="button";
+ button.onclick=()=>chooseScene(index);
+ id("scenes").appendChild(button);
+});
+function chooseScene(index, desired=0) {
+ scene=index;
+ all("#scenes button").forEach((b,i)=>pressed(b,scene===i));
+ const group=groups[index];
+ id("stageIndex").textContent="实测 "+digits(scene+1)+" / "+digits(groups.length);
+ id("stageTitle").textContent=group.title;
+ id("stageLead").textContent=group.lead;
+ id("stageLimit").textContent=group.limit;
+ id("steps").replaceChildren();
+ group.steps.forEach((row,i)=>{
+  const button=document.createElement("button"),num=document.createElement("span"),wrap=document.createElement("span");
+  const name=document.createElement("b"),description=document.createElement("small");
+  button.type="button"; num.textContent=String(i+1);
+  name.textContent=row[1]; description.textContent=row[2];
+  wrap.append(name,description); button.append(num,wrap); button.onclick=()=>chooseStep(i);
+  id("steps").appendChild(button);
+ });
+ chooseStep(desired);
+}
+function chooseStep(index){
+ step=index;
+ const group=groups[scene], row=group.steps[index];
+ id("phoneFrame").classList.toggle("duo",row[0].startsWith("duo-"));
+ id("phoneFrame").classList.toggle("wide",row[0]==="duo-inner");
+ id("demoShot").src=assets[row[0]];
+ id("demoShot").alt=row[1]+"。"+row[2];
+ id("current").textContent=group.label+"　·　第 "+(index+1)+" / "+group.steps.length+" 步　"+row[1];
+ all("#steps button").forEach((b,i)=>{
+  if(i===index)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");
+  b.setAttribute("aria-expanded",String(i===index));
+ });
+}
+function move(delta){
+ const next=step+delta;
+ if(next===groups[scene].steps.length) chooseScene((scene+1)%groups.length);
+ else if(next<0){
+  const previous=(scene+groups.length-1)%groups.length;
+  chooseScene(previous,groups[previous].steps.length-1);
+ }else chooseStep(next);
+}
+id("prev").onclick=()=>move(-1);
+id("next").onclick=()=>move(1);
+id("goOriginals").onclick=()=>{chooseScene(0);location.hash="walk";id("scenes").firstElementChild.focus({preventScroll:true})};
+id("walk").addEventListener("keydown",event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey)return;
+ const delta=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+ if(!delta)return;
+ event.preventDefault();
+ const buttons=all("#scenes button");
+ if(buttons.includes(event.target)){
+  chooseScene((scene+delta+groups.length)%groups.length);
+  buttons[scene].focus();
+ }else{
+  const fromSteps=id("steps").contains(event.target);
+  move(delta);
+  if(fromSteps)id("steps").children[step].focus({preventScroll:true});
+ }
+});
+chooseScene(0);
+const pcTitles={overlimit:"在电脑查看全部 82 项的最后一页",preview:"查看日记与原图",export:"保存明文之前确认数量和风险",night:"深色外观显示的六份合成资料"};
+all("[data-desktop]").forEach(button=>button.onclick=()=>{
+ const key=button.dataset.desktop;
+ all("[data-desktop]").forEach(b=>pressed(b,b===button));
+ id("deskShot").src=assets["desktop-"+key];
+ id("deskShot").alt=pcTitles[key];
+});
+const modal=id("zoom");
+function expand(image,title){
+ id("largeImage").src=image.src;
+ id("largeImage").alt=image.alt;
+ id("zoomTitle").textContent=title;
+ modal.showModal();
+}
+all("[data-zoom]").forEach(button=>button.onclick=()=>expand(button.querySelector("img"),button.querySelector("img").alt));
+id("phoneFrame").onclick=()=>expand(id("demoShot"),groups[scene].steps[step][1]);
+id("deskFrame").onclick=()=>expand(id("deskShot"),id("deskShot").alt);
+id("dismiss").onclick=()=>modal.close();
+modal.onclick=event=>{if(event.target===modal)modal.close()};
+modal.addEventListener("close",()=>{id("largeImage").removeAttribute("src")});
+all('a[href^="https://"]').forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"});
+if("IntersectionObserver" in window) {
+ const sections=all("nav a");
+ const mark=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   for(const a of sections){
+    if(a.hash==="#"+entry.target.id)a.setAttribute("aria-current","location");
+    else a.removeAttribute("aria-current");
+   }
+  }
+ },{rootMargin:"-20% 0px -65% 0px"});
+ sections.forEach(a=>mark.observe(id(a.hash.slice(1))));
+}
+</script>
+</body>
+</html>

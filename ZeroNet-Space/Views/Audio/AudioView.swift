@@ -1,4 +1,5 @@
 import AVFoundation
+internal import Combine
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -19,15 +20,16 @@ struct AudioView: View {
     }
 
     @ObservedObject private var audio = AudioSessionController.shared
+    @State private var pendingOperation: GuestDeletion?
     @State private var showImportView = false
+    @State private var exportScope: MediaExportScope?
     @State private var isSaving = false
     @State private var isSharing = false
     @State private var saveFailed = false
     @State private var shareRequestID: UUID?
     @State private var saveTask: Task<Void, Never>?
-    @State private var shareTask: Task<Void, Never>?
     @State private var shareAudioItem: ShareAudioItem?
-    @State private var showVIPRequiredAlert = false
+    @State private var showQuota = false
     @State private var renameItem: MediaItem?
     @State private var newName = ""
     @State private var deleteItem: MediaItem?
@@ -35,31 +37,75 @@ struct AudioView: View {
     @State private var errorMessage: String?
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
+    private var folders = MediaFolderScope()
+
     private var items: [MediaItem] {
-        guest.isOwnerMode ? candidates.filter { $0.type == .audio } : []
+        candidates.filter { $0.type == .audio && folders.includes($0) }
     }
 
-    private var canAccess: Bool { auth.isAuthenticated && guest.isOwnerMode }
-    private var busy: Bool { isSaving || isSharing || audio.isRequestingPermission }
+    private var canAccess: Bool { auth.isAuthenticated && guest.hasLibraryAccess && GuestWorkspace.permits(modelContext.container) }
+    private var busy: Bool { isSaving || isSharing || audio.isPreparingRecording }
 
     var body: some View {
-        Group {
-            if items.isEmpty {
+        let visibleItems = canAccess ? items : []
+        ZStack {
+            if visibleItems.isEmpty && canAccess,
+               let action = folders.emptyAction(hasOtherItems: candidates.contains { $0.type == .audio }) {
+                VaultEmptyState(icon: "folder", title: action.title, hint: String(localized: "audio.empty.message")) {
+                    action.disabled(busy || audio.hasRecording)
+                }
+            } else if visibleItems.isEmpty {
                 ContentUnavailableView {
                     Label(String(localized: "audio.empty.title"), systemImage: "waveform")
                 } description: {
-                    Text(String(localized: "audio.empty.message"))
+                    if guest.canImport {
+                        Text(String(localized: "audio.empty.message"))
+                    }
                 }
             } else {
-                List(items) { item in
-                    audioRow(item)
+                List(visibleItems) { item in
+                    if folders.selecting {
+                        folders.selectable(item.id) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.fullFileName).font(.headline).lineLimit(2).truncationMode(.middle)
+                                    let details = [item.formattedDuration, item.formattedFileSize, item.formattedCreatedDate]
+                                    Text(details.compactMap { $0 }.joined(separator: " · "))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "waveform").foregroundStyle(Color.vaultAccent)
+                            }
+                        }
+                    } else {
+                        audioRow(item)
+                    }
                 }
                 .listStyle(.plain)
             }
         }
+        .mediaFolderNavigation(.audio, scope: folders, media: candidates, visibleMedia: visibleItems,
+                               disabled: busy || audio.hasRecording, onScopeChange: {
+            exportScope = nil
+            audio.stopPlayback()
+            renameItem = nil
+            deleteItem = nil
+        })
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if guest.canShare && !visibleItems.isEmpty && !folders.selecting {
+                    Button {
+                        audio.stopPlayback()
+                        exportScope = MediaExportScope(visibleItems, type: .audio)
+                    } label: {
+                        Label(String(localized: "export.title"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(busy || audio.hasRecording || shareAudioItem != nil)
+                    .accessibilityIdentifier("audio.batchExport")
+                }
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
-                if guest.isOwnerMode {
+                if guest.canImport && !folders.selecting {
                     Button {
                         audio.stopPlayback()
                         showImportView = true
@@ -74,7 +120,7 @@ struct AudioView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if guest.isOwnerMode {
+            if guest.hasLibraryAccess && !folders.selecting {
                 recordingPanel.frame(maxWidth: 760).frame(maxWidth: .infinity)
             }
         }
@@ -90,13 +136,16 @@ struct AudioView: View {
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
             }
         }
+        .sheet(item: $exportScope) { scope in
+            BatchExportView(visibleItemIDs: scope.ids)
+        }
         .sheet(isPresented: $showImportView) {
-            ImportButtonsView(onImportComplete: { items in
-                print("✅ 导入完成: \(items.count) 个项目")
-            })
+            ImportButtonsView(folderID: folders.importFolderID, folderModule: .audio,
+                              onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(auth)
         }
+        .guestDeletionConfirmation($pendingOperation)
         .alert(String(localized: "audio.rename"), isPresented: Binding(
             get: { renameItem != nil }, set: { if !$0 { renameItem = nil } })
         ) {
@@ -108,9 +157,14 @@ struct AudioView: View {
         .alert(String(localized: "audio.delete.title"), isPresented: Binding(
             get: { deleteItem != nil }, set: { if !$0 { deleteItem = nil } }), presenting: deleteItem
         ) { item in
-            Button(String(localized: "common.delete"), role: .destructive) { delete(item) }
+            Button(String(localized: "common.delete"), role: .destructive) {
+                let id = item.id
+                pendingOperation = GuestDeletion(ids: [id]) {
+                    if audio.playingID == id { audio.stopPlayback() }
+                }
+            }
             Button(String(localized: "common.cancel"), role: .cancel) {}
-        } message: { _ in Text(String(localized: "audio.delete.message")) }
+        } message: { _ in Text(GuestDeletion.message(String(localized: "audio.delete.message"))) }
         .confirmationDialog(String(localized: "audio.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(String(localized: "audio.discard"), role: .destructive) { audio.discardRecording() }
             Button(String(localized: "common.cancel"), role: .cancel) {}
@@ -124,20 +178,18 @@ struct AudioView: View {
                 audio.errorMessage = nil
             }
         } message: { Text(errorMessage ?? audio.errorMessage ?? "") }
-        .alert(
-            String(localized: "audio.share.vipRequired.title"),
-            isPresented: $showVIPRequiredAlert
-        ) {
-            Button(String(localized: "common.ok"), role: .cancel) {}
-        } message: {
-            Text(String(localized: "audio.share.vipRequired.message"))
+        .sheet(isPresented: $showQuota) {
+            // Purchasing never starts the microphone. Recording requires another explicit tap.
+            if guest.isOwnerMode { VIPPurchaseView(reason: .recording) {} }
         }
         .sheet(item: $shareAudioItem) { item in
-            ShareSheet(items: [item.url])
-                .onDisappear {
-                    let parentDir = item.url.deletingLastPathComponent()
-                    try? FileManager.default.removeItem(at: parentDir)
-                }
+            if guest.canShare { ShareSheet(items: [item.url]) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
+            revokeAccess()
+        }
+        .onChange(of: audio.playingID.map { id in visibleItems.contains { $0.id == id } }) { _, visible in
+            if visible == false { audio.stopPlayback() }
         }
         .onReceive(timer) { _ in audio.tick() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
@@ -150,6 +202,7 @@ struct AudioView: View {
                 audio.pauseForInterruption()
             }
         }
+        .onChange(of: folders.selecting) { _, selecting in if selecting { audio.stopPlayback() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .inactive {
                 if !audio.isRecording { audio.pauseForInterruption() }
@@ -166,10 +219,11 @@ struct AudioView: View {
         .onChange(of: auth.isAuthenticated) { _, authenticated in
             if !authenticated { revokeAccess() }
         }
-        .onChange(of: guest.isOwnerMode) { _, owner in
-            if !owner { revokeAccess() }
+        .onChange(of: guest.hasLibraryAccess) { _, active in
+            if !active { revokeAccess() }
         }
         .onDisappear {
+            cancelSharing()
             if !audio.hasRecording {
                 leaveAudio()
             } else {
@@ -207,16 +261,21 @@ struct AudioView: View {
                 Spacer()
                 Text(item.formattedDuration ?? item.formattedFileSize)
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                Button {
-                    shareAudio(item)
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 16))
-                        .foregroundStyle(.tint)
+                if guest.canShare {
+                    Button {
+                        shareAudio(item)
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(Color.vaultAccent)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(busy || audio.hasRecording)
+                    .accessibilityLabel(String(localized: "common.share"))
+                    .accessibilityIdentifier("audio.share")
                 }
-                .buttonStyle(.borderless)
-                .disabled(busy || audio.hasRecording)
-                .accessibilityLabel(String(localized: "common.share"))
             }
             if audio.playingID == item.id {
                 if audio.isLoading {
@@ -237,10 +296,14 @@ struct AudioView: View {
         }
         .padding(.vertical, 8)
         .contextMenu {
-            Button {
-                shareAudio(item)
-            } label: {
-                Label(String(localized: "common.share"), systemImage: "square.and.arrow.up")
+            folders.moveAction(for: item)
+            folders.assignAction(for: [item.id])
+            if guest.canShare {
+                Button {
+                    shareAudio(item)
+                } label: {
+                    Label(String(localized: "common.share"), systemImage: "square.and.arrow.up")
+                }
             }
             Button(String(localized: "audio.rename"), systemImage: "pencil") {
                 newName = item.fileName
@@ -315,39 +378,27 @@ struct AudioView: View {
     }
 
     private func hasCapacity(for count: Int) -> Bool {
-        guard !AppSettings.shared.hasUnlockedUnlimited else { return true }
         do {
-            let current = try modelContext.fetchCount(FetchDescriptor<MediaItem>())
-            guard current + count <= AppConstants.freeImportLimit else {
-                errorMessage = String(localized: "iap.limitExceeded.message")
-                return false
-            }
+            try ImportQuota.check(additional: count, in: modelContext)
             return true
+        } catch is ImportQuota.LimitReached {
+            if audio.isRecording { audio.pauseForInterruption() }
+            if guest.isOwnerMode { showQuota = true }
+            else { errorMessage = String(localized: "iap.limitReached.title") }
         } catch {
-            errorMessage = String(localized: "audio.error.save")
-            return false
+            if audio.isRecording { audio.pauseForInterruption() }
+            errorMessage = String(localized: "audio.quotaReadFailed")
         }
-    }
-
-    private func persist(_ item: MediaItem) throws {
-        guard canAccess, !Task.isCancelled else {
-            try? FileStorageService.shared.deleteFile(path: item.encryptedPath)
-            throw CancellationError()
-        }
-        modelContext.insert(item)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            try? FileStorageService.shared.deleteFile(path: item.encryptedPath)
-            throw error
-        }
+        return false
     }
 
     private func saveRecording() {
         guard !isSaving, canAccess, let password = auth.sessionPassword, hasCapacity(for: 1),
             let url = audio.finishRecording()
         else { return }
+        let destination = folders.importFolderID
+        let generation = auth.presentationGeneration
+        let files = FileStorageService.shared
         saveFailed = false
         isSaving = true
         // Allow a recording already in progress to finish encrypting when entering the background.
@@ -360,16 +411,19 @@ struct AudioView: View {
                 if backgroundID != .invalid { UIApplication.shared.endBackgroundTask(backgroundID) }
             }
             do {
-                let item = try await AudioImportService.importFile(url: url, password: password)
+                guard auth.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
+                let item = try await AudioImportService.importFile(url: url, password: password, files: files)
                 let formatter = DateFormatter()
                 formatter.locale = Locale(identifier: "en_US_POSIX")
                 formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
                 item.fileName = String(localized: "audio.newRecording") + " " + formatter.string(from: Date())
-                try persist(item)
+                try MediaImportService.persist([item], in: modelContext, folderID: destination,
+                                               authentication: auth, generation: generation, files: files)
                 audio.discardRecording()
             } catch is CancellationError {
-                audio.discardRecording()
+                if auth.canPresentSensitiveResult(generation) { audio.discardRecording() }
             } catch {
+                guard auth.canPresentSensitiveResult(generation) else { return }
                 saveFailed = true
                 errorMessage = String(localized: "audio.error.save")
                 if !canAccess { audio.discardRecording() }
@@ -378,59 +432,34 @@ struct AudioView: View {
     }
 
     private func shareAudio(_ item: MediaItem) {
-        guard canAccess, !busy, let password = auth.sessionPassword else { return }
+        let generation = auth.presentationGeneration
+        guard guest.canShare, auth.canPresentSensitiveResult(generation), !busy, !audio.hasRecording, exportScope == nil,
+              let password = auth.sessionPassword else { return }
 
-        // 分享录音前严格检查 VIP 会员权限
-        guard AppSettings.shared.isVIP else {
-            showVIPRequiredAlert = true
-            return
-        }
-
+        audio.stopPlayback()
         isSharing = true
         let requestID = UUID()
         shareRequestID = requestID
-        let path = item.encryptedPath
-        let fileExtension = item.fileExtension
-        let name = item.fileName.hasSuffix(fileExtension) ? item.fileName : item.fullFileName
-        shareTask = Task {
-            let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(
-                "shared_audio_\(UUID().uuidString)", isDirectory: true)
-            var presented = false
-            defer {
-                if !presented { try? FileManager.default.removeItem(at: tempDir) }
-                if shareRequestID == requestID {
-                    isSharing = false
-                    shareRequestID = nil
-                    shareTask = nil
-                }
-            }
-            do {
-                let decryptedURL = try await FileStorageService.shared.createDecryptedTempFileAsync(
-                    path: path, password: password, preferredExtension: fileExtension)
-                defer { try? FileManager.default.removeItem(at: decryptedURL) }
-                try Task.checkCancellation()
-                guard canAccess, shareRequestID == requestID else { return }
-                try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-                let shareURL = tempDir.appendingPathComponent(name)
-                try FileManager.default.moveItem(at: decryptedURL, to: shareURL)
-                try FileManager.default.setAttributes(
-                    [.protectionKey: FileProtectionType.complete],
-                    ofItemAtPath: shareURL.path)
-
-                shareAudioItem = ShareAudioItem(url: shareURL)
-                presented = true
-            } catch is CancellationError {
+        ExportService.shared.exportItems([item], password: password) { result in
+            guard guest.canShare, shareRequestID == requestID, auth.canPresentSensitiveResult(generation) else {
+                if case .success(let urls) = result { ExportService.shared.cleanupExportedFiles(urls) }
                 return
-            } catch {
-                guard !Task.isCancelled, shareRequestID == requestID else { return }
-                errorMessage = String(localized: "export.failed")
+            }
+            shareRequestID = nil
+            isSharing = false
+            switch result {
+            case .success(let urls):
+                if let url = urls.first { shareAudioItem = ShareAudioItem(url: url) }
+            case .failure(.cancelled):
+                break
+            case .failure(let error):
+                errorMessage = error.localizedDescription
             }
         }
     }
 
     private func cancelSharing() {
-        shareTask?.cancel()
-        shareTask = nil
+        if shareRequestID != nil { ExportService.shared.cancelCurrentExport() }
         shareRequestID = nil
         isSharing = false
     }
@@ -443,8 +472,11 @@ struct AudioView: View {
 
     private func revokeAccess() {
         showImportView = false
+        exportScope = nil
         saveTask?.cancel()
+        showQuota = false
         cancelSharing()
+        if let item = shareAudioItem { ExportService.shared.cleanupExportedFiles([item.url]) }
         shareAudioItem = nil
         audio.stopPlayback()
         if !isSaving { audio.discardRecording() }
@@ -461,22 +493,6 @@ struct AudioView: View {
         item.touch()
         do { try modelContext.save() }
         catch { modelContext.rollback(); errorMessage = String(localized: "audio.error.save") }
-    }
-
-    private func delete(_ item: MediaItem) {
-        guard canAccess else { return }
-        let path = item.encryptedPath
-        let itemID = item.id
-        modelContext.delete(item)
-        do { try modelContext.save() }
-        catch {
-            modelContext.rollback()
-            errorMessage = String(localized: "audio.error.save")
-            return
-        }
-        if audio.playingID == itemID { audio.stopPlayback() }
-        do { try FileStorageService.shared.deleteFile(path: path) }
-        catch { errorMessage = String(localized: "audio.error.deleteFile") }
     }
 
     private func formatTime(_ time: Double) -> String {

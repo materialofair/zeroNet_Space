@@ -55,6 +55,14 @@ class KeychainService {
     // MARK: - Constants
 
     private let service: String
+    private(set) lazy var biometry = BiometricAccess(service: service)
+
+    /// A fresh password salt also invalidates a device ticket that survived
+    /// an interrupted reset. The salt is never persisted in preferences.
+    func ownerEpoch() throws -> Data {
+        guard isPasswordSet() else { throw KeychainError.itemNotFound }
+        return try readFromKeychain(account: saltAccount)
+    }
     private let passwordAccount = "userPassword"
     private let saltAccount = "passwordSalt"
     private let isSetAccount = "isPasswordSet"
@@ -64,6 +72,8 @@ class KeychainService {
     private let guestPasswordAccount = "guestPassword"
     private let guestSaltAccount = "guestPasswordSalt"
     private let isGuestSetAccount = "isGuestPasswordSet"
+    private let guestCatalogAccount = "guestSpaces.v1"
+    private let loginFailuresAccount = "vaultLoginFailures.v1"
 
     // 计算器登录模式相关账户
     private let disguisePasswordAccount = "disguisePassword"
@@ -78,10 +88,10 @@ class KeychainService {
     /// - Throws: KeychainError
     @discardableResult
     func savePassword(_ password: String) throws -> String {
+        try checkNewOwnerPassword(password)
         let dataPassword = password
         try storeLoginPassword(password)
         try storeDataPassword(dataPassword, using: password)
-        print("✅ 密码已安全保存到Keychain")
         return dataPassword
     }
 
@@ -100,7 +110,6 @@ class KeychainService {
             // 对比哈希值
             return savedHash == inputHash
         } catch {
-            print("❌ 密码验证失败: \(error.localizedDescription)")
             return false
         }
     }
@@ -119,17 +128,17 @@ class KeychainService {
     /// 删除密码（重置应用）
     /// - Throws: KeychainError
     func deletePassword() throws {
+        try biometry.disable()
         try deleteFromKeychain(account: passwordAccount)
         try deleteFromKeychain(account: saltAccount)
         try deleteFromKeychain(account: isSetAccount)
         try deleteFromKeychain(account: dataPasswordAccount)
-
-        print("✅ 密码已从Keychain删除")
     }
 
     /// 清空所有Keychain数据（包括主密码、访客密码、计算器登录密码）
     /// 用于卸载重装后的数据清理
     func clearAllKeychainData() {
+        try? biometry.disable()
         // 清空主密码
         try? deleteFromKeychain(account: passwordAccount)
         try? deleteFromKeychain(account: saltAccount)
@@ -140,6 +149,8 @@ class KeychainService {
         try? deleteFromKeychain(account: guestPasswordAccount)
         try? deleteFromKeychain(account: guestSaltAccount)
         try? deleteFromKeychain(account: isGuestSetAccount)
+        try? deleteFromKeychain(account: guestCatalogAccount)
+        try? deleteFromKeychain(account: loginFailuresAccount)
 
         // 清空计算器登录密码
         try? deleteFromKeychain(account: disguisePasswordAccount)
@@ -147,8 +158,6 @@ class KeychainService {
 
         // 清空私密笔记草稿
         deleteSecretNoteDraft()
-
-        print("✅ 已清空所有Keychain数据（卸载重装检测）")
     }
 
     /// 更改密码
@@ -162,6 +171,7 @@ class KeychainService {
             throw KeychainError.invalidData
         }
 
+        try checkNewOwnerPassword(newPassword)
         let dataPassword = try retrieveDataPassword(using: oldPassword)
         try storeLoginPassword(newPassword)
         try storeDataPassword(dataPassword, using: newPassword)
@@ -173,13 +183,11 @@ class KeychainService {
         if disguiseModeEnabled {
             do {
                 try saveDisguisePassword(newPassword)
-                print("✅ 计算器登录模式密码序列已自动同步为新密码")
             } catch {
-                print("⚠️ 同步计算器登录密码序列失败: \(error)")
+                NSLog("Could not update credential (%d)", (error as NSError).code)
             }
         }
 
-        print("✅ 密码已成功更改")
         return dataPassword
     }
 
@@ -219,6 +227,7 @@ class KeychainService {
 
     /// 保存登录密码哈希和盐
     private func storeLoginPassword(_ password: String) throws {
+        if biometry.enabled { try biometry.disable() }
         let salt = generateSalt()
         let hash = hashPassword(password, salt: salt)
         try saveToKeychain(account: passwordAccount, data: hash)
@@ -327,14 +336,15 @@ extension KeychainService {
             throw KeychainError.invalidData
         }
 
+        guard try !GuestCredentials(keychain: self).contains(pin: password) else {
+            throw GuestCredentialError.duplicatePIN
+        }
         let salt = generateSalt()
         let hash = hashPassword(password, salt: salt)
 
         try saveToKeychain(account: guestPasswordAccount, data: hash)
         try saveToKeychain(account: guestSaltAccount, data: salt)
         try saveToKeychain(account: isGuestSetAccount, data: Data([1]))
-
-        print("✅ 访客密码已安全保存到Keychain")
     }
 
     /// 验证访客密码
@@ -368,7 +378,6 @@ extension KeychainService {
         try deleteFromKeychain(account: guestPasswordAccount)
         try deleteFromKeychain(account: guestSaltAccount)
         try deleteFromKeychain(account: isGuestSetAccount)
-        print("✅ 访客密码已从Keychain删除")
     }
 
     /// 验证访客密码格式（纯数字，6-8位）
@@ -392,6 +401,61 @@ extension KeychainService {
         }
 
         return (true, nil)
+    }
+}
+
+// MARK: - Multi-guest credentials
+
+extension KeychainService {
+    private func checkNewOwnerPassword(_ password: String) throws {
+        guard !verifyGuestPassword(password),
+              try !GuestCredentials(keychain: self).contains(pin: password) else {
+            throw GuestCredentialError.duplicatePIN
+        }
+    }
+
+    func guestCatalog() throws -> Data? {
+        try optionalCredential(guestCatalogAccount)
+    }
+
+    func replaceGuestCatalog(_ data: Data) throws {
+        try replaceCredential(guestCatalogAccount, with: data)
+    }
+
+    func loginFailures() throws -> Data? {
+        try optionalCredential(loginFailuresAccount)
+    }
+
+    func replaceLoginFailures(_ data: Data?) throws {
+        if let data {
+            try replaceCredential(loginFailuresAccount, with: data)
+        } else {
+            try deleteFromKeychain(account: loginFailuresAccount)
+        }
+    }
+
+    private func optionalCredential(_ account: String) throws -> Data? {
+        do { return try readFromKeychain(account: account) }
+        catch KeychainError.itemNotFound { return nil }
+    }
+
+    /// Never delete the previous catalog on a failed update.
+    private func replaceCredential(_ account: String, with data: Data) throws {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        if status == errSecItemNotFound {
+            query.merge(attributes) { _, value in value }
+            status = SecItemAdd(query as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { throw KeychainError.unexpectedStatus(status) }
     }
 }
 
@@ -445,8 +509,6 @@ extension KeychainService {
         // 4. 存储到 Keychain
         try saveToKeychain(account: disguisePasswordAccount, data: encryptedData)
         try saveToKeychain(account: isDisguiseSetAccount, data: Data([1]))
-
-        print("✅ 计算器登录密码已加密并安全保存到Keychain")
     }
 
     /// 读取计算器登录模式密码
@@ -466,7 +528,6 @@ extension KeychainService {
 
             // 3. 转换为字符串
             guard let password = String(data: decryptedData, encoding: .utf8) else {
-                print("❌ 计算器登录密码解密失败：数据格式错误")
                 return nil
             }
 
@@ -475,7 +536,6 @@ extension KeychainService {
             // 计算器登录密码未设置，返回 nil
             return nil
         } catch {
-            print("❌ 读取计算器登录密码失败: \(error)")
             return nil
         }
     }
@@ -496,7 +556,6 @@ extension KeychainService {
     func deleteDisguisePassword() throws {
         try deleteFromKeychain(account: disguisePasswordAccount)
         try deleteFromKeychain(account: isDisguiseSetAccount)
-        print("✅ 伪装密码已从Keychain删除")
     }
 
     /// 迁移旧的 UserDefaults 伪装密码到 Keychain
@@ -521,10 +580,8 @@ extension KeychainService {
                     forKey: AppConstants.UserDefaultsKeys.disguisePasswordSequence
                 )
 
-                print("✅ 已将伪装密码从 UserDefaults 迁移到 Keychain")
                 return true
             } catch {
-                print("❌ 伪装密码迁移失败: \(error)")
                 return false
             }
         }
@@ -586,7 +643,6 @@ extension KeychainService {
         // 新 service 下已有主密码，说明用户已在新体系内，不做任何覆盖
         if (try? readFromKeychain(account: isSetAccount)) != nil { return }
 
-        var migratedCount = 0
         for account in legacyMigratableAccounts {
             guard let legacyData = readLegacyItem(account: account) else { continue }
 
@@ -596,11 +652,6 @@ extension KeychainService {
                 }
             }
             deleteLegacyItem(account: account)
-            migratedCount += 1
-        }
-
-        if migratedCount > 0 {
-            print("✅ 已从旧 Keychain service 迁移 \(migratedCount) 项凭据")
         }
     }
 

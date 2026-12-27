@@ -91,42 +91,6 @@ class GalleryViewModel: ObservableObject {
         showDeleteConfirmation = true
     }
 
-    /// 确认删除
-    func confirmDelete() {
-        guard let item = mediaItemToDelete else { return }
-
-        Task {
-            let encryptedPath = item.encryptedPath
-            let fileName = item.fileName
-
-            do {
-                // 先提交数据库删除，成功后再删文件，
-                // 避免 save 失败时留下指向已删除文件的记录
-                modelContext?.delete(item)
-                try modelContext?.save()
-
-                do {
-                    try storageService.deleteFile(path: encryptedPath)
-                } catch {
-                    // 记录已删除，文件删除失败只会残留无引用的加密文件
-                    print("⚠️ 加密文件删除失败: \(fileName) - \(error)")
-                }
-
-                print("🗑️ 媒体项已删除: \(fileName)")
-
-            } catch {
-                modelContext?.rollback()
-                errorMessage = String(
-                    format: String(localized: "gallery.error.deleteFailed"),
-                    error.localizedDescription)
-                print("❌ 删除失败: \(error)")
-            }
-
-            mediaItemToDelete = nil
-            showDeleteConfirmation = false
-        }
-    }
-
     /// 取消删除
     func cancelDelete() {
         mediaItemToDelete = nil
@@ -152,41 +116,6 @@ class GalleryViewModel: ObservableObject {
     func changeSortOrder(to newOrder: MediaItem.SortOrder) {
         sortOrder = newOrder
         showSortOptions = false
-    }
-
-    /// 批量删除
-    func deleteMultipleItems(_ items: [MediaItem]) {
-        Task {
-            // 先提交数据库删除，成功后再删文件，
-            // 避免 save 失败时留下指向已删除文件的记录
-            let encryptedPaths = items.map { $0.encryptedPath }
-            for item in items {
-                modelContext?.delete(item)
-            }
-
-            do {
-                try modelContext?.save()
-            } catch {
-                modelContext?.rollback()
-                errorMessage = String(
-                    format: String(localized: "gallery.error.deleteFailed"),
-                    error.localizedDescription)
-                print("❌ 批量删除失败: \(error)")
-                return
-            }
-
-            var successCount = 0
-            for path in encryptedPaths {
-                do {
-                    try storageService.deleteFile(path: path)
-                    successCount += 1
-                } catch {
-                    print("⚠️ 加密文件删除失败: \(path) - \(error)")
-                }
-            }
-
-            print("🗑️ 批量删除完成: \(successCount)/\(items.count)")
-        }
     }
 
     /// 获取存储统计
@@ -221,14 +150,6 @@ class GalleryViewModel: ObservableObject {
     /// 取消全选
     func deselectAll() {
         selectedItemIDs.removeAll()
-    }
-
-    /// 删除已选择的媒体项
-    func deleteSelectedItems(_ allItems: [MediaItem]) {
-        let itemsToDelete = allItems.filter { selectedItemIDs.contains($0.id) }
-        deleteMultipleItems(itemsToDelete)
-        selectedItemIDs.removeAll()
-        isSelectionMode = false
     }
 
 }

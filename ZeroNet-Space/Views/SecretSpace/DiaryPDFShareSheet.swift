@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// Keeping its provider alive lets an already chosen activity finish after the vault locks.
 /// No app-owned plaintext file is created, logged, or prematurely removed.
 struct DiaryPDFShareSheet: UIViewControllerRepresentable {
-    let item: DiaryPDFShareItem
+    let makeProviders: () -> [NSItemProvider]
     let isAllowed: () -> Bool
     let finished: () -> Void
 
@@ -14,8 +14,7 @@ struct DiaryPDFShareSheet: UIViewControllerRepresentable {
             DispatchQueue.main.async { finished() }
             return UIViewController()
         }
-        let provider = Self.provider(for: item)
-        let configuration = UIActivityItemsConfiguration(itemProviders: [provider])
+        let configuration = UIActivityItemsConfiguration(itemProviders: makeProviders())
         let controller = UIActivityViewController(activityItemsConfiguration: configuration)
         controller.completionWithItemsHandler = { _, _, _, _ in
             Task { @MainActor in finished() }
@@ -25,52 +24,31 @@ struct DiaryPDFShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
 
     static func provider(for item: DiaryPDFShareItem) -> NSItemProvider {
+        provider(named: item.fileName, type: .pdf, data: item.data)
+    }
+
+    static func fileProviders(for document: DiaryDocument) -> [NSItemProvider] {
+        let name = String(localized: "diary.pdf.fileName")
+        let text = [document.title, document.plainText].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        var files: [NSItemProvider] = []
+        if !text.isEmpty {
+            files.append(provider(named: name + ".txt", type: .utf8PlainText, data: Data(text.utf8)))
+        }
+        // Preserve the exact JPEG bytes in the encrypted diary, including attachment order.
+        for (index, photo) in document.runs.compactMap(\.photo).enumerated() {
+            let suffix = String(format: "-%02d.jpg", index + 1)
+            files.append(provider(named: name + suffix, type: .jpeg, data: photo.jpeg))
+        }
+        return files
+    }
+
+    private static func provider(named name: String, type: UTType, data: Data) -> NSItemProvider {
         let provider = NSItemProvider()
-        provider.suggestedName = item.fileName
-        let data = item.data
-        provider.registerDataRepresentation(forTypeIdentifier: UTType.pdf.identifier, visibility: .all) { completion in
+        provider.suggestedName = name
+        provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .all) { completion in
             completion(data, nil)
             return nil
         }
         return provider
-    }
-}
-
-struct DiaryPDFVIPView: View {
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var authentication: AuthenticationViewModel
-    @EnvironmentObject private var guest: GuestModeManager
-    @ObservedObject private var settings = AppSettings.shared
-    @ObservedObject private var purchases = PurchaseManager.shared
-    private var authorized: Bool { authentication.isAuthenticated && guest.isOwnerMode }
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Image(systemName: "crown.fill").font(.largeTitle).foregroundStyle(.orange)
-                Text(String(localized: "diary.pdf.vip.title")).font(.title2.bold())
-                Text(String(localized: "diary.pdf.vip.message")).multilineTextAlignment(.center)
-                Button {
-                    guard authorized else { return }
-                    Task { _ = await purchases.purchase() }
-                } label: {
-                    Text(String(localized: "iap.unlockUnlimited.title") + " · " + purchases.getPriceString())
-                }.buttonStyle(.borderedProminent).accessibilityIdentifier("diary.pdf.purchase")
-                Button(String(localized: "iap.restorePurchases")) {
-                    guard authorized else { return }
-                    Task { await purchases.restorePurchases() }
-                }.accessibilityIdentifier("diary.pdf.restore")
-                if purchases.isLoading { ProgressView() }
-                if let error = purchases.purchaseError { Text(error).font(.footnote).foregroundStyle(.red) }
-            }.padding(24).frame(maxWidth: 500).disabled(purchases.isLoading || !authorized)
-                .navigationTitle(String(localized: "diary.pdf.export"))
-                .toolbar { ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "common.done")) { dismiss() }.accessibilityIdentifier("diary.pdf.vipDone")
-                } }
-        }
-        .task { if authorized { await purchases.loadProducts() } }
-        .onChange(of: settings.hasUnlockedUnlimited) { _, value in if value { dismiss() } }
-        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in dismiss() }
-        .onChange(of: guest.currentMode) { _, mode in if mode != .owner { dismiss() } }
     }
 }

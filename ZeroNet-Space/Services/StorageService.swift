@@ -19,16 +19,26 @@ class StorageService {
 
     // MARK: - Storage Calculation
 
-    /// 计算所有加密文件的总大小
+    /// 原件、笔记及最近删除的逻辑大小，不含索引和数据库开销。
     func calculateTotalStorageUsed(modelContext: ModelContext) async -> Int64 {
-        let descriptor = FetchDescriptor<MediaItem>()
+        var descriptor = FetchDescriptor<MediaItem>()
+        descriptor.propertiesToFetch = [\.fileSize]
 
         do {
             let items = try modelContext.fetch(descriptor)
-            let totalSize = items.reduce(0) { $0 + $1.fileSize }
-            return totalSize
+            var total = items.reduce(Int64(0)) { $0 + $1.fileSize }
+            if modelContext.container.schema.entities.contains(where: { $0.name == "SecretNote" }) {
+                try modelContext.enumerate(FetchDescriptor<SecretNote>(), batchSize: 4, allowEscapingMutations: true) {
+                    total += Int64($0.encryptedDiary?.count ?? ($0.title.utf8.count + $0.content.utf8.count))
+                }
+            }
+            if modelContext.container.schema.entities.contains(where: { $0.name == "VaultTrashItem" }) {
+                var deleted = FetchDescriptor<VaultTrashItem>()
+                deleted.propertiesToFetch = [\.byteCount]
+                total += try modelContext.fetch(deleted).reduce(Int64(0)) { $0 + $1.byteCount }
+            }
+            return total
         } catch {
-            print("❌ 计算存储空间失败: \(error)")
             return 0
         }
     }
@@ -76,7 +86,7 @@ class StorageService {
                     totalSize += Int64(resourceValues.fileSize ?? 0)
                 }
             } catch {
-                print("计算文件大小失败: \(fileURL.lastPathComponent) - \(error)")
+                continue
             }
         }
 
@@ -125,7 +135,6 @@ class StorageService {
             try? fileManager.removeItem(at: fileURL)
         }
 
-        print("🗑️ 清理缓存成功: \(formatBytes(cacheSize))")
         return cacheSize
     }
 
@@ -149,7 +158,6 @@ class StorageService {
             try? fileManager.removeItem(at: fileURL)
         }
 
-        print("🗑️ 清理临时文件成功: \(formatBytes(tempSize))")
         return tempSize
     }
 
@@ -188,7 +196,6 @@ class StorageService {
             ])
             return Int64(values.volumeAvailableCapacityForImportantUsage ?? 0)
         } catch {
-            print("获取可用空间失败: \(error)")
             return 0
         }
     }

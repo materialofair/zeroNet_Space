@@ -1,13 +1,54 @@
-# SealedPocket: encrypted photo, file and diary vault
-**App Store name: Photo Vault: SealedPocket. Formerly ZeroNet Space (零网络空间).** This is the same app, with App Store ID **6755504480**; the repository name is unchanged.
+# SealedPocket • encrypted photo, file and diary vault
 
-SealedPocket is an iPhone and iPad vault for keeping photos, videos, files, private notes, diary entries and recordings on the device. It suits people who want an encrypted local library without an app account or automatic cloud synchronization.
+**Photo Vault: SealedPocket** is the current App Store name for ZeroNet Space (零网络空间), [App Store ID 6755504480](https://apps.apple.com/app/id6755504480). The repository name is unchanged. This branch contains development work for iPhone and iPad, with a minimum deployment target of 17.6.
+
+## SealedPocket 2.0 (34) · 开发分支
+
+[文件夹改版前后对照与复测](docs/SealedPocket-2.0/文件夹交互.md)　相片、视频、音频、文件和笔记共用一套整理方式。常用子文件夹可以置顶直达，批量移动前能核对完整路径，移错后可以按原位置撤销最近一批操作。
+
+[8 款产品对照](docs/SealedPocket-2.0-竞品调研.md) · [操作实测图解](docs/SealedPocket-2.0/index.html) · [复测步骤与已知限制](docs/SealedPocket-2.0/验收记录.md) · [数据处理说明](PRIVACY_POLICY.md) · [离线读取器源码](ZeroNet-Space/Resources/SealedPocket-Reader.html)
+
+**免费库装满后，原件依然可以取走。** 主人打开「设置 → 资料保护」，或从系统「文件」打开 `.spbackup`。验证主人身份与备份密码后，可浏览所有项目、按名称查找、预览支持的文件并取出原件。免费库保留 75 个媒体和文件名额，只有将资料加入当前库才会消耗名额。录音和「最近删除」中保留的媒体也计入，一组实况照片或一份扫描 PDF 各计一项。原有一次性会员权益保留。
+
+<p align="center">
+  <img src="docs/SealedPocket-2.0/assets/protection-zh.png" alt="资料保护，主人可以备份五类资料" width="19%">
+  <img src="docs/SealedPocket-2.0/assets/scale-last.png" alt="在一万项备份中搜索并取回最后一项" width="19%">
+  <img src="docs/SealedPocket-2.0/assets/desktop-overlimit.png" alt="电脑离线读取器可浏览并提取全部 82 项" width="56%">
+</p>
+
+在 iPhone 或 iPad 上从备份取回单个文件时，可直接选位置保存。一次取回多个文件时，它们会放在独立的 `Originals-` 文件夹中，减少与目标位置已有文件重名的情况。取出的副本不再受保险库密码保护。
+
+模拟器与桌面浏览器实测，均使用合成资料。下载仓库后，在本机打开 [交互图解](docs/SealedPocket-2.0/index.html) 可以看到完整步骤。
+
+Open the [local walkthrough](docs/SealedPocket-2.0/index.html) from a checkout to follow the tests with synthetic data.
+
+- **换机**　使用独立密码或抄写并核对 36 位备份码。保存到另一台设备可访问的位置，再重新打开核验。备份码不能解锁本机保险库。访客空间、草稿、最近删除和购买权益不在备份内。确认新机能打开原件并继续编辑日记之前，请保留旧机和副本。
+- **自动备份**　默认关闭。主人可选择私人目录，在前台解锁时自动写入加密快照。另行开启新增同步后，可导入使用同一目录和备份密码的其他设备的新项目。删除和编辑不自动传播。选择云盘目录时，服务商可能通过网络传输文件。
+- **收取与分享**　可选系统分享收件箱。选定资料可以加密打包，整库发送另有范围确认。照片可先遮挡再选择输出大小。自动检测可能漏掉敏感内容，务必核对成图。接收者可保留已发送的文件。
+- **相机和检索**　支持直接拍摄、扫描、实况照片原图与视频配对。会员可按需启用本机图文检索。可选生物识别、录屏遮挡和翻面锁定由主人管理。
+- **电脑取回**　在应用内导出离线读取器，或从可信源码下载完整 HTML 并在本地浏览器打开。无需服务器。只在可信设备输入备份密码。取出的明文文件由使用者保管。
+
+**A full vault still allows free retrieval.** As the owner, go to **Settings → Vault Protection**, or open a `.spbackup` file in Files. After verification, browse and take out originals without writing to the vault. The free allowance stays at 75 media and file items. Recordings and media in Recently Deleted count. Notes do not. A Live Photo pair or one scanned PDF uses one slot. The existing one-time purchase remains available.
+
+- Protect an archive with a separate password or a generated 36-digit code. Keep it apart from the file. It cannot reset your login. Verify the saved archive again on the receiving device before retiring the old one. Guest spaces, trash, drafts and entitlements are excluded.
+- Optional folder backups run while the owner vault is unlocked in the foreground. A separate option imports additions from other installations. Edits and deletions stay local. Your chosen provider may transfer encrypted files online. A local save alone does not establish a remote copy.
+- Use the opt-in share extension to receive items, or share an encrypted selection. Review any masked image before sending. Recognition can miss content. Shared files cannot be recalled. A standalone local HTML reader can verify and extract archives on a trusted computer.
+
+### Build and test
+
+```sh
+xcodebuild -scheme ZeroNet-Space -destination 'generic/platform=iOS Simulator' build
+xcodebuild test -scheme ZeroNet-Space -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:ZeroNet-SpaceTests
+python3 scripts/check-private-logs.py
+```
+
+Choose an installed simulator. Several integration and UI tests require named disposable devices with synthetic fixtures. See the [validation guide](docs/SealedPocket-2.0/验收记录.md). The branch includes a Share extension. Configure [App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups) for both signed targets before distributing a device build. The development identifiers are `com.zeronetspace.unlimited-imports`, `com.zeronetspace.unlimited-imports.Share` and `group.com.zeronetspace.unlimited-imports.inbox`. Forks need their own matching identifiers, entitlements and provisioning profiles. A simulator build does not validate Apple Developer account settings. No App Store submission is implied.
 
 ## Practical tutorial / 实用教程
 
 [Keep a photo diary private, then share a deliberate copy](docs/PHOTO_DIARY_SHARING.md) · 含中文操作要点，说明单篇 PDF 导出和本地保存的边界。
 
-## Current product facts
+## Store version and previous releases / 商店版与历史信息
 
 - Import and view personal content locally. Chosen sharing or export sends a copy to the app or location you select.
 - The free media/file allowance is **75 items**, including saved recordings. Optional VIP is a **one-time purchase**, not a subscription; available device storage still limits capacity.
@@ -43,7 +84,8 @@ SealedPocket is an iPhone and iPad vault for keeping photos, videos, files, priv
 </div>
 
 ---
-## Earlier project documentation
+<details>
+<summary>Earlier project documentation / 展开历史版本说明</summary>
 
 The sections below preserve earlier development documentation, including historical names, dates, feature groupings and roadmap ideas. They are not a current release checklist or future release commitment. Use the product facts above, the linked App Store listing and the versioned source notes for current behavior and build guidance. Source availability is not an independent security audit or proof that an App Store binary is byte-for-byte reproducible.
 
@@ -808,3 +850,5 @@ open ZeroNet-Space.xcodeproj
 - **测试覆盖**: 计划中
 
 ---
+
+</details>

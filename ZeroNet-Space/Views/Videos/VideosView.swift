@@ -25,33 +25,54 @@ struct VideosView: View {
         sort: \MediaItem.createdAt,
         order: .reverse
     )
-    private var videos: [MediaItem]
+    private var storedVideos: [MediaItem]
+    private var folders = MediaFolderScope()
+
+    private var canAccess: Bool {
+        authViewModel.isAuthenticated && guestModeManager.hasLibraryAccess && GuestWorkspace.permits(modelContext.container)
+    }
+    private var videos: [MediaItem] { storedVideos.filter(folders.includes) }
 
     // MARK: - State
 
     @EnvironmentObject private var guestModeManager: GuestModeManager
-    @State private var showImportView = false
+    @State private var pendingOperation: GuestDeletion?
+    @State private var importRequest: MediaImportRequest?
+    @State private var exportScope: MediaExportScope?
     @State private var selectedVideo: MediaItem?
     @State private var videoToDelete: MediaItem?
-    @State private var deleteErrorMessage: String?
 
     // MARK: - Body
 
     var body: some View {
         ZStack {
             // 访客模式下始终显示空状态
-            if guestModeManager.isGuestMode || videos.isEmpty {
-                ScrollView { emptyStateView.frame(maxWidth: .infinity).padding(.vertical) }
+            if !canAccess || videos.isEmpty {
+                emptyStateView
             } else {
                 videoListView
             }
         }
+        .mediaFolderNavigation(.video, scope: folders, media: storedVideos, visibleMedia: videos, onScopeChange: {
+            exportScope = nil
+            selectedVideo = nil
+            videoToDelete = nil
+        })
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                // 访客模式下隐藏导入按钮
-                if guestModeManager.isOwnerMode {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if guestModeManager.canShare && !videos.isEmpty && !folders.selecting {
                     Button {
-                        showImportView = true
+                        exportScope = MediaExportScope(videos, type: .video)
+                    } label: {
+                        Label(String(localized: "export.title"), systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("video.batchExport")
+                }
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if guestModeManager.canImport && !folders.selecting {
+                    Button {
+                        importRequest = .init()
                     } label: {
                         Image(systemName: "plus.circle.fill")
                                     .accessibilityLabel(String(localized: "import.title"))
@@ -61,16 +82,19 @@ struct VideosView: View {
                 }
             }
         }
-        .sheet(isPresented: $showImportView) {
-            ImportButtonsView(onImportComplete: { items in
-                print("✅ 导入完成: \(items.count) 个视频")
-            })
+        .sheet(item: $exportScope) { scope in
+            BatchExportView(visibleItemIDs: scope.ids)
+        }
+        .sheet(item: $importRequest) { request in
+            ImportButtonsView(folderID: folders.importFolderID, folderModule: .video,
+                              initialSource: request.source, onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(authViewModel)
         }
         .fullScreenCover(item: $selectedVideo) { video in
             VideoPlayerView(video: video)
         }
+        .guestDeletionConfirmation($pendingOperation)
         .alert(
             String(localized: "video.delete.confirmTitle"),
             isPresented: Binding(
@@ -80,112 +104,35 @@ struct VideosView: View {
             presenting: videoToDelete
         ) { video in
             Button(String(localized: "common.delete"), role: .destructive) {
-                deleteVideo(video)
+                pendingOperation = GuestDeletion(ids: [video.id])
             }
             Button(String(localized: "common.cancel"), role: .cancel) {}
         } message: { _ in
-            Text(String(localized: "video.delete.confirmMessage"))
+            Text(GuestDeletion.message(String(localized: "video.delete.confirmMessage")))
         }
-        .alert(
-            String(localized: "common.error"),
-            isPresented: Binding(
-                get: { deleteErrorMessage != nil },
-                set: { if !$0 { deleteErrorMessage = nil } }
-            )
-        ) {
-            Button(String(localized: "common.ok"), role: .cancel) {}
-        } message: {
-            Text(deleteErrorMessage ?? "")
-        }
-        .task {
-            cleanupInvalidVideos()
-        }
+        .tint(.vaultAccent)
+        .onChange(of: canAccess) { _, active in if !active { resetSession() } }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in resetSession() }
     }
 
-    // MARK: - Cleanup
-
-    /// 清理失效的视频记录
-    private func cleanupInvalidVideos() {
-        let storage = FileStorageService.shared
-        var removedCount = 0
-
-        for video in videos {
-            if !storage.fileExists(path: video.encryptedPath) {
-                modelContext.delete(video)
-                removedCount += 1
-            }
-        }
-
-        if removedCount > 0 {
-            do {
-                try modelContext.save()
-                print("🗑️ 已清理 \(removedCount) 条失效的视频记录")
-            } catch {
-                print("❌ 清理失效记录失败: \(error)")
-            }
-        }
+    private func resetSession() {
+        importRequest = nil
+        exportScope = nil
+        selectedVideo = nil
+        videoToDelete = nil
     }
 
     // MARK: - Empty State
 
     private var emptyStateView: some View {
-        VStack(spacing: 24) {
-            // 渐变图标
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [.pink.opacity(0.2), .orange.opacity(0.2)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 140, height: 140)
-
-                Image(systemName: "play.rectangle.fill")
-                .accessibilityHidden(true)
-                    .font(.system(size: 60))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.pink, .orange],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+        let action = canAccess ? folders.emptyAction(hasOtherItems: !storedVideos.isEmpty) : nil
+        return VaultEmptyState(icon: action != nil ? "folder" : "play.rectangle",
+                        title: action?.title ?? String(localized: "videos.empty.title"),
+                        hint: guestModeManager.canImport ? String(localized: "library.emptyHint") : nil) {
+            action
+            if guestModeManager.canImport && !folders.selecting {
+                MediaImportChoices(includePhotos: true, request: $importRequest)
             }
-
-            VStack(spacing: 8) {
-                Text(String(localized: "videos.empty.title"))
-                    .font(.title2)
-                    .fontWeight(.bold)
-
-                Text(String(localized: "videos.empty.subtitle"))
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-
-            Button {
-                showImportView = true
-            } label: {
-                Label(
-                    String(localized: "videos.startImport"),
-                    systemImage: "plus.rectangle.on.rectangle"
-                )
-                .font(.headline)
-                .foregroundColor(.white)
-                .padding(.horizontal, 32)
-                .padding(.vertical, 16)
-                .background(
-                    LinearGradient(
-                        colors: [.pink, .orange],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .cornerRadius(16)
-                .shadow(color: .pink.opacity(0.3), radius: 10, x: 0, y: 5)
-            }
-            .padding(.top, 8)
         }
     }
 
@@ -195,56 +142,39 @@ struct VideosView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16)], spacing: 16) {
                 ForEach(videos) { video in
-                    Button { selectedVideo = video } label: {
-                        VideoCardView(video: video)
-                    }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(video.type.displayName)
-                        .accessibilityValue(video.fileName)
-                        .contextMenu {
-                            Button(role: .destructive) {
-                                videoToDelete = video
-                            } label: {
-                                Label(String(localized: "common.delete"), systemImage: "trash")
-                            }
+                    if folders.selecting {
+                        folders.selectable(video.id) { VideoCardView(video: video) }
+                            .accessibilityLabel(video.fileName)
+                    } else {
+                        Button { selectedVideo = video } label: {
+                            VideoCardView(video: video)
                         }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(video.type.displayName)
+                            .accessibilityValue(video.fileName)
+                            .contextMenu {
+                                folders.moveAction(for: video)
+                                folders.assignAction(for: [video.id])
+                                Button(role: .destructive) {
+                                    videoToDelete = video
+                                } label: {
+                                    Label(String(localized: "common.delete"), systemImage: "trash")
+                                }
+                            }
+                    }
                 }
             }
             .padding()
         }
     }
 
-    // MARK: - Methods
-
-    private func deleteVideo(_ video: MediaItem) {
-        let encryptedPath = video.encryptedPath
-
-        // 先提交数据库删除，成功后再删文件，
-        // 避免 save 失败时留下指向已删除文件的记录
-        modelContext.delete(video)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            deleteErrorMessage = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            return
-        }
-
-        do {
-            try FileStorageService.shared.deleteFile(path: encryptedPath)
-        } catch {
-            // 记录已删除，文件删除失败只会残留无引用的加密文件
-            print("⚠️ 加密文件删除失败: \(error)")
-        }
-    }
 }
 
 // MARK: - Video Card View
 
 struct VideoCardView: View {
     let video: MediaItem
+    @EnvironmentObject private var auth: AuthenticationViewModel
     @State private var thumbnailImage: UIImage?
 
     var body: some View {
@@ -318,14 +248,16 @@ struct VideoCardView: View {
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
         .task(id: video.id) {
-            guard let thumbnailData = video.thumbnailData else { return }
-            let image = await ThumbnailImageLoader.shared.image(
-                for: video.id.uuidString,
-                data: thumbnailData
+            let generation = auth.presentationGeneration
+            guard let thumbnailData = video.thumbnailData, let key = auth.sessionPassword,
+                  auth.canPresentSensitiveResult(generation) else { return }
+            let image = await ThumbnailImageLoader.shared.storedImage(
+                for: video.id, data: thumbnailData, password: key
             )
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, auth.canPresentSensitiveResult(generation) else { return }
             thumbnailImage = image
         }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in thumbnailImage = nil }
     }
 
     private func formatFileSize(_ bytes: Int64) -> String {
@@ -344,7 +276,5 @@ struct VideoCardView: View {
 // MARK: - Preview
 
 #Preview {
-    VideosView()
-        .modelContainer(for: MediaItem.self, inMemory: true)
-        .environmentObject(AuthenticationViewModel())
+    VideosView().vaultPreviewEnvironment()
 }

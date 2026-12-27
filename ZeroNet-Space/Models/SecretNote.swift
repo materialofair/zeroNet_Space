@@ -18,6 +18,8 @@ final class SecretNote {
     /// 笔记唯一标识符
     var id: UUID
 
+    var folderID: UUID?
+
     /// 笔记标题
     var title: String
 

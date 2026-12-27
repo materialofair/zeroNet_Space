@@ -9,10 +9,12 @@ nonisolated struct DiaryDocument: Codable, Equatable, Sendable {
     var entryDate = Date()
     var updatedAt: Date
     var baseModifiedAt: Date?
+    // Retain the chosen destination across recovery before the first database save.
+    var initialFolderID: UUID?
     var recoveryID = UUID()
 
     private enum CodingKeys: String, CodingKey {
-        case version, id, title, runs, entryDate, updatedAt, baseModifiedAt, recoveryID
+        case version, id, title, runs, entryDate, updatedAt, baseModifiedAt, initialFolderID, recoveryID
     }
     init(id: UUID, title: String, runs: [Run], entryDate: Date = Date(), updatedAt: Date,
          baseModifiedAt: Date? = nil, recoveryID: UUID = UUID()) {
@@ -28,6 +30,7 @@ nonisolated struct DiaryDocument: Codable, Equatable, Sendable {
         updatedAt = try values.decode(Date.self, forKey: .updatedAt)
         entryDate = try values.decodeIfPresent(Date.self, forKey: .entryDate) ?? updatedAt
         baseModifiedAt = try values.decodeIfPresent(Date.self, forKey: .baseModifiedAt)
+        initialFolderID = try values.decodeIfPresent(UUID.self, forKey: .initialFolderID)
         recoveryID = try values.decodeIfPresent(UUID.self, forKey: .recoveryID) ?? id
     }
 

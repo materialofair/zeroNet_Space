@@ -9,7 +9,7 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     @Published private(set) var hasRecording = false
     @Published private(set) var isRecording = false
     @Published private(set) var canResume = false
-    @Published private(set) var isRequestingPermission = false
+    @Published private(set) var isPreparingRecording = false
     @Published private(set) var elapsed: Double = 0
     @Published private(set) var levels = Array(repeating: Float(0), count: 40)
     @Published private(set) var playingID: UUID?
@@ -26,9 +26,13 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     private var operation: Task<Void, Never>?
     private var generation = UUID()
     private let directory: URL
+    private let session: MediaAudioSession
+    private let owner = UUID()
 
-    init(directory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("AudioMemos", isDirectory: true)) {
+    init(directory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("AudioMemos", isDirectory: true),
+         session: MediaAudioSession? = nil) {
         self.directory = directory
+        self.session = session ?? .shared
         super.init()
         // The application has one audio controller. Remove plaintext left by a terminated run.
         do {
@@ -41,15 +45,15 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     }
 
     func startRecording() {
-        guard !hasRecording, !isRequestingPermission else { return }
+        guard !hasRecording, !isPreparingRecording else { return }
         stopPlayback()
-        isRequestingPermission = true
+        isPreparingRecording = true
         let token = generation
         operation = Task {
             let granted = await AVAudioApplication.requestRecordPermission()
             guard !Task.isCancelled, token == generation else { return }
-            isRequestingPermission = false
             guard granted else {
+                isPreparingRecording = false
                 errorMessage = String(localized: "audio.error.permission")
                 return
             }
@@ -59,9 +63,9 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
                     attributes: [.protectionKey: FileProtectionType.completeUnlessOpen])
                 let url = directory.appendingPathComponent(UUID().uuidString + ".m4a")
                 recordingURL = url
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.record, mode: .default, options: [.allowBluetooth])
-                try session.setActive(true)
+                try await session.beginAudio(owner, recording: true)
+                guard !Task.isCancelled, token == generation else { return }
+                isPreparingRecording = false
                 let recorder = try AVAudioRecorder(url: url, settings: [
                     AVFormatIDKey: kAudioFormatMPEG4AAC,
                     AVSampleRateKey: 44_100,
@@ -81,6 +85,7 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
                 isRecording = true
                 canResume = true
             } catch {
+                guard !Task.isCancelled, token == generation else { return }
                 discardRecording()
                 errorMessage = String(localized: "audio.error.recording")
             }
@@ -88,22 +93,39 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     }
 
     func toggleRecording() {
-        guard let recorder else { return }
+        guard let recorder, !isPreparingRecording else { return }
         if isRecording {
             recorder.pause()
             isRecording = false
         } else {
-            do {
-                try AVAudioSession.sharedInstance().setActive(true)
-                guard recorder.record() else { throw ImportError.saveFailed }
-                isRecording = true
-            } catch {
-                errorMessage = String(localized: "audio.error.recording")
+            isPreparingRecording = true
+            operation = Task {
+                do {
+                    try await session.beginAudio(owner, recording: true)
+                    guard !Task.isCancelled, self.recorder === recorder else { return }
+                    guard recorder.record() else { throw ImportError.saveFailed }
+                    isRecording = true
+                } catch {
+                    guard !Task.isCancelled, self.recorder === recorder else { return }
+                    errorMessage = String(localized: "audio.error.recording")
+                }
+                isPreparingRecording = false
             }
         }
     }
 
     func pauseForInterruption() {
+        if isLoading { stopPlayback() }
+        // A system permission dialog can itself make the scene inactive.
+        // Only cancel after permission was granted and preparation started.
+        if isPreparingRecording && recordingURL != nil {
+            if hasRecording {
+                operation?.cancel()
+                isPreparingRecording = false
+            } else {
+                discardRecording()
+            }
+        }
         if isRecording {
             recorder?.pause()
             isRecording = false
@@ -113,6 +135,10 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     }
 
     func finishRecording() -> URL? {
+        guard hasRecording else { return nil }
+        operation?.cancel()
+        operation = nil
+        isPreparingRecording = false
         if let recorder {
             elapsed = recorder.currentTime
             self.recorder = nil
@@ -120,14 +146,16 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
         }
         isRecording = false
         canResume = false
-        deactivateSession()
+        session.endAudio(owner)
         return recordingURL
     }
 
     func discardRecording() {
+        guard hasRecording || recorder != nil || recordingURL != nil || isPreparingRecording else { return }
         generation = UUID()
         operation?.cancel()
-        isRequestingPermission = false
+        operation = nil
+        isPreparingRecording = false
         recorder?.stop()
         recorder = nil
         if let url = recordingURL { removeTemporaryFile(url) }
@@ -137,25 +165,34 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
         canResume = false
         elapsed = 0
         levels = Array(repeating: 0, count: 40)
-        deactivateSession()
+        session.endAudio(owner)
     }
 
     func togglePlayback(item: MediaItem, password: String) {
-        guard !hasRecording, !isRequestingPermission else { return }
+        guard !hasRecording, !isPreparingRecording else { return }
         guard playingID != item.id || !isLoading else { return }
         if playingID == item.id, let player {
             if player.isPlaying {
                 player.pause()
+                isPlaying = false
             } else {
-                if player.currentTime >= player.duration { player.currentTime = 0 }
-                do {
-                    try AVAudioSession.sharedInstance().setActive(true)
-                    guard player.play() else { throw ImportError.loadFailed }
-                } catch {
-                    errorMessage = String(localized: "audio.error.playback")
+                isLoading = true
+                operation = Task {
+                    do {
+                        try await session.beginAudio(owner, recording: false)
+                        guard !Task.isCancelled, self.player === player else { return }
+                        if player.currentTime >= player.duration { player.currentTime = 0 }
+                        guard player.play() else { throw ImportError.loadFailed }
+                        isPlaying = true
+                    } catch {
+                        guard !Task.isCancelled, self.player === player else { return }
+                        stopPlayback()
+                        errorMessage = String(localized: "audio.error.playback")
+                        return
+                    }
+                    isLoading = false
                 }
             }
-            isPlaying = player.isPlaying
             return
         }
         stopPlayback()
@@ -173,10 +210,10 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
                     return
                 }
                 playbackURL = url
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.playback, mode: .default)
-                try session.setActive(true)
-                let player = try AVAudioPlayer(contentsOf: url)
+                try await session.beginAudio(owner, recording: false)
+                guard !Task.isCancelled, token == generation else { return }
+                let player = try await session.preparedPlayer(at: url, for: owner)
+                guard !Task.isCancelled, token == generation else { return }
                 self.player = player
                 guard player.play() else { throw ImportError.loadFailed }
                 playbackDuration = player.duration
@@ -211,10 +248,12 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
     }
 
     func stopPlayback() {
+        // Folder changes and selection can both request a stop. A second, idle
+        // stop must not redraw every row or deactivate another player's session.
+        guard playingID != nil || player != nil || playbackURL != nil else { return }
         generation = UUID()
         operation?.cancel()
         operation = nil
-        isRequestingPermission = false
         player?.stop()
         player = nil
         if let url = playbackURL { removeTemporaryFile(url) }
@@ -224,7 +263,7 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
         isLoading = false
         playbackTime = 0
         playbackDuration = 0
-        if !hasRecording { deactivateSession() }
+        session.endAudio(owner)
     }
 
     func cleanup() {
@@ -240,11 +279,6 @@ final class AudioSessionController: NSObject, ObservableObject, AVAudioRecorderD
         } catch {
             errorMessage = String(localized: "audio.error.cleanup")
         }
-    }
-
-    private func deactivateSession() {
-        // Failure to relinquish the audio session does not affect persisted content.
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {

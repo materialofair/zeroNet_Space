@@ -137,11 +137,9 @@ nonisolated class EncryptionService: @unchecked Sendable {
             encryptedData.append(tag)
             encryptedData.append(ciphertext)
 
-            print("🔐 数据加密成功：\(data.count) bytes → \(encryptedData.count) bytes")
             return encryptedData
 
         } catch {
-            print("❌ 加密失败: \(error.localizedDescription)")
             throw EncryptionError.encryptionFailed(underlying: error)
         }
     }
@@ -184,15 +182,12 @@ nonisolated class EncryptionService: @unchecked Sendable {
 
             let decryptedData = try AES.GCM.open(sealedBox, using: key)
 
-            print("🔓 数据解密成功：\(encryptedData.count) bytes → \(decryptedData.count) bytes")
             return decryptedData
 
         } catch CryptoKitError.authenticationFailure {
             // 认证失败 - 密码错误或数据被篡改
-            print("❌ 解密失败：认证失败（密码错误或数据被篡改）")
             throw EncryptionError.dataCorrupted
         } catch {
-            print("❌ 解密失败: \(error.localizedDescription)")
             throw EncryptionError.decryptionFailed(underlying: error)
         }
     }
@@ -282,69 +277,79 @@ nonisolated class EncryptionService: @unchecked Sendable {
         inputURL: URL,
         to outputURL: URL,
         password: String,
-        preferredChunkSize: Int? = nil
+        preferredChunkSize: Int? = nil,
+        expectedBytes: Int? = nil
     ) throws {
         guard !password.isEmpty else {
             throw EncryptionError.invalidPassword
         }
 
-        let chunkSize = max(256 * 1024, preferredChunkSize ?? self.chunkSize)
+        try Task.checkCancellation()
+        let chunkSize = min(64 * 1024 * 1024, max(256 * 1024, preferredChunkSize ?? self.chunkSize))
+        let reader = try FileHandle(forReadingFrom: inputURL)
+        defer { try? reader.close() }
+        let expectedSize = try reader.seekToEnd()
+        try reader.seek(toOffset: 0)
+        guard expectedSize > 0 else { throw EncryptionError.invalidData }
+        if let expectedBytes, expectedBytes != expectedSize { throw EncryptionError.invalidData }
+        try writeChunks(to: outputURL, password: password, size: Int64(expectedSize), chunkSize: chunkSize) { emit in
+            while let chunk = try reader.read(upToCount: chunkSize), !chunk.isEmpty {
+                try emit(chunk)
+            }
+        }
+    }
+
+    /// Transcode both vault formats directly into a new envelope. Never stage a cleartext original.
+    func copyEncrypted(_ input: URL, to output: URL, from source: String, using destination: String,
+                       size: Int64) throws {
+        guard !source.isEmpty, !destination.isEmpty, size > 0 else { throw EncryptionError.invalidData }
+        try writeChunks(to: output, password: destination, size: size, chunkSize: chunkSize) { emit in
+            try decryptBlocks(input, password: source, limit: Int(size), isCancelled: { Task.isCancelled }) { data in
+                var start = data.startIndex
+                while start < data.endIndex {
+                    let end = min(start + chunkSize, data.endIndex)
+                    try emit(data[start..<end])
+                    start = end
+                }
+            }
+        }
+    }
+
+    /// Import already authenticated chunks without creating a plaintext file.
+    func storeOriginal(to output: URL, password: String, size: Int64,
+                       produce: ((_ emit: (Data) throws -> Void) throws -> Void)) throws {
+        guard !password.isEmpty, size > 0 else { throw EncryptionError.invalidData }
+        try writeChunks(to: output, password: password, size: size, chunkSize: chunkSize, produce: produce)
+    }
+
+    private func writeChunks(to output: URL, password: String, size: Int64, chunkSize: Int,
+                             produce: ((_ emit: (Data) throws -> Void) throws -> Void)) throws {
         let salt = generateSalt()
         let key = try deriveKey(from: password, salt: salt)
-
-        if FileManager.default.fileExists(atPath: outputURL.path) {
-            try FileManager.default.removeItem(at: outputURL)
-        }
-        FileManager.default.createFile(atPath: outputURL.path, contents: nil)
-
-        let reader = try FileHandle(forReadingFrom: inputURL)
-        let writer = try FileHandle(forWritingTo: outputURL)
-
-        // 写入头部
-        var header = Data()
-        header.append(chunkMagic)
-        header.append(chunkVersion)
-        header.append(0)  // 保留字段
-        let chunkIndicator = UInt16(min(UInt32(chunkSize / 1024), UInt32(UInt16.max)))
-        header.append(chunkIndicator.bigEndianData)
-        header.append(salt)
-        writer.write(header)
-
-        defer {
-            try? reader.close()
-            try? writer.close()
-        }
-
-        while true {
-            let shouldBreak = try autoreleasepool { () -> Bool in
-                let chunk = reader.readData(ofLength: chunkSize)
-                if chunk.isEmpty {
-                    writer.write(UInt32(0).bigEndianData)
-                    return true
-                }
-
-                do {
+        try writeProtectedFile(to: output) { writer in
+            var header = chunkMagic
+            header.append(chunkVersion)
+            header.append(0)
+            header.append(UInt16(clamping: chunkSize / 1024).bigEndianData)
+            header.append(salt)
+            try writer.write(contentsOf: header)
+            var total: Int64 = 0
+            try produce { chunk in
+                try Task.checkCancellation()
+                guard !chunk.isEmpty, chunk.count <= chunkSize, Int64(chunk.count) <= size - total
+                else { throw EncryptionError.invalidData }
+                total += Int64(chunk.count)
+                try autoreleasepool {
                     let iv = generateIV()
-                    let sealed = try AES.GCM.seal(
-                        chunk,
-                        using: key,
-                        nonce: AES.GCM.Nonce(data: iv)
-                    )
-
-                    writer.write(UInt32(sealed.ciphertext.count).bigEndianData)
-                    writer.write(iv)
-                    writer.write(sealed.tag)
-                    writer.write(sealed.ciphertext)
-                    return false
-                } catch {
-                    print("❌ 流式加密失败: \(error)")
-                    throw EncryptionError.encryptionFailed(underlying: error)
+                    let sealed = try AES.GCM.seal(chunk, using: key, nonce: AES.GCM.Nonce(data: iv))
+                    try writer.write(contentsOf: UInt32(sealed.ciphertext.count).bigEndianData)
+                    try writer.write(contentsOf: iv)
+                    try writer.write(contentsOf: sealed.tag)
+                    try writer.write(contentsOf: sealed.ciphertext)
                 }
             }
-            
-            if shouldBreak {
-                break
-            }
+            guard total == size else { throw EncryptionError.invalidData }
+            try writer.write(contentsOf: UInt32(0).bigEndianData)
         }
     }
 
@@ -352,76 +357,124 @@ nonisolated class EncryptionService: @unchecked Sendable {
     func decryptFile(
         inputURL: URL,
         to outputURL: URL,
-        password: String
+        password: String,
+        isCancelled: () -> Bool = { false }
     ) throws {
-        guard !password.isEmpty else {
-            throw EncryptionError.invalidPassword
+        try writeProtectedFile(to: outputURL) { writer in
+            try decryptBlocks(inputURL, password: password, limit: Int.max - 44, isCancelled: isCancelled) {
+                try writer.write(contentsOf: $0)
+            }
         }
+    }
 
+    /// Indexing never creates a plaintext PDF or image in the filesystem.
+    func readForSearch(_ url: URL, password: String, limit: Int) throws -> Data {
+        guard limit > 0, limit <= maxFileSize else { throw EncryptionError.invalidData }
+        var bytes = Data()
+        try decryptBlocks(url, password: password, limit: limit, isCancelled: { Task.isCancelled }) {
+            bytes.append($0)
+        }
+        return bytes
+    }
+
+    /// Bounded, authenticated reads for local verification, backups and duplicate checks.
+    /// Enforce the original byte count even for a valid shorter stream.
+    func readOriginal(_ url: URL, password: String, size: Int64, consume: (Data) throws -> Void) throws {
+        guard size > 0, size <= Int64(Int.max - 44),
+              try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
+        else { throw EncryptionError.invalidData }
+        var total: Int64 = 0
+        try decryptBlocks(url, password: password, limit: Int(size), isCancelled: { Task.isCancelled }) { data in
+            total += Int64(data.count)
+            try consume(data)
+        }
+        guard total == size else { throw EncryptionError.invalidData }
+    }
+
+    private func decryptBlocks(_ inputURL: URL, password: String, limit: Int,
+                               isCancelled: () -> Bool, consume: (Data) throws -> Void) throws {
+        guard !password.isEmpty else { throw EncryptionError.invalidPassword }
         let reader = try FileHandle(forReadingFrom: inputURL)
         defer { try? reader.close() }
 
-        let magic = reader.readData(ofLength: chunkMagic.count)
+        func readExactly(_ count: Int) throws -> Data {
+            guard let data = try reader.read(upToCount: count), data.count == count else {
+                throw EncryptionError.invalidData
+            }
+            return data
+        }
+
+        let magic = try readExactly(chunkMagic.count)
         guard magic == chunkMagic else {
-            try reader.seek(toOffset: 0)
-            let encryptedData = try Data(contentsOf: inputURL)
+            if isCancelled() { throw CancellationError() }
+            let size = try reader.seekToEnd()
+            guard size <= UInt64(maxFileSize), size <= UInt64(limit) + 44 else { throw FileStorageError.fileTooLarge }
+            let encryptedData = try Data(contentsOf: inputURL, options: .mappedIfSafe)
             let decrypted = try decrypt(encryptedData: encryptedData, password: password)
-            try decrypted.write(to: outputURL)
+            if isCancelled() { throw CancellationError() }
+            try consume(decrypted)
             return
         }
 
-        let versionData = reader.readData(ofLength: 1)
-        guard versionData.first == chunkVersion else {
+        guard try readExactly(1).first == chunkVersion, try readExactly(1).first == 0 else {
             throw EncryptionError.invalidData
         }
-
-        _ = reader.readData(ofLength: 1)  // reserved
-        _ = reader.readData(ofLength: 2)  // chunk indicator
-        let salt = reader.readData(ofLength: saltLength)
-
+        // The v1 header stores the chunk size in whole KiB, saturating at UInt16.max.
+        let indicator = UInt16(bigEndianData: try readExactly(2))
+        guard indicator > 0 else { throw EncryptionError.invalidData }
+        let maximumLength = indicator == UInt16.max ? 64 * 1024 * 1024 : (Int(indicator) + 1) * 1024 - 1
+        let salt = try readExactly(saltLength)
         let key = try deriveKey(from: password, salt: salt)
-
-        if FileManager.default.fileExists(atPath: outputURL.path) {
-            try FileManager.default.removeItem(at: outputURL)
-        }
-        FileManager.default.createFile(atPath: outputURL.path, contents: nil)
-        let writer = try FileHandle(forWritingTo: outputURL)
-        defer { try? writer.close() }
-
+        var remaining = limit
+        var authenticated = false
         while true {
-            let shouldBreak = try autoreleasepool { () -> Bool in
-                let lengthData = reader.readData(ofLength: 4)
-                if lengthData.count < 4 {
-                    return true
+            if isCancelled() { throw CancellationError() }
+            let length = Int(UInt32(bigEndianData: try readExactly(4)))
+            if length == 0 {
+                // EOF is not a terminator. Reject missing, premature or duplicate markers.
+                guard authenticated, try reader.read(upToCount: 1)?.isEmpty != false else {
+                    throw EncryptionError.invalidData
                 }
-                let length = UInt32(bigEndianData: lengthData)
-                if length == 0 {
-                    return true
-                }
-
-                let iv = reader.readData(ofLength: ivLength)
-                let tag = reader.readData(ofLength: tagLength)
-                let ciphertext = reader.readData(ofLength: Int(length))
-
-                do {
-                    let sealed = try AES.GCM.SealedBox(
-                        nonce: AES.GCM.Nonce(data: iv),
-                        ciphertext: ciphertext,
-                        tag: tag
-                    )
-
-                    let plaintext = try AES.GCM.open(sealed, using: key)
-                    writer.write(plaintext)
-                    return false
-                } catch {
-                    print("❌ 流式解密失败: \(error)")
-                    throw EncryptionError.decryptionFailed(underlying: error)
-                }
-            }
-
-            if shouldBreak {
                 break
             }
+            guard length <= maximumLength, length <= remaining else { throw EncryptionError.invalidData }
+            remaining -= length
+            try autoreleasepool {
+                let iv = try readExactly(ivLength)
+                let tag = try readExactly(tagLength)
+                let ciphertext = try readExactly(length)
+                let plaintext: Data
+                do {
+                    let sealed = try AES.GCM.SealedBox(
+                        nonce: AES.GCM.Nonce(data: iv), ciphertext: ciphertext, tag: tag)
+                    plaintext = try AES.GCM.open(sealed, using: key)
+                } catch {
+                    throw EncryptionError.decryptionFailed(underlying: error)
+                }
+                try consume(plaintext)
+                authenticated = true
+            }
+        }
+    }
+
+    /// Publish only a complete result. Existing sources and partial output are never substituted.
+    private func writeProtectedFile(to url: URL, write: (FileHandle) throws -> Void) throws {
+        let files = FileManager.default
+        let staging = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        guard files.createFile(atPath: staging.path, contents: nil,
+                               attributes: [.protectionKey: FileProtectionType.complete]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        defer { try? files.removeItem(at: staging) }
+        let writer = try FileHandle(forWritingTo: staging)
+        do {
+            try write(writer)
+            try writer.close()
+            try Task.checkCancellation()
+            try files.moveItem(at: staging, to: url)
+        } catch {
+            try? writer.close()
+            throw error
         }
     }
 
@@ -467,7 +520,7 @@ nonisolated class EncryptionService: @unchecked Sendable {
     ///   - salt: 盐值
     /// - Returns: 256位对称密钥
     /// - Throws: EncryptionError
-    private func deriveKey(from password: String, salt: Data) throws -> SymmetricKey {
+    func deriveKey(from password: String, salt: Data) throws -> SymmetricKey {
         guard let passwordData = password.data(using: .utf8) else {
             throw EncryptionError.invalidPassword
         }
@@ -482,6 +535,15 @@ nonisolated class EncryptionService: @unchecked Sendable {
         )
 
         return SymmetricKey(data: derivedKey)
+    }
+
+    /// Portable backups have their own versioned KDF, independent of local v1 envelopes.
+    func backupKey(password: String, salt: Data) throws -> SymmetricKey {
+        guard !password.isEmpty, password.utf8.count <= 1024, salt.count == 16 else {
+            throw EncryptionError.invalidPassword
+        }
+        let bytes = try deriveKeyPBKDF2(password: Data(password.utf8), salt: salt, iterations: 600_000, keyLength: 32)
+        return SymmetricKey(data: bytes)
     }
 
     /// PBKDF2密钥派生

@@ -3,6 +3,7 @@ import SwiftUI
 struct DiaryFormattingBar: View {
     @ObservedObject var text: DiaryTextController
     let status: String
+    let applyHistory: (DiaryEditorModel.HistoryAction) -> Void
     let addPhotos: () -> Void
     let importing: Bool
     @State private var expanded = false
@@ -32,18 +33,20 @@ struct DiaryFormattingBar: View {
                 Divider()
             }
             HStack(spacing: 8) {
-                Button(action: addPhotos) { Image(systemName: "photo.badge.plus").frame(minWidth: 44, minHeight: 44) }
-                    .accessibilityLabel(String(localized: "diary.addPhotos")).accessibilityIdentifier("diary.addPhotos")
+                if GuestModeManager.shared.canImport {
+                    Button(action: addPhotos) { Image(systemName: "photo.badge.plus").frame(minWidth: 44, minHeight: 44) }
+                        .accessibilityLabel(String(localized: "diary.addPhotos")).accessibilityIdentifier("diary.addPhotos")
+                }
                 Button { text.focusBody(); text.refreshSelection(); expanded.toggle() } label: {
                     Text("Aa").font(.headline).frame(minWidth: 44, minHeight: 44)
                         .background(expanded ? Color.accentColor.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 10))
                 }.accessibilityLabel(String(localized: "diary.format.title"))
                     .accessibilityValue(String(localized: expanded ? "diary.format.expanded" : "diary.format.collapsed"))
                     .accessibilityIdentifier("diary.format")
-                Button { text.view?.undoManager?.undo(); text.changed?(); text.refreshSelection() } label: {
+                Button { applyHistory(.undo) } label: {
                     Image(systemName: "arrow.uturn.backward").frame(minWidth: 44, minHeight: 44)
                 }.accessibilityLabel(String(localized: "diary.undo")).accessibilityIdentifier("diary.undo")
-                Button { text.view?.undoManager?.redo(); text.changed?(); text.refreshSelection() } label: {
+                Button { applyHistory(.redo) } label: {
                     Image(systemName: "arrow.uturn.forward").frame(minWidth: 44, minHeight: 44)
                 }.accessibilityLabel(String(localized: "diary.format.redo")).accessibilityIdentifier("diary.redo")
                 Spacer(minLength: 0)

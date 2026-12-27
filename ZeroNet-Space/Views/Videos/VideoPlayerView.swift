@@ -17,9 +17,11 @@ struct VideoPlayerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var authViewModel: AuthenticationViewModel
+    @ObservedObject private var guest = GuestModeManager.shared
+    @State private var pendingOperation: GuestDeletion?
     @State private var player: AVPlayer?
+    @State private var audioSessionID = UUID()
     @State private var showControls = true
     @State private var isPlaying = false
     @State private var currentTime: Double = 0
@@ -39,8 +41,6 @@ struct VideoPlayerView: View {
     @State private var showShareSheet = false
     @State private var shareError: String?
     @State private var showShareAlert = false
-    @State private var showDeleteErrorAlert = false
-    @State private var deleteErrorMessage: String?
     @State private var volume: Float = 1.0
     @State private var isBuffering = false
     @State private var wasPlayingBeforeInterruption = false
@@ -170,19 +170,20 @@ struct VideoPlayerView: View {
             .animation(.easeInOut(duration: 0.2), value: showControls)
         }
         .statusBar(hidden: !showControls)
+        .guestDeletionConfirmation($pendingOperation)
         .confirmationDialog(
             String(localized: "video.delete.confirmTitle"),
             isPresented: $showDeleteConfirmation
         ) {
             Button(String(localized: "common.delete"), role: .destructive) {
-                deleteVideo()
+                pendingOperation = GuestDeletion(ids: [video.id], didRemove: closeDeletedVideo)
             }
         } message: {
-            Text(String(localized: "video.delete.confirmMessage"))
+            Text(GuestDeletion.message(String(localized: "video.delete.confirmMessage")))
         }
         .onAppear {
             // 激活音频会话，保证静音开关打开时视频仍有声音
-            AVAudioSession.activateForVideoPlayback()
+            MediaAudioSession.shared.beginVideo(audioSessionID)
             setupPlayer()
             registerInterruptionObserver()
         }
@@ -194,8 +195,10 @@ struct VideoPlayerView: View {
                 timeObserver = nil
             }
             player?.pause()
+            player?.replaceCurrentItem(with: nil)
+            player = nil
             cleanupTempFile()
-            AVAudioSession.deactivateAfterVideoPlayback()
+            MediaAudioSession.shared.endVideo(audioSessionID)
             UIApplication.shared.isIdleTimerDisabled = false
             controlsHideTask?.cancel()
             feedbackTask?.cancel()
@@ -238,17 +241,12 @@ struct VideoPlayerView: View {
                 exportedURLs.removeAll()
             }
         ) {
-            ShareSheet(items: exportedURLs)
+            if guest.canShare { ShareSheet(items: exportedURLs) }
         }
         .alert(String(localized: "export.failed"), isPresented: $showShareAlert) {
             Button(String(localized: "common.ok"), role: .cancel) {}
         } message: {
             Text(shareError ?? String(localized: "common.unknownError"))
-        }
-        .alert(String(localized: "common.error"), isPresented: $showDeleteErrorAlert) {
-            Button(String(localized: "common.ok"), role: .cancel) {}
-        } message: {
-            Text(deleteErrorMessage ?? String(localized: "common.unknownError"))
         }
         .loadingOverlay(
             isShowing: isDecrypting || isSharing,
@@ -285,10 +283,12 @@ struct VideoPlayerView: View {
 
             // 更多按钮
             Menu {
-                Button {
-                    shareVideo()
-                } label: {
-                    Label(String(localized: "video.share"), systemImage: "square.and.arrow.up")
+                if guest.canShare {
+                    Button {
+                        shareVideo()
+                    } label: {
+                        Label(String(localized: "video.share"), systemImage: "square.and.arrow.up")
+                    }
                 }
 
                 Button(role: .destructive) {
@@ -330,9 +330,10 @@ struct VideoPlayerView: View {
         // 异步解密并创建播放器（持有 Task 引用，视图消失时可取消）
         loadTask?.cancel()
         let generation = authViewModel.presentationGeneration
-        loadTask = Task {
+        let storageService = FileStorageService.shared
+        loadTask = Task { @MainActor in
             do {
-                let storageService = FileStorageService.shared
+                guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
                 let tempURL = try await storageService.createDecryptedTempFileAsync(
                     path: video.encryptedPath,
                     password: password,
@@ -345,66 +346,61 @@ struct VideoPlayerView: View {
                     return
                 }
 
-                // 创建播放器（不立即播放，等视图出现后再播放）
-                await MainActor.run {
-                    self.tempVideoURL = tempURL
-                    let playerItem = AVPlayerItem(url: tempURL)
-                    let avPlayer = AVPlayer(playerItem: playerItem)
+                let asset = AVURLAsset(url: tempURL)
+                self.tempVideoURL = tempURL
+                let playerItem = AVPlayerItem(asset: asset)
+                let avPlayer = AVPlayer(playerItem: playerItem)
+                if !guest.canShare { avPlayer.allowsExternalPlayback = false }
 
-                    self.player = avPlayer
-                    self.isPlaying = false
+                self.player = avPlayer
+                self.isPlaying = false
 
-                    // 播放结束后回到开头并显示重播状态
-                    self.endObserver = NotificationCenter.default.addObserver(
-                        forName: .AVPlayerItemDidPlayToEndTime,
-                        object: playerItem,
-                        queue: .main
-                    ) { _ in
+                // 播放结束后回到开头并显示重播状态
+                self.endObserver = NotificationCenter.default.addObserver(
+                    forName: .AVPlayerItemDidPlayToEndTime,
+                    object: playerItem,
+                    queue: .main
+                ) { [weak avPlayer] _ in
+                    guard let finished = avPlayer else { return }
+                    Task { @MainActor in
+                        guard self.player === finished else { return }
                         self.isPlaying = false
                         self.currentTime = 0
-                        self.player?.seek(to: .zero)
+                        finished.seek(to: .zero)
                     }
-
-                    // 监听缓冲状态，卡顿时显示加载提示
-                    self.statusObservation = avPlayer.observe(
-                        \.timeControlStatus, options: [.initial, .new]
-                    ) { observedPlayer, _ in
-                        let waiting = observedPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate
-                        DispatchQueue.main.async {
-                            self.isBuffering = waiting
-                        }
-                    }
-
-                    // 同步总时长（优先使用播放器的时长，退回到元数据）
-                    let assetDuration = playerItem.asset.duration
-                    let totalSeconds = CMTimeGetSeconds(assetDuration)
-                    if totalSeconds.isFinite && totalSeconds > 0 {
-                        self.duration = totalSeconds
-                    } else if let metaDuration = video.duration {
-                        self.duration = metaDuration
-                    }
-
-                    // 添加周期性时间观察者，更新当前播放时间
-                    addTimeObserver(to: avPlayer)
                 }
 
-                await MainActor.run {
-                    isDecrypting = false
+                // 监听缓冲状态，卡顿时显示加载提示
+                self.statusObservation = avPlayer.observe(
+                    \.timeControlStatus, options: [.initial, .new]
+                ) { observedPlayer, _ in
+                    let waiting = observedPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate
+                    DispatchQueue.main.async {
+                        self.isBuffering = waiting
+                    }
                 }
 
+                self.duration = video.duration ?? 0
+                addTimeObserver(to: avPlayer)
+                isDecrypting = false
+
+                // 先显示播放器。切换文件夹或锁定后，旧视频的时长不能覆盖新界面。
+                guard let seconds = try? await asset.load(.duration).seconds,
+                      seconds.isFinite, seconds > 0, !Task.isCancelled,
+                      tempVideoURL == tempURL, authViewModel.canPresentSensitiveResult(generation) else { return }
+                duration = seconds
             } catch {
-                await MainActor.run {
-                    errorMessage = String(
-                        format: String(localized: "video.error.decryptFailed"),
-                        error.localizedDescription)
-                    isDecrypting = false
-                }
+                guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
+                errorMessage = String(
+                    format: String(localized: "video.error.decryptFailed"),
+                    error.localizedDescription)
+                isDecrypting = false
             }
         }
     }
 
     private func shareVideo() {
-        guard !isSharing else { return }
+        guard guest.canShare, !isSharing else { return }
         guard let password = authViewModel.sessionPassword, !password.isEmpty else {
             shareError = String(localized: "video.error.passwordMissing")
             showShareAlert = true
@@ -418,7 +414,7 @@ struct VideoPlayerView: View {
         let requestID = UUID()
         exportRequestID = requestID
         ExportService.shared.exportItems([video], password: password) { result in
-            guard authViewModel.canPresentSensitiveResult(generation) && exportRequestID == requestID else {
+            guard guest.canShare, authViewModel.canPresentSensitiveResult(generation), exportRequestID == requestID else {
                 if case .success(let urls) = result { ExportService.shared.cleanupExportedFiles(urls) }
                 return
             }
@@ -726,38 +722,13 @@ struct VideoPlayerView: View {
 
     // MARK: - Delete Video
 
-    private func deleteVideo() {
-        let storage = FileStorageService.shared
-        let encryptedPath = video.encryptedPath
-
-        // 先提交数据库删除，成功后再停播放器/删文件（与列表页保持一致），
-        // 避免 save 失败时留下指向已删除文件的记录，也让播放器保持可用
-        modelContext.delete(video)
-        do {
-            try modelContext.save()
-        } catch {
-            modelContext.rollback()
-            deleteErrorMessage = String(
-                format: String(localized: "gallery.error.deleteFailed"),
-                error.localizedDescription)
-            showDeleteErrorAlert = true
-            return
-        }
-
+    private func closeDeletedVideo() {
         // 停止播放并清理观察者
         if let player = player, let observer = timeObserver {
             player.removeTimeObserver(observer)
             timeObserver = nil
         }
         player?.pause()
-
-        // 删除加密文件
-        do {
-            try storage.deleteFile(path: encryptedPath)
-        } catch {
-            // 记录已删除，文件删除失败只会残留无引用的加密文件
-            print("⚠️ 加密视频文件删除失败: \(error)")
-        }
 
         // 清理临时文件并退出播放器
         cleanupTempFile()

@@ -13,13 +13,11 @@ class CalculatorViewModel: ObservableObject {
     @Published var state = CalculatorState()
     @Published var shouldUnlock: Bool = false
 
-    private let maxHistoryLength = 20
+    private let maxHistoryLength = 128
     private let keychainService: KeychainService
-    private let notificationCenter: NotificationCenter
 
-    init(keychainService: KeychainService = .shared, notificationCenter: NotificationCenter = .default) {
+    init(keychainService: KeychainService = .shared, notificationCenter _: NotificationCenter = .default) {
         self.keychainService = keychainService
-        self.notificationCenter = notificationCenter
     }
 
     // MARK: - 计算器逻辑
@@ -56,7 +54,7 @@ class CalculatorViewModel: ObservableObject {
     /// 运算符按下
     func operationPressed(_ operation: CalculatorState.Operation) {
         // 如果已有运算符，先计算结果
-        if let currentOp = state.currentOperation {
+        if state.currentOperation != nil {
             calculateResult()
         } else {
             state.previousValue = Double(state.displayValue) ?? 0
@@ -69,9 +67,22 @@ class CalculatorViewModel: ObservableObject {
     }
 
     /// 等号按下
-    func equalsPressed() {
-        // 先检查密码序列
-        checkPasswordSequence()
+    func equalsPressed(using authentication: AuthenticationViewModel? = nil) {
+        let candidate = state.inputHistory.joined()
+        state.inputHistory.removeAll()
+        shouldUnlock = false
+        if state.currentOperation == nil, (6...maxHistoryLength).contains(candidate.count) {
+            if let authentication {
+                shouldUnlock = authentication.unlockFromCalculator(candidate)
+            } else {
+                // A standalone calculator can verify credentials, never publish a session.
+                shouldUnlock = (try? GuestCredentials(keychain: keychainService).authenticate(candidate)) != nil
+            }
+        }
+        if shouldUnlock {
+            clearPressed()
+            return
+        }
 
         // 再执行计算
         calculateResult()
@@ -130,59 +141,9 @@ class CalculatorViewModel: ObservableObject {
 
     /// 添加到密码历史（仅数字和小数点）
     private func addToPasswordHistory(_ input: String) {
-        state.inputHistory.append(input)
-
-        // 限制历史长度
-        if state.inputHistory.count > maxHistoryLength {
-            state.inputHistory.removeFirst()
+        // Retain an overflow sentinel rather than authenticating a valid suffix.
+        if state.inputHistory.count <= maxHistoryLength {
+            state.inputHistory.append(input)
         }
     }
-
-    /// 检查密码序列
-    private func checkPasswordSequence() {
-        // 拼接输入历史（仅包含数字和小数点）
-        let passwordInput = state.inputHistory.joined()
-
-        // 检查访客密码是否已设置
-        let hasGuestPassword = keychainService.isGuestPasswordSet()
-
-        // 计算器密码与主密码同步，直接验证哈希；旧副本依赖的 vendor ID
-        // 在开发包切换至 App Store 包时可能变化，不能作为解锁依据。
-        if keychainService.verifyPassword(passwordInput) {
-            shouldUnlock = true
-            state.inputHistory.removeAll()
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                // 通知解锁到主人模式，传递密码用于后续验证
-                self.notificationCenter.post(
-                    name: .unlockFromDisguise,
-                    object: nil,
-                    userInfo: ["mode": "owner", "password": passwordInput]
-                )
-            }
-        }
-        // 检查是否匹配访客密码（通过KeychainService验证）
-        else if hasGuestPassword && keychainService.verifyGuestPassword(passwordInput) {
-            shouldUnlock = true
-            state.inputHistory.removeAll()
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                // 通知解锁到访客模式，传递密码用于后续验证
-                self.notificationCenter.post(
-                    name: .unlockFromDisguise,
-                    object: nil,
-                    userInfo: ["mode": "guest", "password": passwordInput]
-                )
-            }
-        } else {
-            // 密码不匹配，清空历史
-            state.inputHistory.removeAll()
-        }
-    }
-}
-
-// MARK: - Notification Name
-
-extension Notification.Name {
-    static let unlockFromDisguise = Notification.Name("unlockFromDisguise")
 }

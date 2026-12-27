@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-vdH/0D+8Xe5sKXXeDDOBt/kp5gXeyejYKqvX98qHG+4=' 'sha256-5Ereb4Aq+iVaX66k+qtcUCbg57SDDP5dY6TEcQCW54M=' 'sha256-O+IdAOilu5XLqz6oInvzZZQkaQsI9DBYALbp2TNTvqY='; style-src 'sha256-v1+jAFbaGps/heEsmWq6wWUHdQ8kmemwwrL+SrhOmhM='; img-src blob: data:; media-src blob:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>SealedPocket · Backup Reader</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+ color-scheme:light;
+ --paper:#f7f7f1;--surface:#fff;--line:#d9e0d8;--ink:#142f2d;--soft:#536764;
+ --accent:#066961;--hover:#04524b;--mint:#e6f3ef;--faint:#f5f9f6;
+ --error:#9c3226;--warning:#fff6e4;--warmInk:#704508;--lift:0 15px 46px -26px #244b4133;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ font-size:16px;color:var(--ink);background:var(--paper);
+}
+*{box-sizing:border-box}
+body,h1,h2,p,ul{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,90vw);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}
+.mast,.brand,.utility,.locale,.status,footer,footer>div,.dialogTop,.selection,.selection>label,.filters,.search,.password,.pagination,.vaultHeading,.stamp{display:flex;align-items:center}
+.mast,.dialogTop,.vaultHeading,.selection,footer{justify-content:space-between}
+.mast{min-height:84px;gap:20px}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:740;line-height:1.1;gap:10px}
+.brand span{font-size:15px;color:var(--soft);font-weight:500;letter-spacing:0;border-left:1px solid var(--line);margin-left:6px;padding:3px 0 3px 17px}
+svg:not(.letter){width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
+svg.symbols{position:absolute;width:0;height:0;overflow:hidden}
+svg.mark:not(.letter){width:36px;height:36px;stroke-width:1.6}
+.utility{gap:26px}
+.status,.locale{gap:8px;color:var(--soft);font-size:14px}
+.status i{width:8px;height:8px;border-radius:50%;background:#31986e;box-shadow:0 0 0 4px #35986f16}
+.locale svg{width:17px}
+button,input,select{font:inherit;color:inherit;line-height:1.35;outline-offset:4px}
+:focus-visible{outline:3px solid #388ea6}
+h1:focus{outline:none}
+button,select,summary,.selection label,input[type=checkbox]{cursor:pointer}
+button{appearance:none;display:inline-flex;align-items:center;gap:10px;justify-content:center;min-height:44px;background:transparent;border:0;font-weight:620;padding:10px 16px;border-radius:12px;transition:background-color .15s,color .15s}
+button:disabled{cursor:default;opacity:.5}
+select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 24px 8px 11px;background:var(--surface)}
+.locale select{border:0;padding:0 2px;font-weight:580;background:transparent}
+.primary{background:var(--accent);color:white;min-height:51px;font-size:16px;padding:12px 22px}
+.primary:hover:enabled{background:var(--hover)}
+.quiet{border:1px solid var(--line);font-size:15px}
+.quiet:hover:enabled,.text:hover:enabled,.iconButton:hover:enabled{background:var(--mint)}
+.text,.iconButton{color:var(--accent);font-weight:620;padding:8px 10px}
+.iconButton{width:42px;flex:none}
+main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.landing{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:clamp(48px,7vw,103px);padding:68px 28px}
+.stamp{gap:12px;color:var(--accent);letter-spacing:.08em;font-size:13px}
+.stamp span{width:32px;height:2px;background:currentColor}
+h1{font-size:clamp(39px,4.5vw,62px);font-weight:690;line-height:1.17;letter-spacing:-.052em;margin:18px 0;text-wrap:balance}
+:lang(zh) h1,:lang(ja) h1{letter-spacing:-.04em;line-height:1.23}
+.lead,p,footer{color:var(--soft)}
+.lead{font-size:17px;max-width:27em;line-height:1.8}
+.letter{color:var(--accent);display:block;margin:24px 0 -8px -2%;width:min(94%,430px)}
+.card,.library,dialog{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift)}
+.card{padding:clamp(24px,3.05vw,44px);border-radius:26px;min-width:0}
+h2{font-size:26px;line-height:1.32;letter-spacing:-.032em;font-weight:690}
+.card>p{font-size:15px;margin-top:8px}
+.drop{width:100%;min-height:110px;margin:26px 0;border:1.6px dashed #87a9a0;border-radius:17px;background:var(--faint);padding:18px 15px;display:flex;text-align:left;gap:12px}
+.drop:hover:enabled,.drop.over{background:var(--mint);border-color:var(--accent)}
+.fileBadge{flex:none;color:var(--accent);width:45px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--mint)}
+.fileBadge svg{width:25px;height:25px}
+.fileCaption{flex:1;min-width:0}
+.fileCaption strong,.rowInfo strong{display:block;overflow-wrap:anywhere;font-size:15px;font-weight:630;line-height:1.5}
+.fileCaption small,.rowInfo small{color:var(--soft);display:block;font-weight:400;font-size:13px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.pill{max-width:38%;font-size:14px;font-weight:620;color:var(--accent);background:var(--surface);padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+.passwordLabel{display:block;font-size:14px;font-weight:650;margin-bottom:8px}
+.password,.search{border:1px solid var(--line);border-radius:12px;gap:10px;background:var(--surface);min-height:52px;padding:1px 6px 1px 16px;color:var(--soft)}
+.password:focus-within,.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--mint)}
+.password input,.search input{flex:1;min-width:0;width:100%;height:44px;border:0;background:transparent;color:var(--ink);outline:none;padding:0}
+input::placeholder{color:var(--soft);opacity:.85}
+#reveal[aria-pressed=true]{background:var(--mint)}
+.card>.primary,.card>.quiet{margin-top:22px;width:100%}
+#opening{margin-top:16px;font-size:14px}
+progress{height:10px;width:100%;accent-color:var(--accent);margin-top:10px}
+.error{color:var(--error);font-size:14px;padding-block:6px}
+details{border-top:1px solid var(--line);margin-top:24px;padding-top:19px}
+summary{color:var(--accent);font-size:14px;font-weight:580}
+details p{margin-top:12px;font-size:14px}
+footer{border-top:1px solid var(--line);font-size:13px;gap:20px;padding:22px 0 26px}
+footer>div{gap:9px}
+footer>span{flex:none;font-variant-numeric:tabular-nums}
+footer svg{width:16px}
+#vault{margin:48px 0 36px;flex:1}
+.vaultHeading{gap:20px;margin-bottom:24px}
+.vaultHeading h1{font-size:38px;margin:8px 0}
+.vaultHeading>button{flex:none}
+.library{border-radius:21px;overflow:hidden}
+.filters,.selection{gap:16px;padding:18px 22px}
+.filters{border-bottom:1px solid var(--line)}
+.search{min-height:44px;flex:1}
+.filters select{min-width:146px}
+.selection{background:var(--faint);padding-block:4px;color:var(--soft);font-size:14px}
+.selection>label{gap:16px;min-height:44px}
+input[type=checkbox]{appearance:auto;flex:none;width:19px;height:19px;margin:0;accent-color:var(--accent)}
+ul{padding:0;list-style:none}
+li{padding:8px 14px 8px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+li:has(input:checked){background:var(--faint)}
+li>label{align-self:stretch;display:flex;align-items:center;cursor:pointer;min-width:26px}
+.row{font-weight:480;min-width:0;flex:1;justify-content:flex-start;text-align:left;gap:15px;padding:8px 5px 8px 0}
+.row:hover .rowInfo strong{color:var(--accent);text-decoration:underline}
+.rowInfo{flex:1;min-width:0}
+.row .fileBadge{height:44px;width:42px}
+.row .bytes{font-size:14px;color:var(--soft);text-align:right;min-width:70px;font-variant-numeric:tabular-nums}
+.hint,#feedback{margin-top:16px;font-size:14px}
+#feedback{background:var(--mint);color:var(--accent);padding:15px 20px;border-radius:13px}
+#feedback[role=alert]{color:var(--error);background:var(--warning)}
+.pagination{justify-content:center;padding:8px;border-top:1px solid var(--line);gap:15px}
+#prev svg{transform:rotate(180deg)}
+#empty{padding:44px 22px;text-align:center}
+dialog{border-radius:21px;padding:26px;width:min(92vw,500px);max-height:90dvh;color:var(--ink)}
+dialog::backdrop{background:#08282282;backdrop-filter:blur(3px)}
+.dialogTop{gap:15px;margin-bottom:18px}
+.dialogTop h2{font-size:21px;overflow-wrap:anywhere}
+#viewer{width:min(94vw,780px)}
+#preview{margin-bottom:22px;display:grid;gap:14px;justify-items:center;overflow-wrap:anywhere;overflow:auto;max-height:60dvh}
+#preview img,#preview video{max-width:100%;max-height:54dvh;border-radius:10px;object-fit:contain}
+#preview audio{width:100%}
+#preview pre{font:inherit;white-space:pre-wrap;width:100%;margin:0;line-height:1.8;overflow-wrap:anywhere}
+#warning{padding:14px 16px;border-radius:12px;background:var(--warning);color:var(--warmInk);margin-top:15px;font-size:15px}
+.actionStack{display:grid;gap:12px;margin-top:23px}
+#saving{margin-top:18px}
+@media(max-width:930px){
+ .landing{padding:50px 0;gap:32px;grid-template-columns:1fr 1.14fr}
+ .drop{gap:9px}.drop .fileBadge{display:none}
+ .utility{gap:14px}.brand span{display:none}
+}
+@media(max-width:740px){
+ .mast{min-height:66px;gap:12px}
+ .brand{font-size:18px;gap:6px}
+ svg.mark:not(.letter){width:31px;height:31px}
+ .status{display:none}
+ .landing{display:flex;flex-direction:column;gap:24px;width:min(100%,510px);margin:auto;padding:36px 0 42px;align-items:stretch}
+ .letter{position:absolute;right:-3px;top:-21px;width:106px}
+ .introduction{position:relative}
+ .introduction h1{font-size:34px;max-width:calc(100% - 90px);margin:12px 0 15px}
+ .lead{font-size:15px;max-width:none}
+ h2{font-size:22px}.card{border-radius:20px;padding:21px}
+ .drop{min-height:90px;margin:18px 0;flex-wrap:wrap}
+ .fileCaption{min-width:120px}.drop .pill{max-width:48%}
+ .locale svg{display:none}
+ footer{flex-direction:column;align-items:flex-start;gap:10px}
+ .vaultHeading{align-items:stretch;flex-direction:column}
+ #vault{margin:24px 0}.vaultHeading h1{font-size:31px}
+ #lock{padding:8px;min-width:39px;min-height:39px}#lock span{display:none}
+ .filters{flex-wrap:wrap;gap:10px;padding:13px}
+ .filters select{min-width:0;max-width:100%;padding:8px}
+ .filters .search{padding-left:10px;min-width:152px}
+ .selection{padding:5px 12px;font-size:13px;gap:6px}
+ .selection>label{gap:9px}
+ li{padding:7px 5px 7px 12px;gap:3px}
+ .row{gap:9px}
+ .row .fileBadge{width:33px;height:38px;border-radius:8px}
+ .row .bytes{display:none}
+ .rowInfo small{font-size:12px}.rowInfo strong{font-size:14px}
+ dialog{padding:20px}
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--paper:#102220;--surface:#182e2b;--line:#38504c;--ink:#edf4ee;--soft:#b6c9c4;--accent:#86d9c6;--hover:#99e2d1;--mint:#254640;--faint:#142a27;--error:#ffb2a9;--warning:#483922;--warmInk:#ffe1ad}
+ .primary{color:#0c2e26}.drop{border-color:#527d70}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="pocket" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#066962" stroke="none"/><path d="M8 9h16v9q0 5-8 7-8-2-8-7z" stroke="#fff"/><path stroke="#fff" d="m8 12 8 5 8-5"/><circle cx="16" cy="17" r="2.4" fill="#fac46d" stroke="#076760"/></symbol>
+  <symbol id="lock-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></symbol>
+  <symbol id="file-icon" viewBox="0 0 24 24"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6Z M13 3v6h6M9 13h6M9 17h4"/></symbol>
+  <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="photo-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m6 19 4-4 2 2 5-6 4 4"/></symbol>
+  <symbol id="note-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h4"/></symbol>
+  <symbol id="video-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3Z"/></symbol>
+  <symbol id="audio-icon" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+  <symbol id="live-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 4.236"/></symbol>
+  <symbol id="eye-icon" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="folder-icon" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/></symbol>
+  <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="tick-icon" viewBox="0 0 24 24"><path d="m4 13 5 5 11-12"/></symbol>
+  <symbol id="globe-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="arrow-icon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+<header>
+ <div class="wrap mast">
+  <div class="brand"><svg class="mark"><use href="#pocket"/></svg>SealedPocket<span id="product" data-copy="reader"></span></div>
+  <div class="utility">
+   <span class="status"><i></i><span data-copy="local"></span></span>
+   <label class="locale"><svg><use href="#globe-icon"/></svg><select id="language" aria-label="Language"></select></label>
+   <button class="quiet" id="lock" hidden><svg><use href="#lock-icon"/></svg><span data-copy="lock"></span></button>
+  </div>
+ </div>
+</header>
+<noscript>启用 JavaScript 后，用本机浏览器打开此文件。 Only open a trusted local copy in a browser with JavaScript enabled.</noscript>
+<main class="wrap">
+ <section id="landing" class="landing">
+  <div class="introduction">
+   <div class="stamp"><span></span><strong data-copy="localReader"></strong></div>
+   <h1 data-copy="title" tabindex="-1" id="introTitle"></h1>
+   <p class="lead" data-copy="lead"></p>
+   <svg class="letter" viewBox="0 0 464 280" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+     <defs>
+       <linearGradient id="linen" x2="1" y2="1"><stop stop-color="#efe3cc"/><stop offset="1" stop-color="#d4b88d"/></linearGradient>
+       <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#95bfb9"/><stop offset=".66" stop-color="#f8ddab"/><stop offset="1" stop-color="#f8eee1"/></linearGradient>
+       <linearGradient id="envelope" x1="0" y1="0" x2=".88" y2="1"><stop stop-color="#26988a"/><stop offset="1" stop-color="#07524e"/></linearGradient>
+       <linearGradient id="fold" x2=".16" y2="1"><stop stop-color="#147f73"/><stop offset="1" stop-color="#075b56"/></linearGradient>
+       <linearGradient id="brass" x2=".68" y2="1"><stop stop-color="#ffe3a6"/><stop offset="1" stop-color="#d89c4e"/></linearGradient>
+       <radialGradient id="ground"><stop stop-color="#15473e" stop-opacity=".22"/><stop offset="1" stop-color="#15473e" stop-opacity="0"/></radialGradient>
+       <pattern id="ribs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1h6" stroke="#fff" opacity=".12" stroke-width=".7"/></pattern>
+       <clipPath id="photoFrame"><rect x="151" y="39" width="164" height="131" rx="2"/></clipPath>
+     </defs>
+     <ellipse cx="218" cy="251" rx="187" ry="22" fill="url(#ground)"/>
+     <g stroke="currentColor" opacity=".36" stroke-width="1.2" stroke-linecap="round">
+       <path d="M9 171c82-68 11-154 124-128m200 61c35 4 113-40 87 23-22 56-92 2-20-22q35-12 56 17" stroke-dasharray="3 7"/>
+       <path d="M59 94v12m-6-6h12m292-56v14m-7-7h14m22 146v12m-6-6h12"/>
+     </g>
+     <g transform="rotate(-5 208 160)">
+       <path d="M77 98 99 80h87l16 20h131q11 0 11 11v127q0 9-10 9H87q-11 0-11-11Z" fill="#084944"/>
+       <g transform="rotate(-10 210 98)">
+         <rect x="109" y="43" width="180" height="156" rx="6" fill="url(#linen)" stroke="#ac8a58" stroke-opacity=".38"/>
+         <rect x="117" y="51" width="164" height="140" rx="3" stroke="#fff9e5" stroke-width="1.3"/>
+         <path d="M135 75h76m-76 11h49m-49 11h66" stroke="#a78c62" stroke-width="2"/>
+       </g>
+       <g transform="rotate(14 226 120)">
+         <rect x="147" y="32" width="182" height="179" rx="5" fill="#163731" opacity=".12"/>
+         <rect x="142" y="29" width="182" height="179" rx="5" fill="#fffdf4" stroke="#d9ccaf"/>
+         <g clip-path="url(#photoFrame)">
+           <rect x="151" y="39" width="164" height="131" fill="url(#sea)"/>
+           <circle cx="260" cy="87" r="23" fill="#fff6d9"/>
+           <path d="m137 117 43-27 38 19 17-4 16 5 39-29 28 12v53H137Z" fill="#92a79d"/>
+           <path d="m140 109 41-4 11-4 35 17 46-8 39-22 21 6v45H129Z" fill="#4f8980"/>
+           <path d="M143 120h182v55H143Z" fill="#6fa7a4"/>
+           <path d="M238 122h42m-48 4h33m-24 5h42m-37 5h20" stroke="#ffdfaa" stroke-width="1.6" stroke-linecap="round"/>
+           <path d="M322 97q-18 3-25 15c-6 14-28 16-38 35l68 2zM143 86l43 29 24 8 36 31H137" fill="#155954"/>
+           <path d="M177 68q5-3 10 0 5-5 10-3m7 12q3-2 6 0 3-3 6-2" stroke="#386a63" stroke-width="1.4" stroke-linecap="round"/>
+           <rect x="151" y="39" width="164" height="131" fill="url(#ribs)"/>
+         </g>
+       </g>
+       <path d="M76 104 213 177 345 106v131q0 13-13 13H89q-13 0-13-13Z" fill="url(#envelope)" stroke="#04534d" stroke-width="1.5"/>
+       <path d="M78 108 211 179l132-69" stroke="#e3ecce" opacity=".52" stroke-width="1.5"/>
+       <path d="m78 242 112-70q21-14 42 0l111 70" stroke="#06403d" stroke-width="6" opacity=".28"/>
+       <path d="M77 242 190 175q21-15 42 0l112 67q-3 8-12 8H89q-9 0-12-8Z" fill="url(#fold)"/>
+       <path d="m79 242 111-67q21-15 42 0l110 67" stroke="#66ad99" stroke-width="1.3"/>
+       <path d="M84 118v113q0 11 10 11h232q10 0 10-11V118L212 186Z" stroke="#f3e3b9" opacity=".5" stroke-dasharray="4 5" stroke-linejoin="round"/>
+       <circle cx="211" cy="186" r="28" fill="#063f39" opacity=".35"/>
+       <circle cx="211" cy="182" r="27" fill="url(#brass)" stroke="#af7941" stroke-width="1.6"/>
+       <circle cx="211" cy="182" r="22" stroke="#fff0c1" stroke-width="1.4"/>
+       <rect x="201" y="179" width="20" height="14" rx="3.8" fill="#544220"/>
+       <path d="M205 180v-4a6 6 0 1 1 12 0v4" stroke="#544220" stroke-width="3"/>
+       <circle cx="211" cy="186" r="2.4" fill="#ffdfa3"/>
+     </g>
+    </svg>
+  </div>
+  <section class="card" aria-labelledby="formTitle">
+   <h2 id="formTitle" data-copy="open"></h2>
+   <p data-copy="supports"></p>
+   <button type="button" id="pick" class="drop" aria-describedby="fileHint">
+    <span class="fileBadge"><svg><use href="#file-icon"/></svg></span>
+    <span class="fileCaption"><strong id="name"></strong><small id="fileHint"></small></span>
+    <span class="pill" id="pickLabel"></span>
+   </button>
+   <input type="file" accept=".spbackup" id="file" hidden>
+   <label class="passwordLabel" for="password" data-copy="password"></label>
+   <div class="password">
+    <svg><use href="#lock-icon"/></svg>
+    <input id="password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024" data-placeholder="passwordHint">
+    <button class="iconButton" id="reveal" aria-pressed="false" data-label="reveal"><svg><use href="#eye-icon"/></svg></button>
+   </div>
+   <div id="opening" hidden>
+    <label for="progress" id="stage" data-copy="checking"></label>
+    <progress id="progress" max="1"></progress>
+   </div>
+   <p role="alert" class="error" id="error" hidden></p>
+   <button id="unlock" class="primary" disabled><span data-copy="verify"></span><svg><use href="#arrow-icon"/></svg></button>
+   <button id="stop" class="quiet" data-copy="cancel" hidden></button>
+   <details id="how">
+    <summary data-copy="help"></summary>
+    <p data-copy="instructions"></p>
+    <p data-copy="trust"></p>
+   </details>
+  </section>
+ </section>
+ <section id="vault" hidden>
+  <div class="vaultHeading">
+    <div>
+     <div class="stamp"><svg><use href="#tick-icon"/></svg><strong data-copy="verified"></strong></div>
+     <h1 data-copy="contents" tabindex="-1" id="contentsTitle"></h1>
+     <p id="facts"></p>
+    </div>
+    <button class="primary" id="take"><svg><use href="#download-icon"/></svg><span id="takeLabel"></span></button>
+  </div>
+  <div class="library">
+   <div class="filters">
+    <label class="search"><svg><use href="#search-icon"/></svg><input type="search" id="query" autocomplete="off" spellcheck="false" data-label="find" data-placeholder="find" maxlength="256"></label>
+    <select id="category" data-label="kind"></select>
+   </div>
+   <div class="selection"><label><input type="checkbox" id="all"><span id="matches"></span></label>
+    <button id="clear" data-copy="clear" class="text"></button></div>
+   <ul id="rows"></ul>
+   <p id="empty" data-copy="empty" hidden></p>
+   <div class="pagination" id="pages" hidden>
+    <button class="iconButton" id="prev" data-label="previous"><svg><use href="#arrow-icon"/></svg></button>
+    <span id="page"></span><button class="iconButton" id="next" data-label="next"><svg><use href="#arrow-icon"/></svg></button>
+   </div>
+  </div>
+  <p class="hint" id="expiry" data-copy="expiry"></p>
+  <p role="status" id="feedback" hidden></p>
+ </section>
+</main>
+<footer class="wrap">
+ <div><svg><use href="#lock-icon"/></svg><span data-copy="privacy"></span></div>
+ <span>SPBK v1 &nbsp; · &nbsp; SealedPocket 2.0</span>
+</footer>
+<dialog id="viewer" aria-labelledby="viewTitle">
+ <div class="dialogTop"><h2 id="viewTitle"></h2><button class="iconButton" id="closePreview" data-label="close"><svg><use href="#close-icon"/></svg></button></div>
+ <div id="preview"></div>
+ <button class="primary" id="takeOne"><svg><use href="#download-icon"/></svg><span data-copy="one"></span></button>
+</dialog>
+<dialog id="exporter" aria-labelledby="exportTitle">
+ <div class="dialogTop"><h2 id="exportTitle" data-copy="exportTitle"></h2><button id="closeExport" class="iconButton" data-label="close"><svg><use href="#close-icon"/></svg></button></div>
+ <p id="selectionCount"></p>
+ <p id="warning" data-copy="warning"></p>
+ <p class="hint" id="policy"></p>
+ <p class="error" id="saveProblem" role="alert" hidden></p>
+ <div id="saving" hidden><p role="status" id="savingStatus" data-copy="preparing"></p><progress id="saveProgress"></progress></div>
+ <div class="actionStack"><button class="primary" id="save"><svg><use href="#download-icon"/></svg><span data-copy="save"></span></button>
+ <button class="quiet" id="toFolder"><svg><use href="#folder-icon"/></svg><span data-copy="saveFolder"></span></button>
+ <button class="quiet" id="abort" data-copy="cancel" hidden></button></div>
+</dialog>
+<script id="archive-code">
+// Read-only SPBK v1 support. Keep in sync with BackupFrames, BackupManifest
+// and LivePhotoPair. Never show an entry before the last tag and exact EOF.
+const PocketArchive = (() => {
+    const MiB = 1024 * 1024, chunk = MiB, encoder = new TextEncoder()
+    const decoder = new TextDecoder("utf-8", { fatal: true })
+    const kinds = new Set(["photo", "video", "document", "audio", "note"])
+    const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
+    function valid(test) {
+        if (!test) throw new Error("Invalid archive")
+    }
+    function check(signal) {
+        if (signal.aborted) throw new DOMException("Cancelled", "AbortError")
+    }
+    function u32(bytes, offset = 0) {
+        return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset)
+    }
+    function string(value, size = 4096) {
+        return typeof value === "string" && value.length <= size && encoder.encode(value).length <= size
+    }
+    function date(value) {
+        const ms = (value + 978307200) * 1000
+        valid(Number.isFinite(value) && Math.abs(ms) <= 8.64e15)
+        return new Date(ms)
+    }
+    function validate(manifest) {
+        const { entries, folders, edition, expectedThumbnails } = manifest
+        valid(Array.isArray(entries) && entries.length <= 100000 &&
+              Array.isArray(folders) && folders.length <= 50000 && (entries.length || folders.length))
+        date(manifest.created)
+        if (edition != null) {
+            valid(uuid.test(edition.device) && uuid.test(edition.nonce) && typeof edition.sharesAdditions === "boolean"
+                && Number.isSafeInteger(edition.sequence) && edition.sequence > 0)
+        }
+        const table = new Map(), identifiers = new Set(), checked = new Set()
+        function unique(id) {
+            valid(typeof id === "string" && uuid.test(id) && !identifiers.has(id.toLowerCase()))
+            identifiers.add(id.toLowerCase())
+        }
+        for (const folder of folders) {
+            unique(folder.id)
+            valid(kinds.has(folder.module) && string(folder.name) && folder.name.trim())
+            table.set(folder.id, folder)
+        }
+        for (const folder of folders) {
+            const chain = new Set()
+            let id = folder.id
+            while (id != null && !checked.has(id)) {
+                const node = table.get(id)
+                valid(node && node.module === folder.module && !chain.has(id))
+                chain.add(id)
+                id = node.parentID
+                if (id != null) valid(table.get(id)?.module === folder.module)
+            }
+            for (const key of chain) checked.add(key)
+        }
+        let total = 0, media = 0
+        for (const item of entries) {
+            unique(item.id)
+            valid(kinds.has(item.kind) && (item.folderID == null || table.get(item.folderID)?.module === item.kind))
+            date(item.createdAt)
+            date(item.modifiedAt)
+            valid(typeof item.pinned === "boolean" && Array.isArray(item.tags) &&
+                item.tags.length <= 1024 && item.tags.every(tag => string(tag)))
+            valid(string(item.name) && string(item.ext) && Number.isSafeInteger(item.size))
+            if (item.kind === "note") {
+                valid(item.size === 0 && item.name === "" && item.ext === "")
+                continue
+            }
+            media++
+            const name = item.name + item.ext
+            valid(item.size > 0 && item.size <= 2 ** 44 && (total += item.size) <= 2 ** 48)
+            valid(name && string(name) && ![".", ".."].includes(name) && !/[\/\0]/.test(name)
+                && (!item.ext || item.ext.startsWith(".")))
+            valid(item.duration == null || (Number.isFinite(item.duration) && item.duration >= 0 && item.duration < 1e10))
+            for (const n of [item.width, item.height]) {
+                valid(n == null || (Number.isInteger(n) && n >= 0 && n <= 1000000))
+            }
+        }
+        valid(expectedThumbnails == null || (Number.isInteger(expectedThumbnails)
+            && expectedThumbnails >= 0 && expectedThumbnails <= media))
+        return table
+    }
+    function note(bytes, id) {
+        const doc = JSON.parse(decoder.decode(bytes))
+        valid(doc.id === id && (doc.version ?? 1) === 1 && typeof doc.title === "string" && Array.isArray(doc.runs))
+        for (const run of doc.runs) {
+            valid(run && typeof run === "object" && (run.text == null || typeof run.text === "string"))
+            if (run.photo != null) {
+                const { width, height, jpeg } = run.photo
+                valid([width, height].every(n => Number.isInteger(n) && n > 0 && n <= 1000000))
+                valid(typeof jpeg === "string" && jpeg.length % 4 === 0 && !/[^A-Za-z0-9+/=]/.test(jpeg))
+                atob(jpeg)
+            }
+        }
+        return doc
+    }
+    function liveMeta(header, size) {
+        valid(header.length >= 16 && decoder.decode(header.subarray(0, 8)) === "SPLIVE1\n")
+        const still = u32(header, 8), video = u32(header, 12)
+        valid(still > 0 && still <= 32 * MiB && video > 0 && video <= 192 * MiB && 16 + still + video === size)
+        return still
+    }
+    function imageType(data) {
+        if (data[0] === 255 && data[1] === 216 && data[2] === 255) return "jpg"
+        if (data.length > 8 && u32(data) === 0x89504e47 && u32(data, 4) === 0x0d0a1a0a) return "png"
+        if (data.length >= 12 && u32(data, 4) === 0x66747970) {
+            const brand = String.fromCharCode(...data.subarray(8, 12))
+            if (/^hei[cx]|^hev[cx]/.test(brand)) return "heic"
+            if (["mif1", "msf1", "heif"].includes(brand)) return "heif"
+        }
+        return "bin"
+    }
+
+    async function open(file, password, signal, progress = () => {}) {
+        valid(file.size >= 85 && file.size <= 2 ** 49 && string(password, 1024) && password.length > 0)
+        const header = new Uint8Array(await file.slice(0, 21).arrayBuffer())
+        valid(header.length === 21 && u32(header) === 0x5350424b && header[4] === 1)
+        check(signal)
+        const bytes = encoder.encode(password)
+        password = ""
+        let key
+        try {
+            const base = await crypto.subtle.importKey("raw", bytes, "PBKDF2", false, ["deriveKey"])
+            key = await crypto.subtle.deriveKey({
+                name: "PBKDF2", salt: header.slice(5), iterations: 600000, hash: "SHA-256"
+            }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"])
+        } finally { bytes.fill(0) }
+        check(signal)
+        function reader(start = 21, ordinal = 0) {
+            let cursor = start
+            // Coalesce short sequential reads of encrypted bytes during the
+            // initial scan. A later extraction always starts a fresh reader.
+            const sequential = ordinal === 0
+            const windowSize = 256 * 1024
+            let windowStart = 0, buffered = new Uint8Array()
+            async function take(n, abort) {
+                check(signal)
+                check(abort)
+                valid(Number.isSafeInteger(n) && n >= 0 && cursor + n <= file.size)
+                const end = cursor + n
+                if (cursor < windowStart || end > windowStart + buffered.length) {
+                    const readEnd = sequential && ordinal > 0 && n < windowSize
+                        ? Math.min(file.size, cursor + windowSize) : end
+                    const bytes = await file.slice(cursor, readEnd).arrayBuffer()
+                    check(signal)
+                    check(abort)
+                    valid(bytes.byteLength === readEnd - cursor)
+                    windowStart = cursor
+                    buffered = new Uint8Array(bytes)
+                }
+                const data = buffered.subarray(cursor - windowStart, end - windowStart)
+                cursor += n
+                return data
+            }
+            async function frame(kind, limit, abort = signal) {
+                const length = await take(4, abort), count = u32(length)
+                valid(count >= 28 && count <= limit + 28)
+                const block = await take(count, abort)
+                const aad = new Uint8Array(34)
+                aad.set(header)
+                aad[21] = kind
+                new DataView(aad.buffer).setBigUint64(22, BigInt(ordinal++))
+                aad.set(length, 30)
+                const output = new Uint8Array(await crypto.subtle.decrypt({
+                    name: "AES-GCM", iv: block.subarray(0, 12), additionalData: aad, tagLength: 128
+                }, key, block.subarray(12)))
+                check(signal)
+                check(abort)
+                return output
+            }
+            async function consume(kind, size, emit, abort = signal) {
+                let left = size
+                while (left) {
+                    const data = await frame(kind, Math.min(left, chunk), abort)
+                    valid(data.length > 0)
+                    left -= data.length
+                    await emit(data, size - left)
+                }
+            }
+            return { frame, consume, position: () => [cursor, ordinal] }
+        }
+        const input = reader()
+        const manifest = JSON.parse(decoder.decode(await input.frame(1, 16 * MiB)))
+        const folders = validate(manifest), entries = [], ranges = new Map()
+        // Keep the visible path bounded even when reading a deeply nested
+        // archive. Share the same path across all entries in one folder.
+        const paths = new Map()
+        function folderCaption(id) {
+            if (id == null) return ""
+            if (paths.has(id)) return paths.get(id)
+            let next = id, path = ""
+            while (next != null && path.length < 1024) {
+                const folder = folders.get(next)
+                path = folder.name + (path ? " / " + path : "")
+                next = folder.parentID
+            }
+            if (next != null) path = "… / " + path
+            paths.set(id, path)
+            return path
+        }
+        for (const item of manifest.entries) {
+            const diary = item.kind === "note", live = item.kind === "photo" && item.ext === ".splive"
+            let name = live ? item.name : item.name + item.ext, size = item.size
+            if (diary) {
+                const length = await input.frame(4, 4)
+                valid(length.length === 4)
+                size = u32(length)
+                valid(size > 0 && size <= 80 * MiB && size <= file.size - input.position()[0])
+            } else {
+                await input.frame(2, 4 * MiB)
+            }
+            const start = input.position()
+            if (diary) {
+                const raw = new Uint8Array(size)
+                await input.consume(5, size, (data, offset) => raw.set(data, offset - data.length))
+                name = note(raw, item.id).title.slice(0, 512)
+                raw.fill(0)
+            } else {
+                const head = new Uint8Array(16)
+                await input.consume(3, size, (data, offset) => {
+                    const p = offset - data.length
+                    if (live && p < 16) head.set(data.subarray(0, 16 - p), p)
+                    if (size > chunk) progress(input.position()[0] / file.size)
+                })
+                if (live) liveMeta(head, size)
+            }
+            const folder = folderCaption(item.folderID)
+            const entry = Object.freeze({ id: item.id, kind: item.kind, name, folder, live, size, date: date(item.createdAt) })
+            entries.push(entry)
+            ranges.set(entry, { start, end: input.position() })
+            progress(input.position()[0] / file.size)
+        }
+        await input.frame(6, 0)
+        valid(input.position()[0] === file.size)
+        check(signal)
+        progress(1)
+
+        // File is an immutable browser snapshot. Reauthenticate every selected
+        // frame against its original ordinal and bounds when reading it again.
+        async function read(entry, emit, abort = signal) {
+            valid(ranges.has(entry))
+            const { start, end } = ranges.get(entry)
+            const selected = reader(...start)
+            await selected.consume(entry.kind === "note" ? 5 : 3, entry.size, emit, abort)
+            const position = selected.position()
+            valid(end[0] === position[0] && end[1] === position[1])
+            check(signal)
+            check(abort)
+        }
+        async function extract(entry, abort = signal) {
+            valid(entry.size <= 256 * MiB)
+            const data = new Uint8Array(entry.size)
+            await read(entry, (block, position) => data.set(block, position - block.length), abort)
+            const make = (name, bytes) => ({ name, bytes })
+            if (entry.live) {
+                const cut = liveMeta(data, entry.size) + 16
+                const still = data.subarray(16, cut)
+                return [make(entry.name + "." + imageType(still), still), make(entry.name + ".mov", data.subarray(cut))]
+            }
+            if (entry.kind !== "note") return [make(entry.name, data)]
+            const doc = note(data, entry.id)
+            const stem = doc.title.trim().slice(0, 80) || "Diary"
+            const text = [doc.title, doc.runs.map(run => run.text || "").join("")].filter(Boolean).join("\n\n")
+            const files = text ? [make(stem + ".txt", encoder.encode(text))] : []
+            let sequence = 0
+            for (const run of doc.runs) {
+                if (!run.photo) continue
+                const image = Uint8Array.from(atob(run.photo.jpeg), c => c.charCodeAt(0))
+                files.push(make(stem + "-" + String(++sequence).padStart(2, "0") + "." + imageType(image), image))
+            }
+            if (!files.length) files.push(make(stem + ".txt", new Uint8Array()))
+            data.fill(0)
+            return files
+        }
+        return Object.freeze({ entries: Object.freeze(entries), created: date(manifest.created),
+            folderCount: folders.size, extract, read, close() { key = null; ranges.clear() } })
+    }
+    return Object.freeze({ open, imageType })
+})()
+</script>
+<script id="export-code">
+// Clear copies are produced only after a second, explicit user action.
+// Standard uncompressed ZIP, flat UTF-8 names. Never use a vault path on disk.
+const PocketExport = (() => {
+    const encoder = new TextEncoder()
+    const budget = 256 * 1024 * 1024
+    const activeName = /\.(?:html?|xhtml|svgz?|js|mjs|vbs|url|website|lnk|desktop|scf|pif|application|msix|gadget|wsf|xll|exe|com|msi|msc|dll|scr|hta|reg|app|pkg|command|sh|csh|zsh|ps1|bat|cmd|jar|dmg|iso|mobileconfig|inetloc|action|osax|xip|jse|webloc|workflow|shortcut|py|pl|rb|php|wsh|xsl|xml)$/i
+    function clean(value) {
+        let name = value.normalize("NFKC")
+            .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069<>:"/\\|?*]/g, "_")
+            .replace(/^[. ]+|[. ]+$/g, "")
+        if (!name) name = "File"
+        if (/^(?:aux|con|prn|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(name)) name = "_" + name
+        if (activeName.test(name)) name += ".bin"
+        const split = name.lastIndexOf(".")
+        const ext = split > 0 && name.length - split < 16 ? name.slice(split) : ""
+        const base = ext ? name.slice(0, split) : name
+        // Leave space for UTF-8, duplicate numbers and the extension.
+        const stem = Array.from(base).slice(0, 46).join("").replace(/[. ]+$/, "") || "File"
+        return { stem, ext: activeName.test(stem + ext) ? ext + ".bin" : ext }
+    }
+    function reserve(parts, together, used) {
+        const result = []
+        const safe = parts.map(p => clean(p.name))
+        const lower = name => name.normalize("NFKC").toLowerCase()
+        for (let i = 0; i < safe.length;) {
+            const group = together ? safe : [safe[i]]
+            let names
+            const stem = lower(safe[i].stem + (together ? ".live" : safe[i].ext))
+            let number = used.get(stem) || 1
+            do {
+                const suffix = number === 1 ? "" : " (" + number + ")"
+                names = group.map(pair => pair.stem + suffix + pair.ext)
+                number++
+            } while (names.some(name => used.has("file/" + lower(name))))
+            used.set(stem, number)
+            for (const name of names) {
+                used.set("file/" + lower(name), 1)
+                result.push({ name, bytes: parts[i++].bytes })
+            }
+        }
+        return result
+    }
+
+    const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
+        for (let bit = 0; bit < 8; bit++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0)
+        return i >>> 0
+    })
+    function crc(bytes) {
+        let result = 0xffffffff
+        for (let i = 0; i < bytes.length; i++) result = (result >>> 8) ^ crcTable[(result ^ bytes[i]) & 255]
+        return (result ^ 0xffffffff) >>> 0
+    }
+    function zip(parts) {
+        if (!parts.length || parts.length > 10000) throw new RangeError()
+        const entries = [], index = []
+        let offset = 0, extent = 0
+        for (const { name, bytes } of parts) {
+            const label = encoder.encode(name)
+            const fields = new DataView(new ArrayBuffer(26))
+            fields.setUint16(0, 20, true)
+            fields.setUint16(2, 0x800, true)
+            fields.setUint16(8, 33, true)
+            fields.setUint32(10, crc(bytes), true)
+            fields.setUint32(14, bytes.length, true)
+            fields.setUint32(18, bytes.length, true)
+            fields.setUint16(22, label.length, true)
+            const local = new DataView(new ArrayBuffer(30))
+            local.setUint32(0, 0x04034b50, true)
+            new Uint8Array(local.buffer).set(new Uint8Array(fields.buffer), 4)
+            const central = new DataView(new ArrayBuffer(46))
+            central.setUint32(0, 0x02014b50, true)
+            central.setUint16(4, 20, true)
+            new Uint8Array(central.buffer).set(new Uint8Array(fields.buffer), 6)
+            central.setUint32(42, offset, true)
+            entries.push(local.buffer, label, bytes)
+            index.push(central.buffer, label)
+            offset += 30 + label.length + bytes.length
+            extent += 46 + label.length
+            if (offset + extent > 0xffffffff) throw new RangeError()
+        }
+        const last = new DataView(new ArrayBuffer(22))
+        last.setUint32(0, 0x06054b50, true)
+        last.setUint16(8, parts.length, true)
+        last.setUint16(10, parts.length, true)
+        last.setUint32(12, extent, true)
+        last.setUint32(16, offset, true)
+        return new Blob([...entries, ...index, last.buffer], { type: "application/zip" })
+    }
+    function large(entries) {
+        return entries.reduce((total, entry) => total + entry.size, 0) > budget || entries.length > 2000
+    }
+    async function downloadable(archive, entries, signal, progress) {
+        if (!entries.length || large(entries)) throw new RangeError()
+        const parts = [], used = new Map()
+        for (const item of entries) {
+            const files = await archive.extract(item, signal)
+            if (parts.length + files.length > 10000) throw new RangeError()
+            parts.push(...reserve(files, item.live, used))
+            progress(parts.length, item)
+        }
+        if (parts.length === 1) {
+            return { name: parts[0].name, blob: new Blob([parts[0].bytes], { type: "application/octet-stream" }) }
+        }
+        return { name: "SealedPocket-Originals.zip", blob: zip(parts) }
+    }
+
+    // No overwrites. Choose a fresh directory inside the user-selected
+    // location. Abort a partial write if the user locks during the export.
+    async function folder(archive, entries, directory, signal, onSaved) {
+        const name = "SealedPocket-" + crypto.randomUUID().slice(0, 12)
+        const missing = async (root, leaf, isFile) => {
+            try {
+                if (isFile) await root.getFileHandle(leaf)
+                else await root.getDirectoryHandle(leaf)
+            } catch (error) {
+                if (error.name === "NotFoundError") return
+                throw error
+            }
+            throw new Error("Occupied")
+        }
+        function active() {
+            if (signal.aborted) throw new DOMException("Cancelled", "AbortError")
+        }
+        await missing(directory, name, false)
+        active()
+        const root = await directory.getDirectoryHandle(name, { create: true })
+        const used = new Map()
+        let saved = 0
+        for (const item of entries) {
+            active()
+            const split = item.live || item.kind === "note"
+            const parts = split ? await archive.extract(item, signal) : [{ name: item.name }]
+            for (const part of reserve(parts, item.live, used)) {
+                await missing(root, part.name, true)
+                active()
+                const handle = await root.getFileHandle(part.name, { create: true })
+                const out = await handle.createWritable()
+                try {
+                    active()
+                    if (part.bytes) await out.write(part.bytes)
+                    else await archive.read(item, data => out.write(data), signal)
+                    active()
+                    await out.close()
+                } catch (error) {
+                    try { await out.abort() } catch { /* The stream may already be closed. */ }
+                    throw error
+                }
+                onSaved(++saved)
+            }
+        }
+        return name
+    }
+    return Object.freeze({ large, downloadable, folder })
+})()
+</script>
+<script>
+const strings = {
+    "en": {
+        "reader": "Backup Reader",
+        "local": "Offline",
+        "localReader": "Local recovery",
+        "title": "Your originals, close at hand.",
+        "lead": "Open a backup or a shared file on this computer. Check the contents and save just what you need.",
+        "open": "Open an encrypted file",
+        "supports": "Choose a .spbackup file from SealedPocket.",
+        "drop": "Drop your file here",
+        "hint": "One file at a time",
+        "pick": "Choose file",
+        "change": "Change",
+        "password": "File password",
+        "passwordHint": "Password set when creating this file",
+        "reveal": "Show password",
+        "checking": "Verifying the entire file…",
+        "verify": "Verify and open",
+        "help": "Which password do I need?",
+        "instructions": "Use the separate file password. Your app login cannot open this file. For a shared file, ask the sender through a different channel.",
+        "trust": "Only open a reader obtained from the app or the official project. Never enter your password on a website or in an unknown copy.",
+        "privacy": "This reader works locally. It sends no files or passwords.",
+        "unavailable": "Open this trusted HTML file directly from your device in a current desktop browser.",
+        "invalid": "Could not verify the file. Check its password and try a complete, unchanged copy.",
+        "verified": "File verified",
+        "contents": "Backup contents",
+        "items": "{n} items",
+        "folders": "{n} folders",
+        "find": "Search names, titles or folders",
+        "kind": "Category",
+        "all": "All items",
+        "photo": "Photos",
+        "video": "Videos",
+        "audio": "Audio",
+        "document": "Documents",
+        "note": "Journal",
+        "live": "Live Photo",
+        "untitled": "Untitled",
+        "matches": "Select all results · {n}",
+        "take": "Save selected · {n}",
+        "one": "Save this item",
+        "clear": "Clear selection",
+        "empty": "No matching items",
+        "expiry": "Locks after 5 minutes of inactivity. Close the reader when you are done.",
+        "lock": "Lock",
+        "close": "Close",
+        "cancel": "Cancel",
+        "previous": "Previous page",
+        "next": "Next page",
+        "preview": "Preview",
+        "previewHint": "For this format or size, save the original and open it in a trusted local app.",
+        "preparing": "Preparing originals…",
+        "exportTitle": "Save unencrypted copies?",
+        "warning": "Anyone with access to the destination can open these copies. Location and other original metadata may be included. Only open files you trust.",
+        "policy": "Multiple files download as a ZIP. Duplicate names are numbered. Potentially active files get a .bin suffix. Entries export as text and images.",
+        "large": "For more than 256 MiB or 2,000 items, use Save to folder in desktop Chrome or Edge, or export in smaller groups. Completed files remain if cancelled.",
+        "save": "Download",
+        "saveFolder": "Save to folder",
+        "requested": "Download requested. Check your browser’s downloads to confirm.",
+        "written": "Saved to a new folder",
+        "problem": "Could not finish. Check the backup and destination, or save fewer items. Previously completed files are kept."
+    },
+    "zh-Hans": {
+        "reader": "备份读取器",
+        "local": "离线使用",
+        "localReader": "本机取回",
+        "title": "把原件取回来",
+        "lead": "在这台电脑上打开备份或收到的加密文件，查看清单，挑选要保存的原件。",
+        "open": "打开加密文件",
+        "supports": "选择 SealedPocket 生成的 .spbackup 文件。",
+        "drop": "拖放文件到这里",
+        "hint": "每次打开一份",
+        "pick": "选择文件",
+        "change": "更换",
+        "password": "文件密码",
+        "passwordHint": "输入创建这份文件时设置的密码",
+        "reveal": "显示密码",
+        "checking": "正在核验整份文件…",
+        "verify": "核验并打开",
+        "help": "应该使用哪个密码？",
+        "instructions": "请输入单独设置的备份或分享密码。应用登录密码不能打开这份文件。如果来自他人，请通过另一个渠道向对方索取文件密码。",
+        "trust": "只使用从应用内或官方项目获取的读取器。不要在网页或来源不明的副本中输入密码。",
+        "privacy": "读取器只在本机处理文件，不上传资料或密码。",
+        "unavailable": "请将可信的 HTML 文件存到本机，再用新版电脑浏览器直接打开。",
+        "invalid": "文件核验失败。请检查文件密码，并确认副本完整、未被修改。",
+        "verified": "整份文件已核验",
+        "contents": "文件清单",
+        "items": "{n} 项",
+        "folders": "{n} 个文件夹",
+        "find": "搜索文件名、标题或文件夹",
+        "kind": "类别",
+        "all": "全部资料",
+        "photo": "照片",
+        "video": "视频",
+        "audio": "音频",
+        "document": "文件",
+        "note": "日记",
+        "live": "实况照片",
+        "untitled": "未命名",
+        "matches": "全选当前结果 · {n} 项",
+        "take": "保存所选 · {n} 项",
+        "one": "保存这一项",
+        "clear": "取消选择",
+        "empty": "没有符合条件的资料",
+        "expiry": "闲置 5 分钟后自动锁定。取回完成后请关闭读取器。",
+        "lock": "锁定",
+        "close": "关闭",
+        "cancel": "取消",
+        "previous": "上一页",
+        "next": "下一页",
+        "preview": "预览",
+        "previewHint": "此格式或大小暂不支持预览。请先保存原件，再用可信的本机应用打开。",
+        "preparing": "正在准备原件…",
+        "exportTitle": "保存未加密的副本？",
+        "warning": "能访问保存位置的人都可以打开这些副本。原件可能含定位信息。请只打开来源可信的文件。",
+        "policy": "多个文件将下载为 ZIP。同名文件自动编号，可能执行代码的文件名会追加 .bin。日记导出为文字和插图。",
+        "large": "超过 256 MiB 或 2,000 项，请在电脑端 Chrome 或 Edge 中选“存到文件夹”，或分批保存。取消后已完成的文件仍会保留。",
+        "save": "下载副本",
+        "saveFolder": "存到文件夹",
+        "requested": "已请求下载。请在浏览器的下载记录中确认是否保存成功。",
+        "written": "已保存到新文件夹",
+        "problem": "未能完成。请检查备份和保存位置，或减少选择数量。之前已完成的文件会保留。"
+    },
+    "zh-Hant": {
+        "reader": "備份讀取器",
+        "local": "離線使用",
+        "localReader": "本機取回",
+        "title": "取回你的原件",
+        "lead": "在這台電腦開啟備份或收到的加密檔案，檢視清單，挑選要儲存的原件。",
+        "open": "開啟加密檔案",
+        "supports": "選取 SealedPocket 建立的 .spbackup 檔案。",
+        "drop": "將檔案拖到這裡",
+        "hint": "一次開啟一份",
+        "pick": "選取檔案",
+        "change": "更換",
+        "password": "檔案密碼",
+        "passwordHint": "輸入建立此檔案時設定的密碼",
+        "reveal": "顯示密碼",
+        "checking": "正在驗證整份檔案…",
+        "verify": "驗證並開啟",
+        "help": "該使用哪個密碼？",
+        "instructions": "請使用獨立設定的備份或分享密碼。App 登入密碼無法開啟此檔。收到分享時，請透過另一個管道詢問寄件人。",
+        "trust": "只使用從 App 或官方專案取得的讀取器。請勿在網站或來源不明的副本輸入密碼。",
+        "privacy": "讀取器只在本機處理檔案，不上傳資料或密碼。",
+        "unavailable": "請將可信任的 HTML 檔案存到本機，再用新版電腦瀏覽器直接開啟。",
+        "invalid": "檔案驗證失敗。請檢查密碼及檔案完整性。",
+        "verified": "整份檔案已驗證",
+        "contents": "檔案清單",
+        "items": "{n} 項",
+        "folders": "{n} 個資料夾",
+        "find": "搜尋檔名、標題或資料夾",
+        "kind": "類別",
+        "all": "全部資料",
+        "photo": "照片",
+        "video": "影片",
+        "audio": "音訊",
+        "document": "檔案",
+        "note": "日記",
+        "live": "原況照片",
+        "untitled": "未命名",
+        "matches": "全選搜尋結果 · {n} 項",
+        "take": "儲存所選 · {n} 項",
+        "one": "儲存此項目",
+        "clear": "取消選取",
+        "empty": "無相符資料",
+        "expiry": "閒置 5 分鐘後自動鎖定。取回後請關閉讀取器。",
+        "lock": "鎖定",
+        "close": "關閉",
+        "cancel": "取消",
+        "previous": "上一頁",
+        "next": "下一頁",
+        "preview": "預覽",
+        "previewHint": "此格式或大小暫不支援預覽。請先儲存原件，再用可信任的本機 App 開啟。",
+        "preparing": "正在準備原件…",
+        "exportTitle": "儲存未加密的副本？",
+        "warning": "能存取儲存位置的人都可以開啟這些副本。原件可能含位置資訊。請只開啟可信任的檔案。",
+        "policy": "多個檔案會下載為 ZIP。同名檔案自動編號，可能執行程式的檔案會加上 .bin。日記匯出為文字和插圖。",
+        "large": "超過 256 MiB 或 2,000 項，請在電腦版 Chrome 或 Edge 選「存到資料夾」，或分批儲存。取消後已完成的檔案會保留。",
+        "save": "下載副本",
+        "saveFolder": "存到資料夾",
+        "requested": "已要求下載。請在瀏覽器的下載紀錄中確認是否成功。",
+        "written": "已儲存到新資料夾",
+        "problem": "無法完成。請檢查備份和儲存位置，或減少選取項目。已完成的檔案會保留。"
+    },
+    "ja": {
+        "reader": "バックアップリーダー",
+        "local": "オフライン",
+        "localReader": "端末上で復元",
+        "title": "原本を手元に",
+        "lead": "パソコンでバックアップや共有ファイルを開き、内容を確認して必要な原本だけを保存できます。",
+        "open": "暗号化ファイルを開く",
+        "supports": "SealedPocket の .spbackup を選択します。",
+        "drop": "ここにドロップ",
+        "hint": "1件ずつ開く",
+        "pick": "ファイル選択",
+        "change": "変更",
+        "password": "ファイルのパスワード",
+        "passwordHint": "作成時に設定したパスワード",
+        "reveal": "パスワードを表示",
+        "checking": "ファイル全体を検証中…",
+        "verify": "検証して開く",
+        "help": "どのパスワードを使いますか？",
+        "instructions": "バックアップまたは共有用のパスワードを使います。ログインパスワードでは開けません。共有元に別の手段で確認してください。",
+        "trust": "アプリまたは公式プロジェクトのリーダーのみを使い、不明なコピーやサイトにパスワードを入力しないでください。",
+        "privacy": "このリーダーは端末内で処理し、ファイルやパスワードを送信しません。",
+        "unavailable": "信頼できるHTMLファイルを端末に保存し、最新のPCブラウザで直接開いてください。",
+        "invalid": "検証できません。パスワードとファイルが完全なことを確認してください。",
+        "verified": "検証済み",
+        "contents": "ファイル一覧",
+        "items": "{n} 件",
+        "folders": "{n} フォルダ",
+        "find": "名前、タイトル、フォルダを検索",
+        "kind": "種類",
+        "all": "すべて",
+        "photo": "写真",
+        "video": "ビデオ",
+        "audio": "オーディオ",
+        "document": "書類",
+        "note": "日記",
+        "live": "Live Photo",
+        "untitled": "名称未設定",
+        "matches": "結果を全選択 · {n} 件",
+        "take": "選択を保存 · {n} 件",
+        "one": "この項目を保存",
+        "clear": "選択を解除",
+        "empty": "一致する項目がありません",
+        "expiry": "5分間操作しないとロックします。使用後は閉じてください。",
+        "lock": "ロック",
+        "close": "閉じる",
+        "cancel": "キャンセル",
+        "previous": "前のページ",
+        "next": "次のページ",
+        "preview": "プレビュー",
+        "previewHint": "この形式またはサイズは、原本を保存して信頼できるアプリで開いてください。",
+        "preparing": "原本を準備中…",
+        "exportTitle": "暗号化されていないコピーを保存しますか？",
+        "warning": "保存先にアクセスできる人はコピーを開けます。位置情報を含む場合があります。信頼できるファイルだけを開いてください。",
+        "policy": "複数ファイルはZIPで保存します。同名ファイルには番号、実行可能な形式には .bin が付きます。日記は文字と画像に分かれます。",
+        "large": "256 MiB または2,000件を超える場合はPC版ChromeかEdgeでフォルダに保存するか、分割してください。キャンセル後も保存済みのファイルは残ります。",
+        "save": "ダウンロード",
+        "saveFolder": "フォルダに保存",
+        "requested": "ダウンロードを要求しました。ブラウザの履歴を確認してください。",
+        "written": "新しいフォルダに保存しました",
+        "problem": "完了できません。ファイルと保存先を確認するか、選択数を減らしてください。保存済みのファイルは残ります。"
+    },
+    "de": {
+        "reader": "Backup-Leser",
+        "local": "Offline",
+        "localReader": "Lokaler Zugriff",
+        "title": "Deine Originale griffbereit",
+        "lead": "Öffne ein Backup oder eine geteilte Datei auf diesem Computer und sichere die gewünschten Originale.",
+        "open": "Datei öffnen",
+        "supports": "Wähle eine .spbackup-Datei aus SealedPocket.",
+        "drop": "Datei hier ablegen",
+        "hint": "Jeweils eine Datei",
+        "pick": "Auswählen",
+        "change": "Wechseln",
+        "password": "Dateipasswort",
+        "passwordHint": "Beim Erstellen vergebenes Passwort",
+        "reveal": "Passwort anzeigen",
+        "checking": "Datei wird vollständig geprüft…",
+        "verify": "Prüfen und öffnen",
+        "help": "Welches Passwort brauche ich?",
+        "instructions": "Verwende das separate Datei- oder Backup-Passwort. Das App-Passwort öffnet die Datei nicht. Frage den Absender über einen anderen Kanal.",
+        "trust": "Verwende nur den Leser aus der App oder dem offiziellen Projekt. Gib das Passwort nie auf Webseiten oder in fremden Kopien ein.",
+        "privacy": "Dieser Leser arbeitet lokal und versendet keine Dateien oder Passwörter.",
+        "unavailable": "Öffne diese vertrauenswürdige HTML-Datei direkt vom Gerät in einem aktuellen Desktop-Browser.",
+        "invalid": "Prüfung fehlgeschlagen. Prüfe das Passwort und verwende eine vollständige, unveränderte Kopie.",
+        "verified": "Datei geprüft",
+        "contents": "Inhalt",
+        "items": "{n} Elemente",
+        "folders": "{n} Ordner",
+        "find": "Namen, Titel oder Ordner suchen",
+        "kind": "Kategorie",
+        "all": "Alle",
+        "photo": "Fotos",
+        "video": "Videos",
+        "audio": "Audio",
+        "document": "Dokumente",
+        "note": "Tagebuch",
+        "live": "Live Photo",
+        "untitled": "Ohne Titel",
+        "matches": "Alle Treffer · {n}",
+        "take": "Auswahl sichern · {n}",
+        "one": "Element sichern",
+        "clear": "Auswahl aufheben",
+        "empty": "Keine Treffer",
+        "expiry": "Sperre nach 5 Minuten Inaktivität. Schließe den Leser anschließend.",
+        "lock": "Sperren",
+        "close": "Schließen",
+        "cancel": "Abbrechen",
+        "previous": "Vorherige Seite",
+        "next": "Nächste Seite",
+        "preview": "Vorschau",
+        "previewHint": "Speichere das Original und öffne es bei diesem Format oder dieser Größe in einer vertrauenswürdigen App.",
+        "preparing": "Originale werden vorbereitet…",
+        "exportTitle": "Unverschlüsselt sichern?",
+        "warning": "Jeder mit Zugriff auf den Speicherort kann die Kopien öffnen. Ortsdaten können enthalten sein. Öffne nur vertrauenswürdige Dateien.",
+        "policy": "Mehrere Dateien als ZIP. Gleiche Namen werden nummeriert, aktive Formate erhalten .bin. Tagebuch als Text und Bilder.",
+        "large": "Über 256 MiB oder 2.000 Elemente in Chrome oder Edge im Ordner sichern oder aufteilen. Fertige Dateien bleiben bei Abbruch erhalten.",
+        "save": "Herunterladen",
+        "saveFolder": "In Ordner sichern",
+        "requested": "Download angefordert. Prüfe die Downloads im Browser.",
+        "written": "In neuem Ordner gesichert",
+        "problem": "Prüfe Datei und Ziel oder wähle weniger aus. Fertige Dateien bleiben erhalten."
+    },
+    "fr": {
+        "reader": "Lecteur de sauvegardes",
+        "local": "Hors ligne",
+        "localReader": "Récupération locale",
+        "title": "Retrouvez vos originaux",
+        "lead": "Ouvrez une sauvegarde ou un fichier partagé sur cet ordinateur et enregistrez uniquement les originaux voulus.",
+        "open": "Ouvrir un fichier chiffré",
+        "supports": "Choisissez un fichier .spbackup de SealedPocket.",
+        "drop": "Déposez le fichier ici",
+        "hint": "Un fichier à la fois",
+        "pick": "Choisir",
+        "change": "Changer",
+        "password": "Mot de passe du fichier",
+        "passwordHint": "Défini lors de la création",
+        "reveal": "Afficher le mot de passe",
+        "checking": "Vérification du fichier entier…",
+        "verify": "Vérifier et ouvrir",
+        "help": "Quel mot de passe utiliser ?",
+        "instructions": "Utilisez le mot de passe du fichier. Le code de l’app ne l’ouvre pas. Demandez le mot de passe à l’expéditeur par un autre canal.",
+        "trust": "Utilisez seulement le lecteur fourni par l’app ou le projet officiel. Ne saisissez jamais le mot de passe sur un site ou dans une copie inconnue.",
+        "privacy": "Le lecteur fonctionne localement. Il n’envoie ni fichiers ni mots de passe.",
+        "unavailable": "Ouvrez ce fichier HTML de confiance depuis votre appareil dans un navigateur de bureau à jour.",
+        "invalid": "Vérification impossible. Vérifiez le mot de passe et utilisez une copie complète et intacte.",
+        "verified": "Fichier vérifié",
+        "contents": "Contenu du fichier",
+        "items": "{n} éléments",
+        "folders": "{n} dossiers",
+        "find": "Rechercher un nom, titre ou dossier",
+        "kind": "Catégorie",
+        "all": "Tous",
+        "photo": "Photos",
+        "video": "Vidéos",
+        "audio": "Audio",
+        "document": "Documents",
+        "note": "Journal",
+        "live": "Live Photo",
+        "untitled": "Sans titre",
+        "matches": "Tout sélectionner · {n}",
+        "take": "Enregistrer · {n}",
+        "one": "Enregistrer cet élément",
+        "clear": "Désélectionner",
+        "empty": "Aucun résultat",
+        "expiry": "Verrouillage après 5 min sans activité. Fermez le lecteur après usage.",
+        "lock": "Verrouiller",
+        "close": "Fermer",
+        "cancel": "Annuler",
+        "previous": "Page précédente",
+        "next": "Page suivante",
+        "preview": "Aperçu",
+        "previewHint": "Pour ce format ou cette taille, enregistrez l’original et ouvrez-le dans une application locale fiable.",
+        "preparing": "Préparation des originaux…",
+        "exportTitle": "Enregistrer sans chiffrement ?",
+        "warning": "Quiconque a accès au dossier peut lire les copies. Elles peuvent inclure la localisation. N’ouvrez que les fichiers de confiance.",
+        "policy": "Plusieurs fichiers en ZIP. Les doublons sont numérotés, les fichiers actifs reçoivent .bin. Journal en texte et images.",
+        "large": "Au-delà de 256 Mio ou 2 000 éléments, enregistrez dans un dossier sur Chrome ou Edge ou séparez les lots. Les fichiers terminés restent en cas d’annulation.",
+        "save": "Télécharger",
+        "saveFolder": "Enregistrer dans un dossier",
+        "requested": "Téléchargement demandé. Vérifiez les téléchargements du navigateur.",
+        "written": "Enregistré dans un nouveau dossier",
+        "problem": "Vérifiez le fichier et le dossier ou réduisez la sélection. Les fichiers terminés restent."
+    },
+    "es": {
+        "reader": "Lector de copias",
+        "local": "Sin conexión",
+        "localReader": "Recuperación local",
+        "title": "Recupera tus originales",
+        "lead": "Abre una copia o un archivo compartido en este equipo y guarda solo los originales que necesitas.",
+        "open": "Abrir archivo cifrado",
+        "supports": "Elige un archivo .spbackup de SealedPocket.",
+        "drop": "Arrastra aquí el archivo",
+        "hint": "De uno en uno",
+        "pick": "Elegir",
+        "change": "Cambiar",
+        "password": "Contraseña del archivo",
+        "passwordHint": "Definida al crear el archivo",
+        "reveal": "Mostrar contraseña",
+        "checking": "Verificando el archivo completo…",
+        "verify": "Verificar y abrir",
+        "help": "¿Qué contraseña necesito?",
+        "instructions": "Usa la contraseña de la copia o del archivo compartido. La de la app no sirve. Pídesela al remitente por otro medio.",
+        "trust": "Usa solo el lector de la app o el proyecto oficial. Nunca escribas la contraseña en un sitio web o una copia desconocida.",
+        "privacy": "El lector funciona localmente. No envía archivos ni contraseñas.",
+        "unavailable": "Abre este HTML de confianza desde tu equipo con un navegador actualizado.",
+        "invalid": "No se pudo verificar. Comprueba la contraseña y usa una copia completa sin cambios.",
+        "verified": "Archivo verificado",
+        "contents": "Contenido del archivo",
+        "items": "{n} elementos",
+        "folders": "{n} carpetas",
+        "find": "Buscar nombre, título o carpeta",
+        "kind": "Categoría",
+        "all": "Todo",
+        "photo": "Fotos",
+        "video": "Vídeos",
+        "audio": "Audio",
+        "document": "Documentos",
+        "note": "Diario",
+        "live": "Live Photo",
+        "untitled": "Sin título",
+        "matches": "Seleccionar todo · {n}",
+        "take": "Guardar selección · {n}",
+        "one": "Guardar elemento",
+        "clear": "Quitar selección",
+        "empty": "Sin coincidencias",
+        "expiry": "Se bloquea tras 5 minutos de inactividad. Cierra el lector al terminar.",
+        "lock": "Bloquear",
+        "close": "Cerrar",
+        "cancel": "Cancelar",
+        "previous": "Página anterior",
+        "next": "Página siguiente",
+        "preview": "Vista previa",
+        "previewHint": "Por el formato o tamaño, guarda el original y ábrelo en una aplicación de confianza.",
+        "preparing": "Preparando originales…",
+        "exportTitle": "¿Guardar sin cifrar?",
+        "warning": "Quien acceda al destino podrá abrir las copias. Pueden incluir ubicación. Abre solo archivos de confianza.",
+        "policy": "Varios archivos se descargan en ZIP. Los nombres repetidos se numeran y a los activos se les añade .bin. El diario se guarda como texto e imágenes.",
+        "large": "Si superas 256 MiB o 2.000 elementos, guarda en carpeta en Chrome o Edge o divide la selección. Los archivos terminados se conservan al cancelar.",
+        "save": "Descargar",
+        "saveFolder": "Guardar en carpeta",
+        "requested": "Descarga solicitada. Revisa las descargas del navegador.",
+        "written": "Guardado en nueva carpeta",
+        "problem": "Comprueba la copia y el destino o elige menos archivos. Se conservan los ya guardados."
+    },
+    "pt-BR": {
+        "reader": "Leitor de backups",
+        "local": "Off-line",
+        "localReader": "Recuperação local",
+        "title": "Recupere seus originais",
+        "lead": "Abra um backup ou arquivo compartilhado neste computador e salve apenas os originais que deseja.",
+        "open": "Abrir arquivo criptografado",
+        "supports": "Escolha um arquivo .spbackup do SealedPocket.",
+        "drop": "Solte o arquivo aqui",
+        "hint": "Um arquivo por vez",
+        "pick": "Escolher",
+        "change": "Trocar",
+        "password": "Senha do arquivo",
+        "passwordHint": "Definida na criação",
+        "reveal": "Mostrar senha",
+        "checking": "Verificando o arquivo inteiro…",
+        "verify": "Verificar e abrir",
+        "help": "Qual senha devo usar?",
+        "instructions": "Use a senha específica do arquivo. A senha do app não abre o arquivo. Peça ao remetente por outro meio.",
+        "trust": "Use apenas o leitor do app ou do projeto oficial. Nunca digite a senha em um site ou cópia desconhecida.",
+        "privacy": "O leitor funciona localmente. Não envia arquivos nem senhas.",
+        "unavailable": "Abra o HTML confiável salvo no computador em um navegador atualizado.",
+        "invalid": "Falha na verificação. Confira a senha e use uma cópia completa e inalterada.",
+        "verified": "Arquivo verificado",
+        "contents": "Conteúdo do arquivo",
+        "items": "{n} itens",
+        "folders": "{n} pastas",
+        "find": "Buscar nome, título ou pasta",
+        "kind": "Categoria",
+        "all": "Tudo",
+        "photo": "Fotos",
+        "video": "Vídeos",
+        "audio": "Áudio",
+        "document": "Documentos",
+        "note": "Diário",
+        "live": "Live Photo",
+        "untitled": "Sem título",
+        "matches": "Selecionar tudo · {n}",
+        "take": "Salvar seleção · {n}",
+        "one": "Salvar este item",
+        "clear": "Desmarcar",
+        "empty": "Nenhum resultado",
+        "expiry": "Bloqueia após 5 minutos sem uso. Feche o leitor ao terminar.",
+        "lock": "Bloquear",
+        "close": "Fechar",
+        "cancel": "Cancelar",
+        "previous": "Página anterior",
+        "next": "Próxima página",
+        "preview": "Prévia",
+        "previewHint": "Para este formato ou tamanho, salve o original e abra em um aplicativo local confiável.",
+        "preparing": "Preparando originais…",
+        "exportTitle": "Salvar sem criptografia?",
+        "warning": "Quem tem acesso ao destino pode abrir as cópias. Podem conter localização. Abra apenas arquivos confiáveis.",
+        "policy": "Vários arquivos em ZIP. Nomes repetidos são numerados, arquivos ativos recebem .bin. Diário em texto e imagens.",
+        "large": "Acima de 256 MiB ou 2.000 itens use uma pasta no Chrome ou Edge ou divida em grupos. Os arquivos concluídos ficam ao cancelar.",
+        "save": "Baixar",
+        "saveFolder": "Salvar na pasta",
+        "requested": "Download solicitado. Confira os downloads do navegador.",
+        "written": "Salvo em nova pasta",
+        "problem": "Verifique o arquivo e o destino ou reduza a seleção. Os arquivos concluídos são mantidos."
+    },
+    "pl": {
+        "reader": "Czytnik kopii",
+        "local": "Offline",
+        "localReader": "Odzyskiwanie lokalne",
+        "title": "Odzyskaj oryginały",
+        "lead": "Otwórz kopię lub udostępniony plik na tym komputerze i zapisz wybrane oryginały.",
+        "open": "Otwórz zaszyfrowany plik",
+        "supports": "Wybierz plik .spbackup z SealedPocket.",
+        "drop": "Upuść plik tutaj",
+        "hint": "Jeden plik naraz",
+        "pick": "Wybierz",
+        "change": "Zmień",
+        "password": "Hasło do pliku",
+        "passwordHint": "Ustawione przy tworzeniu pliku",
+        "reveal": "Pokaż hasło",
+        "checking": "Sprawdzanie całego pliku…",
+        "verify": "Sprawdź i otwórz",
+        "help": "Którego hasła użyć?",
+        "instructions": "Użyj oddzielnego hasła do kopii lub pliku. Hasło aplikacji nie otworzy pliku. Poproś nadawcę o hasło innym kanałem.",
+        "trust": "Używaj czytnika z aplikacji lub oficjalnego projektu. Nie podawaj hasła w witrynie ani nieznanej kopii.",
+        "privacy": "Czytnik działa lokalnie. Nie wysyła plików ani haseł.",
+        "unavailable": "Otwórz zaufany plik HTML z urządzenia w aktualnej przeglądarce komputerowej.",
+        "invalid": "Weryfikacja nie powiodła się. Sprawdź hasło i kompletność pliku.",
+        "verified": "Plik sprawdzony",
+        "contents": "Zawartość pliku",
+        "items": "Pozycje · {n}",
+        "folders": "Foldery · {n}",
+        "find": "Szukaj nazwy, tytułu lub folderu",
+        "kind": "Kategoria",
+        "all": "Wszystkie",
+        "photo": "Zdjęcia",
+        "video": "Wideo",
+        "audio": "Dźwięk",
+        "document": "Dokumenty",
+        "note": "Dziennik",
+        "live": "Live Photo",
+        "untitled": "Bez tytułu",
+        "matches": "Zaznacz wyniki · {n}",
+        "take": "Zapisz wybrane · {n}",
+        "one": "Zapisz element",
+        "clear": "Odznacz",
+        "empty": "Brak wyników",
+        "expiry": "Blokada po 5 minutach bezczynności. Po użyciu zamknij czytnik.",
+        "lock": "Zablokuj",
+        "close": "Zamknij",
+        "cancel": "Anuluj",
+        "previous": "Poprzednia strona",
+        "next": "Następna strona",
+        "preview": "Podgląd",
+        "previewHint": "Ten format lub rozmiar wymaga zapisania oryginału i otwarcia go w zaufanej aplikacji.",
+        "preparing": "Przygotowywanie oryginałów…",
+        "exportTitle": "Zapisać bez szyfrowania?",
+        "warning": "Każdy z dostępem do miejsca docelowego otworzy kopie. Mogą zawierać lokalizację. Otwieraj tylko zaufane pliki.",
+        "policy": "Wiele plików w ZIP. Powtarzające się nazwy dostają numer, pliki aktywne końcówkę .bin. Dziennik jako tekst i zdjęcia.",
+        "large": "Ponad 256 MiB lub 2000 pozycji zapisz do folderu w Chrome lub Edge albo podziel na grupy. Gotowe pliki pozostaną po anulowaniu.",
+        "save": "Pobierz",
+        "saveFolder": "Zapisz do folderu",
+        "requested": "Wysłano żądanie pobrania. Sprawdź listę pobrań.",
+        "written": "Zapisano w nowym folderze",
+        "problem": "Sprawdź plik i miejsce docelowe lub zmniejsz wybór. Gotowe pliki pozostają."
+    },
+    "id": {
+        "reader": "Pembaca cadangan",
+        "local": "Luring",
+        "localReader": "Pemulihan lokal",
+        "title": "Ambil kembali file asli",
+        "lead": "Buka cadangan atau file yang dibagikan di komputer ini. Periksa isinya dan simpan yang diperlukan.",
+        "open": "Buka file terenkripsi",
+        "supports": "Pilih file .spbackup dari SealedPocket.",
+        "drop": "Letakkan file di sini",
+        "hint": "Satu file setiap kali",
+        "pick": "Pilih file",
+        "change": "Ganti",
+        "password": "Kata sandi file",
+        "passwordHint": "Ditetapkan saat membuat file",
+        "reveal": "Tampilkan kata sandi",
+        "checking": "Memverifikasi seluruh file…",
+        "verify": "Verifikasi dan buka",
+        "help": "Kata sandi yang mana?",
+        "instructions": "Gunakan kata sandi khusus file, bukan kata sandi masuk aplikasi. Untuk file bersama, minta kepada pengirim melalui saluran lain.",
+        "trust": "Gunakan pembaca dari aplikasi atau proyek resmi. Jangan masukkan kata sandi di situs atau salinan tak dikenal.",
+        "privacy": "Pembaca bekerja lokal tanpa mengirim file atau kata sandi.",
+        "unavailable": "Buka HTML tepercaya ini langsung dari perangkat di peramban desktop terbaru.",
+        "invalid": "Gagal memverifikasi. Periksa kata sandi dan gunakan salinan lengkap tanpa perubahan.",
+        "verified": "File terverifikasi",
+        "contents": "Isi file",
+        "items": "{n} item",
+        "folders": "{n} folder",
+        "find": "Cari nama, judul, atau folder",
+        "kind": "Kategori",
+        "all": "Semua",
+        "photo": "Foto",
+        "video": "Video",
+        "audio": "Audio",
+        "document": "Dokumen",
+        "note": "Jurnal",
+        "live": "Live Photo",
+        "untitled": "Tanpa judul",
+        "matches": "Pilih semua hasil · {n}",
+        "take": "Simpan pilihan · {n}",
+        "one": "Simpan item",
+        "clear": "Batalkan pilihan",
+        "empty": "Tidak ada hasil",
+        "expiry": "Terkunci setelah 5 menit tidak aktif. Tutup setelah selesai.",
+        "lock": "Kunci",
+        "close": "Tutup",
+        "cancel": "Batal",
+        "previous": "Halaman sebelumnya",
+        "next": "Halaman berikutnya",
+        "preview": "Pratinjau",
+        "previewHint": "Untuk format atau ukuran ini, simpan file asli dan buka di aplikasi lokal tepercaya.",
+        "preparing": "Menyiapkan file asli…",
+        "exportTitle": "Simpan tanpa enkripsi?",
+        "warning": "Siapa pun dengan akses ke tujuan dapat membuka salinan, termasuk data lokasi. Hanya buka file tepercaya.",
+        "policy": "Beberapa file diunduh sebagai ZIP. Nama yang sama diberi nomor, file aktif diberi akhiran .bin. Jurnal berupa teks dan gambar.",
+        "large": "Di atas 256 MiB atau 2.000 item, simpan ke folder di Chrome atau Edge, atau bagi pilihan. File yang selesai tetap ada jika dibatalkan.",
+        "save": "Unduh",
+        "saveFolder": "Simpan ke folder",
+        "requested": "Unduhan diminta. Periksa daftar unduhan peramban.",
+        "written": "Disimpan ke folder baru",
+        "problem": "Periksa cadangan dan tujuan atau kurangi pilihan. File yang selesai tetap ada."
+    }
+};
+(() => {
+    "use strict"
+    const get = id => document.getElementById(id)
+    const names = {"zh-Hans":"简体中文", "zh-Hant":"繁體中文", en:"English", ja:"日本語", de:"Deutsch",
+        fr:"Français", es:"Español", "pt-BR":"Português", pl:"Polski", id:"Indonesia"}
+    function preferred() {
+        const code = navigator.language || "en"
+        if (/^zh/i.test(code)) return /TW|HK|Hant|MO/i.test(code) ? "zh-Hant" : "zh-Hans"
+        const base = code.split("-")[0]
+        if (base === "pt") return "pt-BR"
+        return Object.hasOwn(names, base) ? base : "en"
+    }
+    let lang = preferred()
+    const t = (key, number) => strings[lang][key].replace("{n}", number)
+    const size = bytes => {
+        let i = 0
+        while (bytes >= 1024 && i < 4) { bytes /= 1024; i++ }
+        return bytes.toLocaleString(lang, { maximumFractionDigits: 1 }) + " " + ["B", "KiB", "MiB", "GiB", "TiB"][i]
+    }
+    const display = value => value.replace(/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "") || t("untitled")
+    const option = (value, label) => {
+        const item = document.createElement("option")
+        item.value = value
+        item.textContent = label
+        return item
+    }
+    function icon(name) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+        const use = document.createElementNS(svg.namespaceURI, "use")
+        use.setAttribute("href", "#" + name + "-icon")
+        svg.append(use)
+        svg.setAttribute("aria-hidden", "true")
+        return svg
+    }
+    function text(id, value) { get(id).textContent = value }
+    function show(id, visible) { get(id).hidden = !visible }
+    function message(id, value) { text(id, value); show(id, Boolean(value)) }
+    function element(tag, css, value) {
+        const el = document.createElement(tag)
+        if (css) el.className = css
+        if (value != null) el.textContent = value
+        return el
+    }
+
+    const input = get("file"), secret = get("password"), picker = get("pick")
+    const query = get("query"), category = get("category"), toggleAll = get("all")
+    const viewer = get("viewer"), exporter = get("exporter")
+    const offline = location.protocol === "file:" && window.isSecureContext && !!crypto.subtle &&
+        typeof Blob.prototype.arrayBuffer === "function" && typeof HTMLDialogElement !== "undefined"
+    const folderSupport = typeof window.showDirectoryPicker === "function" && !!crypto.randomUUID
+    const pageSize = 40
+    let picked, vault, session, preview, operation
+    let results = [], selection = new Set(), page = 0, output = [], urls = new Set()
+    let last = Date.now()
+    function activity() { last = Date.now() }
+    function clearSecret() {
+        secret.value = ""
+        secret.type = "password"
+        get("reveal").setAttribute("aria-pressed", "false")
+    }
+    function choose(file) {
+        if (!offline || session) return
+        picked = file
+        clearSecret()
+        message("error", "")
+        updateFile()
+        if (file) secret.focus()
+    }
+    function controls() {
+        get("unlock").disabled = !offline || !picked || !secret.value || !!session
+        for (const el of [picker, input, secret, get("reveal")]) el.disabled = !offline || !!session
+        show("stop", !!session && !vault)
+        show("opening", !!session && !vault)
+        show("unlock", !session || !!vault)
+    }
+    function updateFile() {
+        text("name", picked ? display(picked.name) : t("drop"))
+        text("fileHint", picked ? size(picked.size) : t("hint"))
+        text("pickLabel", t(picked ? "change" : "pick"))
+        if (!offline) message("error", t("unavailable"))
+        controls()
+    }
+    function localize() {
+        document.documentElement.lang = lang
+        document.title = "SealedPocket · " + t("reader")
+        for (const node of document.querySelectorAll("[data-copy]")) node.textContent = t(node.dataset.copy)
+        for (const node of document.querySelectorAll("[data-label]")) node.setAttribute("aria-label", t(node.dataset.label))
+        for (const node of document.querySelectorAll("[data-placeholder]")) node.placeholder = t(node.dataset.placeholder)
+        get("lock").setAttribute("aria-label", t("lock"))
+        const selected = category.value
+        category.replaceChildren(...["all", "photo", "video", "audio", "document", "note"].map(kind => option(kind, t(kind))))
+        category.value = selected || "all"
+        updateFile()
+        if (vault) { facts(); render() }
+    }
+    async function open() {
+        if (get("unlock").disabled) return
+        const action = new AbortController()
+        session = action
+        message("error", "")
+        get("progress").value = 0
+        controls()
+        activity()
+        let password = secret.value
+        clearSecret()
+        try {
+            const task = PocketArchive.open(picked, password, action.signal, progress => {
+                if (!action.signal.aborted) get("progress").value = progress
+            })
+            password = ""
+            const archive = await task
+            if (action.signal.aborted) { archive.close(); return }
+            vault = archive
+            show("landing", false)
+            show("vault", true)
+            show("lock", true)
+            facts()
+            filter()
+            activity()
+            get("contentsTitle").focus()
+        } catch {
+            if (action.signal.aborted) return
+            vault?.close()
+            vault = session = null
+            show("vault", false)
+            show("lock", false)
+            show("landing", true)
+            controls()
+            message("error", t("invalid"))
+            secret.focus()
+        }
+    }
+    function lock(focus = true) {
+        session?.abort()
+        operation?.abort()
+        stopPreview()
+        dismissExport()
+        get("takeOne").onclick = null
+        for (const url of downloads) URL.revokeObjectURL(url)
+        downloads.clear()
+        if (viewer.open) viewer.close()
+        vault?.close()
+        session = vault = picked = operation = null
+        output = []
+        results = []
+        selection.clear()
+        for (const url of urls) URL.revokeObjectURL(url)
+        urls.clear()
+        clearSecret()
+        input.value = query.value = ""
+        category.value = "all"
+        get("rows").replaceChildren()
+        for (const id of ["matches", "takeLabel", "page", "savingStatus"]) text(id, "")
+        toggleAll.checked = toggleAll.indeterminate = false
+        get("progress").value = 0
+        text("savingStatus", t("preparing"))
+        for (const id of ["facts", "feedback", "error", "viewTitle", "selectionCount", "saveProblem"]) message(id, "")
+        get("how").open = false
+        show("vault", false)
+        show("lock", false)
+        show("landing", true)
+        updateFile()
+        if (focus) get("introTitle").focus()
+    }
+    function facts() {
+        message("facts", [vault.created.toLocaleDateString(lang), t("items", vault.entries.length),
+            t("folders", vault.folderCount), size(picked.size)].join("  ·  "))
+    }
+    function filter() {
+        if (!vault) return
+        // Never include a previously selected, now-hidden result in a save.
+        selection.clear()
+        message("feedback", "")
+        const search = query.value.trim().normalize("NFKC").toLocaleLowerCase(lang)
+        results = vault.entries.filter(entry => (category.value === "all" || entry.kind === category.value)
+            && (!search || (entry.name + " " + entry.folder).normalize("NFKC").toLocaleLowerCase(lang).includes(search)))
+        page = 0
+        render()
+    }
+    function tally() {
+        get("take").disabled = !selection.size
+        get("clear").disabled = !selection.size
+        text("takeLabel", t("take", selection.size))
+        text("matches", t("matches", results.length))
+        toggleAll.disabled = !results.length
+        let matches = 0
+        for (const item of results) if (selection.has(item)) matches++
+        toggleAll.checked = matches > 0 && matches === results.length
+        toggleAll.indeterminate = matches > 0 && matches < results.length
+    }
+    function row(entry) {
+        const li = element("li")
+        const title = display(entry.name)
+        const choose = element("label")
+        const box = element("input")
+        box.type = "checkbox"
+        box.checked = selection.has(entry)
+        box.setAttribute("aria-label", title)
+        box.onchange = () => {
+            if (box.checked) selection.add(entry)
+            else selection.delete(entry)
+            tally()
+        }
+        choose.append(box)
+        const details = element("button", "row")
+        details.setAttribute("aria-label", t("preview") + " · " + title)
+        const badge = element("span", "fileBadge")
+        const kind = entry.live ? "live" : entry.kind
+        badge.append(icon(kind === "document" ? "file" : kind))
+        const info = element("span", "rowInfo")
+        const caption = [t(kind), entry.folder ? display(entry.folder) : "", entry.date.toLocaleDateString(lang)].filter(Boolean)
+        info.append(element("strong", "", title), element("small", "", caption.join(" · ")))
+        details.append(badge, info, element("span", "bytes", size(entry.size)))
+        details.onclick = () => inspect(entry)
+        const save = element("button", "iconButton")
+        save.setAttribute("aria-label", t("one") + " · " + title)
+        save.append(icon("download"))
+        save.onclick = () => offer([entry])
+        li.append(choose, details, save)
+        return li
+    }
+    function render() {
+        const count = Math.ceil(results.length / pageSize)
+        const start = page * pageSize
+        get("rows").replaceChildren(...results.slice(start, start + pageSize).map(row))
+        show("empty", !results.length)
+        show("pages", count > 1)
+        text("page", (page + 1) + " / " + count)
+        get("prev").disabled = page <= 0
+        get("next").disabled = page + 1 >= count
+        tally()
+    }
+
+    // Only render text and supported media. Never embed a document, HTML or SVG.
+    function stopPreview() {
+        preview?.abort()
+        preview = null
+        get("takeOne").onclick = null
+        const container = get("preview")
+        for (const media of container.querySelectorAll("video,audio")) {
+            media.pause()
+            media.removeAttribute("src")
+            media.load()
+        }
+        container.replaceChildren()
+        for (const url of urls) URL.revokeObjectURL(url)
+        urls.clear()
+        message("viewTitle", "")
+    }
+    async function inspect(entry) {
+        stopPreview()
+        const action = new AbortController()
+        preview = action
+        const container = get("preview")
+        const hint = () => element("p", "hint", t("previewHint"))
+        message("viewTitle", display(entry.name))
+        get("takeOne").onclick = () => {
+            viewer.close()
+            stopPreview()
+            offer([entry])
+        }
+        container.textContent = t("preparing")
+        viewer.showModal()
+        if (entry.kind === "document" || entry.size > 32 * 1024 * 1024) {
+            container.replaceChildren(hint())
+            return
+        }
+        try {
+            const files = await vault.extract(entry, action.signal)
+            if (action.signal.aborted) return
+            container.replaceChildren()
+            for (const part of files) {
+                if (entry.kind === "note" && /\.txt$/.test(part.name)) {
+                    container.append(element("pre", "", new TextDecoder().decode(part.bytes)))
+                    continue
+                }
+                const audio = entry.kind === "audio"
+                const movie = entry.kind === "video" || (entry.live && /\.mov$/i.test(part.name))
+                let type
+                if (audio || movie) {
+                    const suffix = part.name.split(".").pop().toLowerCase()
+                    const types = audio ? { m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav", aac: "audio/aac", ogg: "audio/ogg" }
+                        : { mov: "video/quicktime", m4v: "video/mp4", mp4: "video/mp4", webm: "video/webm" }
+                    if (Object.hasOwn(types, suffix)) type = types[suffix]
+                } else {
+                    type = { jpg: "image/jpeg", png: "image/png", heic: "image/heic", heif: "image/heif" }[PocketArchive.imageType(part.bytes)]
+                }
+                if (!type) { container.append(hint()); continue }
+                const el = element(audio ? "audio" : movie ? "video" : "img")
+                if (audio || movie) {
+                    el.controls = true
+                    el.preload = "metadata"
+                    el.playsInline = true
+                    el.disableRemotePlayback = true
+                    el.setAttribute("controlslist", "nodownload noremoteplayback")
+                } else el.alt = display(part.name)
+                el.onerror = () => { if (!action.signal.aborted) el.replaceWith(hint()) }
+                const url = URL.createObjectURL(new Blob([part.bytes], { type }))
+                urls.add(url)
+                el.src = url
+                container.append(el)
+            }
+        } catch {
+            if (!action.signal.aborted) container.replaceChildren(element("p", "error", t("invalid")))
+        }
+    }
+
+    // The browser owns ordinary downloads. Only report a completed write
+    // when every stream in a user-picked directory has successfully closed.
+    const downloads = new Set()
+    function dismissExport() {
+        output = []
+        if (exporter.open) exporter.close()
+        message("selectionCount", "")
+        message("saveProblem", "")
+    }
+    function saveControls() {
+        const large = PocketExport.large(output)
+        show("save", !operation && !large)
+        show("toFolder", !operation && folderSupport)
+        show("saving", !!operation)
+        show("abort", !!operation)
+        get("abort").disabled = !!operation?.signal.aborted
+        get("closeExport").disabled = !!operation
+    }
+    function offer(items) {
+        if (!vault || !items.length || operation) return
+        output = items
+        const weight = items.reduce((total, item) => total + item.size, 0)
+        const large = PocketExport.large(items)
+        message("feedback", "")
+        message("saveProblem", "")
+        message("selectionCount", t("items", items.length) + "  ·  " + size(weight))
+        text("policy", t("policy") + (large ? " " + t("large") : ""))
+        saveControls()
+        exporter.showModal()
+    }
+    function download(file) {
+        const url = URL.createObjectURL(file.blob)
+        downloads.add(url)
+        const link = document.createElement("a")
+        link.href = url
+        link.download = file.name
+        link.rel = "noopener"
+        document.body.append(link)
+        link.click()
+        link.remove()
+        setTimeout(() => { if (downloads.delete(url)) URL.revokeObjectURL(url) }, 60000)
+    }
+    async function save(folder) {
+        if (!vault || !output.length || operation) return
+        const action = new AbortController()
+        operation = action
+        const items = output
+        const archive = vault
+        const progress = get("saveProgress")
+        progress.removeAttribute("value")
+        progress.max = items.length
+        let completed = 0
+        message("saveProblem", "")
+        saveControls()
+        try {
+            let result
+            if (folder) {
+                const directory = await window.showDirectoryPicker({ mode: "readwrite" })
+                if (action.signal.aborted) return
+                const name = await PocketExport.folder(archive, items, directory, action.signal, count => {
+                    if (action.signal.aborted) return
+                    completed = count
+                    text("savingStatus", t("preparing") + " " + count)
+                })
+                if (action.signal.aborted) return
+                result = t("written") + " · " + name
+            } else {
+                const file = await PocketExport.downloadable(archive, items, action.signal, () => {
+                    if (!action.signal.aborted) progress.value = ++completed
+                })
+                if (action.signal.aborted) return
+                download(file)
+                result = t("requested")
+            }
+            dismissExport()
+            message("feedback", result)
+            get("feedback").scrollIntoView({ block: "nearest" })
+        } catch (error) {
+            if (operation === action && (error.name !== "AbortError" || (folder && completed))) {
+                message("saveProblem", t("problem"))
+            }
+        } finally {
+            if (operation === action) {
+                operation = null
+                text("savingStatus", t("preparing"))
+                saveControls()
+            }
+        }
+    }
+
+    const language = get("language")
+    for (const [key, label] of Object.entries(names)) language.append(option(key, label))
+    language.value = lang
+    language.onchange = () => {
+        lang = language.value
+        if (!get("error").hidden) message("error", t("invalid"))
+        message("feedback", "")
+        localize()
+    }
+    picker.onclick = () => input.click()
+    input.onchange = () => { if (input.files.length === 1) choose(input.files[0]); input.value = "" }
+    window.ondragover = event => {
+        event.preventDefault()
+        if (event.dataTransfer.types.includes("Files") && !picker.disabled) picker.classList.add("over")
+    }
+    window.ondragleave = event => { if (!event.relatedTarget) picker.classList.remove("over") }
+    window.ondrop = event => {
+        event.preventDefault()
+        picker.classList.remove("over")
+        if (event.dataTransfer.files.length === 1) choose(event.dataTransfer.files[0])
+    }
+    get("reveal").onclick = () => {
+        const visible = secret.type === "password"
+        secret.type = visible ? "text" : "password"
+        get("reveal").setAttribute("aria-pressed", String(visible))
+        secret.focus()
+    }
+    secret.oninput = controls
+    secret.onkeydown = event => { if (!event.isComposing && event.key === "Enter") open() }
+    get("unlock").onclick = open
+    get("stop").onclick = () => lock()
+    get("lock").onclick = () => lock()
+    query.oninput = category.onchange = filter
+    toggleAll.onchange = () => {
+        for (const entry of results) {
+            if (toggleAll.checked) selection.add(entry)
+            else selection.delete(entry)
+        }
+        render()
+    }
+    get("clear").onclick = () => { selection.clear(); render() }
+    get("prev").onclick = () => { page--; render(); query.focus() }
+    get("next").onclick = () => { page++; render(); query.focus() }
+    get("take").onclick = () => offer(Array.from(selection))
+    get("closePreview").onclick = () => { viewer.close(); stopPreview() }
+    viewer.onclose = () => { if (!viewer.open) stopPreview() }
+    get("closeExport").onclick = dismissExport
+    exporter.oncancel = event => {
+        event.preventDefault()
+        if (operation) get("abort").click()
+        else dismissExport()
+    }
+    get("save").onclick = () => save(false)
+    get("toFolder").onclick = () => save(true)
+    get("abort").onclick = () => {
+        operation?.abort()
+        saveControls()
+    }
+
+    // Account for suspended background tabs before accepting more input.
+    function expired() {
+        if ((session || picked || secret.value) && Date.now() - last >= 300000) {
+            lock(false)
+            return true
+        }
+        return false
+    }
+    for (const type of ["pointerdown", "keydown", "wheel", "input", "drop"]) {
+        window.addEventListener(type, event => {
+            if (expired()) event.stopImmediatePropagation()
+            activity()
+        }, { capture: true, passive: true })
+    }
+    window.addEventListener("pagehide", () => lock(false))
+    document.addEventListener("visibilitychange", expired)
+    window.addEventListener("focus", expired)
+    setInterval(expired, 1000)
+    localize()
+})()
+</script>
+</body>
+</html>
