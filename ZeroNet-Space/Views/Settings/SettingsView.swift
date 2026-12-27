@@ -424,6 +424,7 @@ struct SettingsView: View {
                 Label(String(localized: "privacy.title"), systemImage: "network.slash")
             }
 
+            PrivacyPolicyLink()
         } header: {
             Label(String(localized: "settings.about.title"), systemImage: "questionmark.circle")
         }

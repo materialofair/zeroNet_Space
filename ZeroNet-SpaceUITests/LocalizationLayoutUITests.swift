@@ -74,55 +74,28 @@ final class LocalizationLayoutUITests: XCTestCase {
         let scroll = app.scrollViews.containing(.staticText, identifier: title).firstMatch
         let firstField = app.secureTextFields[first]
         let secondField = app.secureTextFields[second]
-        reach(firstField, scroll: scroll, app: app)
+        reachAuthenticationElement(firstField, scroll: scroll, app: app)
         firstField.tap()
         firstField.typeText("I18N-Test-7391")
-        reach(secondField, scroll: scroll, app: app)
+        reachAuthenticationElement(secondField, scroll: scroll, app: app)
         secondField.tap()
         secondField.typeText("Different-7391")
         let button = app.buttons[finish]
-        reach(button, scroll: scroll, app: app, fullyVisible: true)
+        reachAuthenticationElement(button, scroll: scroll, app: app, fullyVisible: true)
         XCTAssertTrue(button.isEnabled)
         capture(app, name: "Space \(scenario) \(language) finish-visible")
         button.tap()
         let errorText = app.staticTexts[error]
         XCTAssertTrue(errorText.waitForExistence(timeout: 3))
-        reach(errorText, scroll: scroll, app: app)
+        reachAuthenticationElement(errorText, scroll: scroll, app: app)
         capture(app, name: "Space \(scenario) \(language) validation-visible")
-        reach(app.staticTexts[hint], scroll: scroll, app: app)
+        reachAuthenticationElement(app.staticTexts[hint], scroll: scroll, app: app)
         capture(app, name: "Space \(scenario) \(language) bottom-hint-visible")
         let hierarchy = XCTAttachment(string: app.debugDescription)
         hierarchy.name = "Space \(scenario) \(language) accessibility-hierarchy"
         hierarchy.lifetime = .keepAlways
         add(hierarchy)
         app.terminate()
-    }
-
-    @MainActor
-    private func reach(_ element: XCUIElement, scroll: XCUIElement, app: XCUIApplication, fullyVisible: Bool = false) {
-        for _ in 0..<12 {
-            // XCUI's default swipe starts near the full ScrollView bottom, which
-            // can be underneath the keyboard. Drag only within unobscured content.
-            let top = max(scroll.frame.minY + 12, app.frame.minY + 80)
-            let keyboardTop = app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame.minY - 44 : app.frame.maxY - 34
-            let bottom = min(scroll.frame.maxY, keyboardTop) - 12
-            let rect = element.frame
-            if element.isHittable && (!fullyVisible || (rect.minY >= top && rect.maxY <= bottom)) { return }
-            let height = max(bottom - top, 60)
-            let upper = top + height * 0.2
-            let lower = top + height * 0.8
-            let needsDown = fullyVisible ? rect.minY < top : rect.maxY < top
-            let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-            let start = origin.withOffset(CGVector(dx: scroll.frame.minX + 8, dy: needsDown ? upper : lower))
-            let end = origin.withOffset(CGVector(dx: scroll.frame.minX + 8, dy: needsDown ? lower : upper))
-            start.press(forDuration: 0.1, thenDragTo: end)
-        }
-        XCTFail("Element did not reach the unobscured viewport; fullyVisible=\(fullyVisible), frame=\(element.frame)")
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = "Unreachable element hierarchy"
-        hierarchy.lifetime = .keepAlways
-        add(hierarchy)
-        XCTAssertTrue(element.isHittable, "Localized element cannot be reached by scrolling: \(element.debugDescription)")
     }
 
     @MainActor

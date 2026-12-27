@@ -22,6 +22,11 @@ final class LocalizationCoverageTests: XCTestCase {
                         "lookup.loading", "lookup.partial", "lookup.found", "lookup.hint", "lookup.scopePhoto", "lookup.scopePDF",
                         "lookup.scopeDiary"]
 
+    func testPrivacyPolicyMatchesPublicStoreURL() throws {
+        let url = try XCTUnwrap(AppConstants.privacyPolicyURL)
+        XCTAssertEqual(url.absoluteString, "https://github.com/materialofair/zeroNet_Space/blob/main/PRIVACY_POLICY.md")
+    }
+
     func testNewFeaturesInEveryCompiledLanguage() throws {
         let keys = [
             "folders.newChild", "folders.rename", "folders.all", "folders.unfiled", "folders.useName",
@@ -52,7 +57,7 @@ final class LocalizationCoverageTests: XCTestCase {
             "packet.send", "packet.size", "packet.title", "packet.verified", "pair.mismatch", "pair.prompt",
             "pair.receipt", "pair.title", "privacy.allowed", "privacy.camera", "privacy.denied",
             "privacy.files", "privacy.limited", "privacy.local", "privacy.mic", "privacy.offline",
-            "privacy.optional", "privacy.pending", "privacy.permission", "privacy.photos", "privacy.system",
+            "privacy.optional", "privacy.pending", "privacy.permission", "privacy.photos", "privacy.policy", "privacy.system",
             "privacy.temp", "privacy.title", "reader.desktop", "reader.instructions", "reader.missing",
             "reader.save", "reader.saved", "scan.denied", "scan.disable", "scan.enable", "scan.hint",
             "scan.index", "scan.limit", "scan.privacy", "scan.revoke", "scan.title", "scan.unavailable",

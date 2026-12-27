@@ -29,3 +29,33 @@ extension XCUIElement {
         tap()
     }
 }
+
+extension XCTestCase {
+    @MainActor
+    func reachAuthenticationElement(
+        _ element: XCUIElement, scroll: XCUIElement, app: XCUIApplication,
+        fullyVisible: Bool = false, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        for _ in 0..<12 {
+            // XCUI's default swipe starts near the full ScrollView bottom, which
+            // can be underneath the keyboard. Drag only within unobscured content.
+            let top = max(scroll.frame.minY + 12, app.frame.minY + 80)
+            let keyboardTop = app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame.minY - 44 : app.frame.maxY - 34
+            let bottom = min(scroll.frame.maxY, keyboardTop) - 12
+            let rect = element.frame
+            if element.isHittable && (!fullyVisible || (rect.minY >= top && rect.maxY <= bottom)) { return }
+            let height = max(bottom - top, 60)
+            let upper = top + height * 0.2
+            let lower = top + height * 0.8
+            let needsDown = fullyVisible ? rect.minY < top : rect.maxY < top
+            let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+            let start = origin.withOffset(CGVector(dx: scroll.frame.minX + 8, dy: needsDown ? upper : lower))
+            let end = origin.withOffset(CGVector(dx: scroll.frame.minX + 8, dy: needsDown ? lower : upper))
+            start.press(forDuration: 0.1, thenDragTo: end)
+        }
+        XCTFail(
+            "Authentication control is unreachable. Require full visibility: \(fullyVisible), frame: \(element.frame)",
+            file: file, line: line
+        )
+    }
+}

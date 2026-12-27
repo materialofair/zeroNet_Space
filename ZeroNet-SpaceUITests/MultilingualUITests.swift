@@ -30,10 +30,13 @@ final class MultilingualUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language, "-DemoModeEnabled", "NO", "-hasUnlockedUnlimited", "NO", "-autoLockTimeout", "-1"]
             app.launch()
+            let policy = app.descendants(matching: .any).matching(identifier: "privacy.policy").firstMatch
+            XCTAssertTrue(policy.waitForExistence(timeout: 10), "Missing privacy policy before unlock in \(language)")
             if app.secureTextFields[confirm].waitForExistence(timeout: 5) {
                 app.secureTextFields[setup].tap()
                 app.secureTextFields[setup].typeText(password)
-                app.secureTextFields[confirm].tap()
+                // Password strength inserts a row while the keyboard is still animating.
+                app.secureTextFields[confirm].tapWhenStable()
                 app.secureTextFields[confirm].typeText(password + "\n")
             } else {
                 XCTAssertTrue(app.secureTextFields[login].waitForExistence(timeout: 5))
@@ -51,6 +54,8 @@ final class MultilingualUITests: XCTestCase {
             screenshot.name = "Space \(language) Settings"
             screenshot.lifetime = .keepAlways
             add(screenshot)
+            for _ in 0..<6 where !policy.isHittable { app.swipeUp() }
+            XCTAssertTrue(policy.isHittable, "Unreachable privacy policy in Settings in \(language)")
             app.terminate()
         }
     }
@@ -75,21 +80,29 @@ final class MultilingualUITests: XCTestCase {
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language, "-DemoModeEnabled", "NO"]
             app.launch()
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 8), "Missing localized setup title in \(language)")
+            let policy = app.descendants(matching: .any).matching(identifier: "privacy.policy").firstMatch
+            XCTAssertTrue(policy.exists, "Missing privacy policy during setup in \(language)")
+            let scroll = app.scrollViews.containing(.staticText, identifier: title).firstMatch
             XCTAssertTrue(app.secureTextFields[passwordField].exists)
             XCTAssertTrue(app.secureTextFields[confirmField].exists)
             app.secureTextFields[passwordField].tap()
             app.secureTextFields[passwordField].typeText("I18N-Test-7391")
-            app.secureTextFields[confirmField].tap()
+            app.secureTextFields[confirmField].tapWhenStable()
             app.secureTextFields[confirmField].typeText("Different-7391")
             XCTAssertTrue(app.staticTexts[mismatch].waitForExistence(timeout: 3))
-            XCTAssertTrue(app.buttons[finish].exists)
+            let finishButton = app.buttons[finish]
+            XCTAssertTrue(finishButton.exists)
+            reachAuthenticationElement(finishButton, scroll: scroll, app: app, fullyVisible: true)
             // Production validates mismatch when tapped; it does not disable this button.
-            app.buttons[finish].tap()
+            finishButton.tapWhenStable()
             XCTAssertTrue(app.staticTexts[validationError].waitForExistence(timeout: 3))
+            reachAuthenticationElement(app.staticTexts[validationError], scroll: scroll, app: app)
             let screenshot = XCTAttachment(screenshot: app.screenshot())
             screenshot.name = "Space \(language) password validation"
             screenshot.lifetime = .keepAlways
             add(screenshot)
+            reachAuthenticationElement(policy, scroll: scroll, app: app)
+            XCTAssertTrue(policy.isHittable, "Unreachable privacy policy during setup in \(language)")
             app.terminate()
         }
     }

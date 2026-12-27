@@ -123,6 +123,9 @@ struct VaultAuthenticationScreen<Fields: View>: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.center)
+                        PrivacyPolicyLink()
+                            .font(.footnote)
+                            .disabled(viewModel.isProcessing)
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 24)

@@ -30,6 +30,7 @@ nonisolated enum AppConstants {
 
     /// GitHub仓库地址
     static let githubRepositoryURL = "https://github.com/materialofair/zeroNet_Space"
+    static let privacyPolicyURL = URL(string: githubRepositoryURL + "/blob/main/PRIVACY_POLICY.md")
 
     // MARK: - Demo Mode (For App Store Review)
 

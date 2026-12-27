@@ -2326,6 +2326,21 @@
         "id": {"stringUnit": {"state": "translated", "value": "Impor foto dan video pilihan dan enkripsi di brankas."}}
       }
     },
+    "privacy.policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Privacy Policy"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "隐私政策"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "隱私權政策"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "プライバシーポリシー"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Datenschutzerklärung"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Politique de confidentialité"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Política de privacidad"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Política de Privacidade"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Polityka prywatności"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Kebijakan Privasi"}}
+      }
+    },
     "privacy.system": {
       "extractionState": "manual",
       "localizations": {
