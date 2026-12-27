@@ -94,8 +94,9 @@ final class PDFReaderUITests: XCTestCase {
 
     func testFolderPreviewReadsSamePDFWithoutMovingOnClose() {
         let app = launchFiles()
-        app.buttons["folders.moveExisting"].tap()
-        app.buttons["Reader test inbox"].tap()
+        app.buttons["folders.open.document"].tap()
+        app.buttons["folders.row.Reader test inbox"].tap()
+        app.buttons["folders.addExisting"].tap()
         let preview = app.buttons.matching(NSPredicate(
             format: "identifier BEGINSWITH 'folders.preview.' AND label CONTAINS %@", "Reader test chapters"
         )).firstMatch
@@ -113,7 +114,8 @@ final class PDFReaderUITests: XCTestCase {
         app.buttons["folders.preview.close"].tap()
         XCTAssertTrue(selection.waitForExistence(timeout: 6))
         XCTAssertTrue(selection.isSelected)
-        app.buttons["Cancel"].tap()
+        app.buttons["folders.cancelItems"].tap()
+        app.buttons["folders.back"].tap()
         openFile("Reader test chapters", in: app)
         assertPage(1, of: 6, in: app)
         closeReader(in: app)
@@ -191,7 +193,7 @@ final class PDFReaderUITests: XCTestCase {
 
     private func closeReader(in app: XCUIApplication) {
         app.buttons["vault.preview.close"].tap()
-        XCTAssertTrue(app.buttons["folders.moveExisting"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["folders.open.document"].waitForExistence(timeout: 5))
     }
 
     private func launchFiles() -> XCUIApplication {

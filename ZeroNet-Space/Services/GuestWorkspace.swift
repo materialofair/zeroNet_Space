@@ -94,7 +94,8 @@ final class GuestWorkspace {
         }
         // A failed physical unlink is retried at the next owner login.
         if present { try? files.removeItem(at: staged) }
-        for name in [AppConstants.UserDefaultsKeys.sortOrder, AppConstants.UserDefaultsKeys.gridColumns, "notice"] {
+        for name in [AppConstants.UserDefaultsKeys.sortOrder, AppConstants.UserDefaultsKeys.gridColumns,
+                     AppConstants.UserDefaultsKeys.pinnedFolders, AppConstants.UserDefaultsKeys.folderAppearances, "notice"] {
             UserDefaults.standard.removeObject(forKey: id.uuidString + "." + name)
         }
     }
@@ -153,7 +154,7 @@ final class GuestWorkspace {
         MediaLoaderService.shared.clearCache()
         ThumbnailImageLoader.shared.clearAll()
         let audio = AudioSessionController.shared
-        if audio.hasRecording || audio.isRequestingPermission || audio.isRecording ||
+        if audio.hasRecording || audio.isPreparingRecording || audio.isRecording ||
             audio.playingID != nil || audio.isLoading || audio.isPlaying {
             audio.cleanup()
         }

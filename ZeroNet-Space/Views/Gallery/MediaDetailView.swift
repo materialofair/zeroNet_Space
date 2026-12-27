@@ -32,6 +32,7 @@ struct MediaDetailView: View {
 
     // 视频播放器和临时文件管理
     @State private var videoPlayer: AVPlayer?
+    @State private var videoSessionID = UUID()
     @State private var videoTempURL: URL?
     @State private var showFullScreenVideoPlayer = false
 
@@ -574,7 +575,7 @@ struct MediaDetailView: View {
         videoTempURL = url
         videoPlayer = AVPlayer(url: url)
         // 激活音频会话，保证静音开关打开时内嵌预览也有声音
-        AVAudioSession.activateForVideoPlayback()
+        MediaAudioSession.shared.beginVideo(videoSessionID)
     }
 
     /// 清理视频播放器资源
@@ -583,7 +584,7 @@ struct MediaDetailView: View {
         videoPlayer?.pause()
         videoPlayer?.replaceCurrentItem(with: nil)
         videoPlayer = nil
-        AVAudioSession.deactivateAfterVideoPlayback()
+        MediaAudioSession.shared.endVideo(videoSessionID)
 
         // 删除临时文件
         if let tempURL = videoTempURL {

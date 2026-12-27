@@ -21,11 +21,11 @@ final class OwnerConvenienceUITests: XCTestCase {
         let field = app.secureTextFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         let fresh = app.secureTextFields.count == 2
-        field.tap()
+        field.tapWhenStable()
         field.typeText(fresh ? example : example + "\n")
         if fresh {
             let confirm = app.secureTextFields.element(boundBy: 1)
-            confirm.tap()
+            confirm.tapWhenStable()
             confirm.typeText(example + "\n")
         }
         XCTAssertTrue(app.buttons[chinese ? "设置" : "Settings"].firstMatch.waitForExistence(timeout: 12))
@@ -78,6 +78,29 @@ final class OwnerConvenienceUITests: XCTestCase {
         tiles.firstMatch.tap()
         XCTAssertTrue(app.images["vault.photo.loaded"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         capture("inbox-photo")
+    }
+
+    func testReceiveSystemPhotoIntoNewFolderAndReopenIt() throws {
+        try XCTSkipUnless(deviceName == "SealedPocket-Plus-Share")
+        launch(true, vip: true)
+        openInbox(enable: true)
+        app.terminate()
+        sendToInbox(systemPhoto())
+        let folder = "Inbox " + String(UUID().uuidString.prefix(6))
+        acceptIncoming(1, saved: 1, creatingFolder: folder)
+        app.terminate()
+        launch(true, vip: true)
+        tap("folders.shortcut.\(folder)")
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'vault.photo.'"))
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(tiles.count, 1)
+        XCTAssertTrue(app.buttons["folders.open.photo"].label.contains(folder))
+        capture("inbox-in-folder")
+        tiles.firstMatch.tap()
+        XCTAssertTrue(app.images["vault.photo.loaded"].firstMatch.waitForExistence(timeout: 10))
+        app.terminate()
+        launch(true, vip: true)
+        openInbox(enable: false)
     }
 
     func testReceiveFromFilesWhileLockedAndPauseInboxWithExistingCopy() throws {

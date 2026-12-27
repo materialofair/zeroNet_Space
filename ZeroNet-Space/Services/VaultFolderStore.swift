@@ -1,6 +1,16 @@
 import Foundation
 import SwiftData
 
+/// One in-memory undo. A root assignment is a real source, not a missing entry.
+struct FolderMoveReceipt: Identifiable {
+    let id = UUID()
+    let module: FolderModule
+    let destination: UUID?
+    fileprivate let container: ObjectIdentifier
+    fileprivate let sources: [UUID: UUID?]
+    var count: Int { sources.count }
+}
+
 @MainActor
 struct VaultFolderStore {
     enum FolderError: LocalizedError {
@@ -83,7 +93,8 @@ struct VaultFolderStore {
         _ = try entries(with: noteIDs)
     }
 
-    func move(media: [MediaItem], notes: [SecretNote], module: FolderModule, to folderID: UUID?) throws {
+    @discardableResult
+    func move(media: [MediaItem], notes: [SecretNote], module: FolderModule, to folderID: UUID?) throws -> FolderMoveReceipt {
         try authorize()
         guard media.allSatisfy({ $0.modelContext === context && !$0.isDeleted }),
               notes.allSatisfy({ $0.modelContext === context && !$0.isDeleted && module == .note })
@@ -95,14 +106,44 @@ struct VaultFolderStore {
         let mediaRows = try writer.mediaItems(with: mediaIDs)
         let noteRows = try writer.entries(with: noteIDs)
         guard mediaRows.count == mediaIDs.count, noteRows.count == noteIDs.count,
+              Set(mediaRows.map(\.id)) == Set(mediaIDs), Set(noteRows.map(\.id)) == Set(noteIDs),
               mediaRows.allSatisfy({ $0.type.rawValue == module.rawValue })
         else { throw FolderError.item }
 
-        for item in mediaRows { item.folderID = folderID }
-        for note in noteRows { note.folderID = folderID }
+        var sources: [UUID: UUID?] = [:]
+        for item in mediaRows where item.folderID != folderID {
+            sources.updateValue(item.folderID, forKey: item.id)
+            item.folderID = folderID
+        }
+        for note in noteRows where note.folderID != folderID {
+            sources.updateValue(note.folderID, forKey: note.id)
+            note.folderID = folderID
+        }
         try writer.context.save()
         _ = try mediaItems(with: mediaIDs)
         _ = try entries(with: noteIDs)
+        return FolderMoveReceipt(module: module, destination: folderID,
+                                 container: ObjectIdentifier(context.container), sources: sources)
+    }
+
+    /// Do not partially undo a batch after another edit, deletion, or workspace change.
+    func undo(_ receipt: FolderMoveReceipt) throws {
+        try authorize()
+        guard receipt.container == ObjectIdentifier(context.container) else { throw FolderError.access }
+        let writer = try isolatedWriter()
+        try writer.validateOrigins(of: receipt)
+        let ids = Array(receipt.sources.keys)
+        let media = try writer.mediaItems(with: receipt.module == .note ? [] : ids)
+        let notes = try writer.entries(with: receipt.module == .note ? ids : [])
+        guard media.count + notes.count == ids.count,
+              Set(media.map(\.id) + notes.map(\.id)) == Set(ids),
+              media.allSatisfy({ $0.type.rawValue == receipt.module.rawValue && $0.folderID == receipt.destination }),
+              notes.allSatisfy({ $0.folderID == receipt.destination }) else { throw FolderError.item }
+        for item in media { item.folderID = receipt.sources[item.id] ?? nil }
+        for note in notes { note.folderID = receipt.sources[note.id] ?? nil }
+        try writer.context.save()
+        if !media.isEmpty { _ = try mediaItems(with: ids) }
+        if !notes.isEmpty { _ = try entries(with: ids) }
     }
 
     /// Set placement before the importer's own insert/save, including mixed-type imports.
@@ -149,9 +190,22 @@ struct VaultFolderStore {
 
     private func fetchFolder(_ id: UUID) throws -> VaultFolder {
         var descriptor = FetchDescriptor<VaultFolder>(predicate: #Predicate { $0.id == id })
-        descriptor.fetchLimit = 1
-        guard let folder = try context.fetch(descriptor).first, !folder.isDeleted else { throw FolderError.destination }
+        descriptor.fetchLimit = 2
+        let matches = try context.fetch(descriptor)
+        guard matches.count == 1, let folder = matches.first, !folder.isDeleted else { throw FolderError.destination }
         return folder
+    }
+
+    /// A mixed selection can come from hundreds of folders. Check all non-root
+    /// origins in one fetch and refuse a missing or ambiguous ID before writing.
+    private func validateOrigins(of receipt: FolderMoveReceipt) throws {
+        let origins = Set(receipt.sources.values.compactMap { $0 })
+        guard !origins.isEmpty else { return }
+        let ids = Array(origins)
+        let folders = try context.fetch(FetchDescriptor<VaultFolder>(predicate: #Predicate { ids.contains($0.id) }))
+        guard folders.count == ids.count, Set(folders.map(\.id)) == origins,
+              folders.allSatisfy({ !$0.isDeleted && $0.moduleRawValue == receipt.module.rawValue })
+        else { throw FolderError.destination }
     }
 
     private func currentModule(of folder: VaultFolder) throws -> FolderModule {

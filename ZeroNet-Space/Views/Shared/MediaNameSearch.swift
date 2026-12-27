@@ -5,25 +5,15 @@ struct MediaNameSearch {
     var text = ""
     var acrossFolders = true
     var presented = false
-    var lastMove: Destination?
-
-    struct Destination {
-        let id: UUID?
-
-        func name(in paths: [UUID: String]) -> String? {
-            guard let id else { return String(localized: "folders.root") }
-            return paths[id]
-        }
-    }
 
     var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     @MainActor
     func results(in items: [MediaItem], type: MediaType, owner: Bool, foldersEnabled: Bool,
-                 folderID: UUID?, sort: MediaItem.SortOrder = .dateNewest) -> [MediaItem] {
+                 folderID: UUID?, showAll: Bool = false, sort: MediaItem.SortOrder = .dateNewest) -> [MediaItem] {
         guard owner else { return [] }
         let term = query
-        let scoped = foldersEnabled && (term.isEmpty || !acrossFolders)
+        let scoped = foldersEnabled && !showAll && (term.isEmpty || !acrossFolders)
         let matches = items.filter { item in
             item.type == type && (!scoped || item.folderID == folderID)
                 && (term.isEmpty || item.fullFileName.localizedCaseInsensitiveContains(term))
@@ -37,13 +27,13 @@ struct MediaNameSearch {
     }
 
     @MainActor
-    func paths(in folders: [VaultFolder], module: FolderModule, enabled: Bool) -> [UUID: String] {
-        guard enabled, !query.isEmpty || lastMove != nil else { return [:] }
+    func paths(in folders: [VaultFolder], module: FolderModule, enabled: Bool, showAll: Bool = false) -> [UUID: String] {
+        guard enabled, showAll || !query.isEmpty else { return [:] }
         return Dictionary(uniqueKeysWithValues: folderLocations(in: folders, module: module).map { ($0.id, $0.path) })
     }
 
     func location(for id: UUID?, paths: [UUID: String]) -> String? {
-        guard !query.isEmpty, !paths.isEmpty else { return nil }
+        guard !paths.isEmpty else { return nil }
         return id.flatMap { paths[$0] } ?? String(localized: "folders.root")
     }
 }
@@ -63,39 +53,18 @@ struct MediaExportScope: Identifiable {
 
 struct MediaSearchHeader: View {
     @Binding var search: MediaNameSearch
-    @Binding var folderID: UUID?
     let paths: [UUID: String]
 
     var body: some View {
-        VStack(spacing: 4) {
-            if let moved = search.lastMove, let name = moved.name(in: paths) {
-                HStack {
-                    Text(String(format: String(localized: "library.moved"), name))
-                        .font(.subheadline).lineLimit(2).truncationMode(.middle)
-                    Spacer()
-                    Button(String(localized: "library.view")) {
-                        search = MediaNameSearch()
-                        folderID = moved.id
-                    }
-                    .accessibilityIdentifier("library.viewMoved")
-                    Button { search.lastMove = nil } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel(String(localized: "common.close"))
-                }
-                .padding(.leading)
-                .background(Color.vaultAccent.opacity(0.08))
+        if !search.query.isEmpty && !paths.isEmpty {
+            Picker(String(localized: "common.search"), selection: $search.acrossFolders) {
+                Text(String(localized: "library.allFolders")).tag(true)
+                Text(String(localized: "library.here")).tag(false)
             }
-            if !search.query.isEmpty && !paths.isEmpty {
-                Picker(String(localized: "common.search"), selection: $search.acrossFolders) {
-                    Text(String(localized: "library.allFolders")).tag(true)
-                    Text(String(localized: "library.here")).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("library.scope")
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("library.scope")
+            .padding(.horizontal)
+            .padding(.bottom, 8)
         }
     }
 }
@@ -189,6 +158,7 @@ struct MediaLibraryEmptyState: View {
     let photo: Bool
     let owner: Bool
     let hasOtherItems: Bool
+    let folderAction: EmptyFolderAction?
     @Binding var search: MediaNameSearch
     @Binding var request: MediaImportRequest?
     @EnvironmentObject private var guest: GuestModeManager
@@ -204,10 +174,11 @@ struct MediaLibraryEmptyState: View {
                     .buttonStyle(.bordered)
             }
         } else {
-            VaultEmptyState(icon: photo ? "photo.stack" : "doc.text",
-                            title: String(localized: photo ? "photos.empty.title" : "files.empty.title"),
+            VaultEmptyState(icon: folderAction != nil ? "folder" : (photo ? "photo.stack" : "doc.text"),
+                            title: folderAction?.title ?? String(localized: photo ? "photos.empty.title" : "files.empty.title"),
                             hint: owner && GuestModeManager.shared.canImport && !hasOtherItems ? String(localized: "library.emptyHint") : nil) {
                 if owner {
+                    folderAction
                     if hasOtherItems {
                         Button(String(localized: "library.searchAll")) {
                             search.acrossFolders = true
@@ -220,7 +191,7 @@ struct MediaLibraryEmptyState: View {
                     if GuestModeManager.shared.canImport {
                         MediaImportChoices(includePhotos: photo, request: $request)
                     }
-                    if guest.isOwnerMode && !hasOtherItems {
+                    if guest.isOwnerMode && !hasOtherItems && folderAction == nil {
                         NavigationLink(value: VaultRestoreRoute()) {
                             Label(String(localized: "backup.shortcut"), systemImage: "arrow.down.doc")
                                 .frame(minHeight: 44)

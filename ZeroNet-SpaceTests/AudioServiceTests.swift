@@ -1,9 +1,27 @@
 import AVFoundation
+import Combine
 import SwiftData
 import UniformTypeIdentifiers
 import XCTest
 
 @testable import ZeroNet_Space
+
+private nonisolated final class SessionHistory: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values = [MediaAudioSession.Mode]()
+
+    func append(_ mode: MediaAudioSession.Mode) {
+        lock.lock()
+        defer { lock.unlock() }
+        values.append(mode)
+    }
+
+    var modes: [MediaAudioSession.Mode] {
+        lock.lock()
+        defer { lock.unlock() }
+        return values
+    }
+}
 
 @MainActor
 final class AudioServiceTests: XCTestCase {
@@ -77,6 +95,92 @@ final class AudioServiceTests: XCTestCase {
             XCTFail("Cancellation must propagate")
         } catch is CancellationError {} catch { XCTFail("Unexpected error: \(error)") }
         XCTAssertEqual(Set(FileStorageService.shared.getAllEncryptedFiles()), before)
+    }
+
+    func testOverlappingVideoAndAudioViewsReleaseOnlyTheirOwnSessionInOrder() async throws {
+        let history = SessionHistory()
+        let session = MediaAudioSession { mode in
+            XCTAssertFalse(Thread.isMainThread)
+            history.append(mode)
+        }
+        let inline = UUID(), fullScreen = UUID(), audio = UUID()
+        session.endVideo(inline)
+        session.beginVideo(inline)
+        session.beginVideo(inline)
+        session.beginVideo(fullScreen)
+        session.endVideo(inline)
+        session.endVideo(inline)
+        try await session.beginAudio(audio, recording: false)
+        session.endAudio(UUID())
+        session.endAudio(audio)
+        session.endVideo(fullScreen)
+        session.endVideo(fullScreen)
+        // Wait for the preceding commands without actually requesting the microphone.
+        try await session.beginAudio(audio, recording: true)
+        XCTAssertEqual(history.modes, [.video, .playback, .video, .inactive, .recording])
+        session.endAudio(audio)
+    }
+
+    func testPreparedPlayerStaysSilentUntilTheActiveFolderStartsIt() async throws {
+        let session = MediaAudioSession()
+        let owner = UUID()
+        let url = try makeAudioFile()
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await session.beginAudio(owner, recording: false)
+        defer { session.endAudio(owner) }
+        let player = try await session.preparedPlayer(at: url, for: owner)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertEqual(player.duration, 0.25, accuracy: 0.01)
+        player.stop()
+        do {
+            _ = try await session.preparedPlayer(at: url, for: UUID())
+            XCTFail("A different player must not acquire this audio session")
+        } catch is CancellationError { }
+    }
+
+    func testLeavingFolderDuringSessionActivationCannotRestartPlayback() async throws {
+        let started = expectation(description: "Activating the playback session")
+        let stopped = expectation(description: "Released the pending session")
+        let gate = DispatchSemaphore(value: 0)
+        let session = MediaAudioSession { mode in
+            if mode == .playback {
+                started.fulfill()
+                XCTAssertFalse(Thread.isMainThread)
+                XCTAssertEqual(gate.wait(timeout: .now() + 10), .success)
+            }
+            if mode == .inactive { stopped.fulfill() }
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let controller = AudioSessionController(directory: directory, session: session)
+        let url = try makeAudioFile()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let key = UUID().uuidString
+        let item = try await AudioImportService.importFile(url: url, password: key)
+        defer { try? FileStorageService.shared.deleteFile(path: item.encryptedPath) }
+
+        controller.togglePlayback(item: item, password: key)
+        await fulfillment(of: [started], timeout: 10)
+        XCTAssertTrue(controller.isLoading)
+        controller.stopPlayback()
+        gate.signal()
+        await fulfillment(of: [stopped], timeout: 10)
+        XCTAssertNil(controller.playingID)
+        XCTAssertFalse(controller.isLoading)
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertNil(controller.errorMessage)
+    }
+
+    func testIdleFolderChangesDoNotRefreshAudioRowsOrStartCleanup() {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let controller = AudioSessionController(directory: directory)
+        var changes = 0
+        let observer = controller.objectWillChange.sink { changes += 1 }
+        defer { observer.cancel() }
+        controller.stopPlayback()
+        controller.stopPlayback()
+        controller.cleanup()
+        XCTAssertEqual(changes, 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
     }
 
     func testControllerRemovesAbandonedRecordingsOnLaunch() throws {

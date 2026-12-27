@@ -33,10 +33,6 @@ struct FilesView: View {
         authViewModel.isAuthenticated && guestModeManager.hasLibraryAccess && GuestWorkspace.permits(modelContext.container)
     }
 
-    private var files: [MediaItem] {
-        storedFiles.filter { $0.type != .audio && folders.includes($0) }
-    }
-
     // MARK: - State
 
     @EnvironmentObject private var guestModeManager: GuestModeManager
@@ -51,25 +47,26 @@ struct FilesView: View {
 
     var body: some View {
         let visible = search.results(in: storedFiles, type: .document, owner: canAccess,
-                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID)
-        let paths = search.paths(in: libraryFolders, module: .document, enabled: canAccess && folders.isEnabled)
+                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID, showAll: folders.section == .all)
+        let paths = search.paths(in: libraryFolders, module: .document, enabled: canAccess && folders.isEnabled,
+                                 showAll: folders.section == .all)
         return NavigationStack {
             VStack(spacing: 0) {
-                if canAccess && folders.isEnabled {
-                    MediaSearchHeader(search: $search, folderID: folders.$folderID, paths: paths)
+                if canAccess && folders.isEnabled && folders.section != .all {
+                    MediaSearchHeader(search: $search, paths: paths)
                 }
                 if visible.isEmpty {
-                    MediaLibraryEmptyState(photo: false, owner: canAccess,
-                                           hasOtherItems: canAccess && storedFiles.contains { $0.type == .document },
+                    let others = canAccess && storedFiles.contains { $0.type == .document }
+                    MediaLibraryEmptyState(photo: false, owner: canAccess, hasOtherItems: others,
+                                           folderAction: folders.emptyAction(hasOtherItems: others),
                                            search: $search, request: $importRequest)
                 } else {
                     fileListView(visible, paths: paths)
                 }
             }
-            .mediaFolderNavigation(.document, scope: folders, onImported: { search = MediaNameSearch() }, onMoved: { id in
-                search.lastMove = .init(id: id)
-            }) {
-                search.lastMove = nil
+            .mediaFolderNavigation(.document, scope: folders, media: storedFiles,
+                                   visibleMedia: visible, filtering: search.presented,
+                                   onImported: { search = MediaNameSearch() }) {
                 search.acrossFolders = true
                 exportScope = nil
                 selectedFile = nil
@@ -81,11 +78,11 @@ struct FilesView: View {
             .searchable(text: $search.text, isPresented: $search.presented,
                         prompt: Text(String(localized: "gallery.search.placeholder")))
             .toolbar {
-                if canAccess {
+                if canAccess && !folders.selecting {
                     ToolbarItem(placement: .topBarLeading) { VaultSearchButton() }
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
-                    if guestModeManager.canShare && !visible.isEmpty {
+                    if guestModeManager.canShare && !visible.isEmpty && !folders.selecting {
                         Button {
                             exportScope = MediaExportScope(visible, type: .document)
                         } label: {
@@ -95,7 +92,7 @@ struct FilesView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    if guestModeManager.canImport {
+                    if guestModeManager.canImport && !folders.selecting {
                         Button {
                             importRequest = .init()
                         } label: {
@@ -113,7 +110,8 @@ struct FilesView: View {
                     .environmentObject(authViewModel)
             }
             .sheet(item: $importRequest) { request in
-                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
+                ImportButtonsView(folderID: folders.importFolderID, folderModule: .document,
+                              initialSource: request.source, onImportComplete: { _ in })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
@@ -143,7 +141,7 @@ struct FilesView: View {
             }
             .onChange(of: search.text) { _, _ in
                 if search.query.isEmpty { search.acrossFolders = true }
-                search.lastMove = nil
+                if !search.query.isEmpty { folders.receipt = nil }
             }
             .onChange(of: canAccess) { _, active in if !active { resetSession() } }
             .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in resetSession() }
@@ -164,26 +162,32 @@ struct FilesView: View {
     private func fileListView(_ files: [MediaItem], paths: [UUID: String]) -> some View {
         List {
             ForEach(files) { file in
-                FileRowView(file: file, location: search.location(for: file.folderID, paths: paths))
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        selectedFile = file
+                if folders.selecting {
+                    folders.selectable(file.id) {
+                        FileRowView(file: file, location: search.location(for: file.folderID, paths: paths))
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { selectedFile = file }
-                    .contextMenu {
-                        folders.moveAction(for: file)
-                        folders.assignAction(for: [file.id])
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            fileToDelete = file
-                        } label: {
-                            Label(String(localized: "common.delete"), systemImage: "trash")
+                } else {
+                    FileRowView(file: file, location: search.location(for: file.folderID, paths: paths))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            selectedFile = file
                         }
-                        folders.moveAction(for: file)
-                    }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { selectedFile = file }
+                        .contextMenu {
+                            folders.moveAction(for: file)
+                            folders.assignAction(for: [file.id])
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                fileToDelete = file
+                            } label: {
+                                Label(String(localized: "common.delete"), systemImage: "trash")
+                            }
+                            folders.moveAction(for: file)
+                        }
+                }
             }
         }
         .listStyle(.insetGrouped)

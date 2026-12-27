@@ -28,8 +28,6 @@ struct PhotosView: View {
     private var storedPhotos: [MediaItem]
     private var folders = MediaFolderScope()
 
-    private var photos: [MediaItem] { storedPhotos.filter(folders.includes) }
-
     // MARK: - State
 
     @ObservedObject private var settings = AppSettings.shared
@@ -57,26 +55,27 @@ struct PhotosView: View {
 
     var body: some View {
         let visible = search.results(in: storedPhotos, type: .photo, owner: canAccess,
-                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID,
+                                     foldersEnabled: folders.isEnabled, folderID: folders.folderID, showAll: folders.section == .all,
                                      sort: settings.sortOrder)
-        let paths = search.paths(in: libraryFolders, module: .photo, enabled: canAccess && folders.isEnabled)
+        let paths = search.paths(in: libraryFolders, module: .photo, enabled: canAccess && folders.isEnabled,
+                                 showAll: folders.section == .all)
         let selected: [MediaItem] = selectedPhotoIDs.isEmpty ? [] : visible.filter { selectedPhotoIDs.contains($0.id) }
         return NavigationStack {
             VStack(spacing: 0) {
-                if canAccess && folders.isEnabled {
-                    MediaSearchHeader(search: $search, folderID: folders.$folderID, paths: paths)
+                if canAccess && folders.isEnabled && folders.section != .all {
+                    MediaSearchHeader(search: $search, paths: paths)
                 }
                 if visible.isEmpty {
                     MediaLibraryEmptyState(photo: true, owner: canAccess, hasOtherItems: canAccess && !storedPhotos.isEmpty,
+                                           folderAction: folders.emptyAction(hasOtherItems: canAccess && !storedPhotos.isEmpty),
                                            search: $search, request: $importRequest)
                 } else {
                     photoGridView(visible, paths: paths)
                 }
             }
-            .mediaFolderNavigation(.photo, scope: folders, onImported: { search = MediaNameSearch() }, onMoved: { id in
-                search.lastMove = .init(id: id)
-            }) {
-                search.lastMove = nil
+            .mediaFolderNavigation(.photo, scope: folders, media: storedPhotos,
+                                   filtering: search.presented, hidingBar: isSelectionMode,
+                                   onImported: { search = MediaNameSearch() }) {
                 search.acrossFolders = true
                 resetSelection()
             }
@@ -123,6 +122,7 @@ struct PhotosView: View {
                                         .font(.title3)
                                         .symbolRenderingMode(.hierarchical)
                                 }
+                                .accessibilityIdentifier("photos.import")
                             }
                         }
                     }
@@ -134,7 +134,8 @@ struct PhotosView: View {
                 }
             }
             .sheet(item: $importRequest) { request in
-                ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
+                ImportButtonsView(folderID: folders.importFolderID, folderModule: .photo,
+                              initialSource: request.source, onImportComplete: { _ in })
                 .environment(\.modelContext, modelContext)
                 .environmentObject(authViewModel)
             }
@@ -178,7 +179,7 @@ struct PhotosView: View {
             }
             .onChange(of: search.text) { _, _ in
                 if search.query.isEmpty { search.acrossFolders = true }
-                search.lastMove = nil
+                if !search.query.isEmpty { folders.receipt = nil }
                 selectedPhotoIDs.removeAll()
             }
             .onChange(of: search.acrossFolders) { _, _ in selectedPhotoIDs.removeAll() }
@@ -272,10 +273,12 @@ struct PhotosView: View {
 
     private var selectButton: some View {
         Button {
+            folders.receipt = nil
             isSelectionMode = true
         } label: {
             Text(String(localized: "common.select"))
         }
+        .accessibilityIdentifier("folders.select.photo")
     }
 
     private func selectAllButton(_ filteredPhotos: [MediaItem]) -> some View {
@@ -305,47 +308,54 @@ struct PhotosView: View {
     // MARK: - Batch Actions Toolbar
 
     private func batchActionsToolbar(_ selected: [MediaItem]) -> some View {
-        VStack(spacing: 0) {
+        let count = Text(String(format: String(localized: "gallery.selectedCount"), selected.count))
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        return VStack(spacing: 0) {
             Divider()
-
-            HStack(spacing: 12) {
-                Text(
-                    String(
-                        format: String(localized: "gallery.selectedCount"),
-                        selected.count)
-                )
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-
-                Spacer()
-
-                if guestModeManager.canShare {
-                    Button { exportScope = MediaExportScope(selected, type: .photo, preselect: true) } label: {
-                        Label(String(localized: "photos.export"), systemImage: "square.and.arrow.up")
-                    }
-                    .accessibilityIdentifier("photos.exportSelected")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    count.fixedSize()
+                    Spacer(minLength: 0)
+                    selectionActions(selected).fixedSize()
                 }
-                folders.assignAction(for: Set(selected.map(\.id)))
-                if folders.isEnabled {
-                    VaultItemMoveButton(module: .photo, media: selected) {
-                        if let first = selected.first { search.lastMove = .init(id: first.folderID) }
-                        resetSelection()
-                    }
-                }
-                Button(role: .destructive) {
-                    batchPhotosToDelete = selected
-                    showBatchDeleteConfirmation = true
-                } label: {
-                    Label(String(localized: "common.delete"), systemImage: "trash")
+                VStack(spacing: 6) {
+                    count
+                    selectionActions(selected)
                 }
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal)
             .padding(.vertical, 8)
             .background(.ultraThinMaterial)
         }
+    }
+
+    private func selectionActions(_ selected: [MediaItem]) -> some View {
+        HStack(spacing: 10) {
+            if guestModeManager.canShare {
+                Button { exportScope = MediaExportScope(selected, type: .photo, preselect: true) } label: {
+                    Label(String(localized: "photos.export"), systemImage: "square.and.arrow.up")
+                }
+                .accessibilityIdentifier("photos.exportSelected")
+            }
+            folders.assignAction(for: Set(selected.map(\.id)))
+            if folders.isEnabled {
+                VaultItemMoveButton(module: .photo, media: selected) { result in
+                    folders.receipt = result
+                    resetSelection()
+                }
+            }
+            Button(role: .destructive) {
+                batchPhotosToDelete = selected
+                showBatchDeleteConfirmation = true
+            } label: {
+                Label(String(localized: "common.delete"), systemImage: "trash")
+            }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
+        .controlSize(.large)
     }
 
     // MARK: - Methods

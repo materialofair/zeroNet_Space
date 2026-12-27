@@ -61,7 +61,7 @@ final class ImportViewModel: ObservableObject {
     private weak var authentication: AuthenticationViewModel?
     private var generation: UUID?
     private var context: ModelContext?
-    private var folderID: UUID?
+    @Published private(set) var folderID: UUID?
     private var task: Task<Void, Never>?
     private var onComplete: (([MediaItem]) -> Void)?
 
@@ -86,6 +86,11 @@ final class ImportViewModel: ObservableObject {
     private var active: Bool {
         guard let generation, let context, GuestWorkspace.permits(context.container) else { return false }
         return GuestModeManager.shared.canImport && authentication?.canPresentSensitiveResult(generation) == true
+    }
+
+    func chooseFolder(_ id: UUID?) {
+        guard active, !isImporting, AppSettings.shared.isVIP else { return }
+        folderID = id
     }
 
     func receive(_ picks: ImportBatch) {
@@ -185,6 +190,7 @@ final class ImportViewModel: ObservableObject {
 
     func invalidate() {
         generation = nil
+        folderID = nil
         stop()
         showPassword = false
         batch = nil

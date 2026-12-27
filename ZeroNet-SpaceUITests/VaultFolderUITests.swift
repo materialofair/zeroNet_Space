@@ -14,7 +14,8 @@ final class VaultFolderUITests: XCTestCase {
         for module in modules {
             navigate(module, in: app)
             XCTAssertTrue(app.buttons["folders.open.\(module)"].label.contains("VIP"))
-            XCTAssertFalse(app.buttons["folders.moveExisting"].exists)
+            XCTAssertFalse(app.buttons["folders.quickCreate"].exists)
+            XCTAssertFalse(app.buttons["folders.addExisting"].exists)
             tap("folders.open.\(module)", in: app)
             XCTAssertTrue(app.staticTexts["vip.title"].waitForExistence(timeout: 5))
             XCTAssertTrue(app.buttons["vip.restore"].exists)
@@ -78,7 +79,7 @@ final class VaultFolderUITests: XCTestCase {
         XCTAssertTrue(choice.waitForExistence(timeout: 8))
         choice.tap()
         tap("folders.confirmItems", in: app)
-        tap("folders.done", in: app)
+        XCTAssertTrue(app.buttons["folders.undo"].waitForExistence(timeout: 5))
         XCTAssertTrue(note(entry, in: app).waitForExistence(timeout: 8))
 
         app.terminate()
@@ -88,7 +89,6 @@ final class VaultFolderUITests: XCTestCase {
         XCTAssertFalse(note(entry, in: app).exists)
         tap("folders.open.note", in: app)
         tap("folders.row.\(folder)", in: app)
-        tap("folders.done", in: app)
         XCTAssertTrue(note(entry, in: app).waitForExistence(timeout: 8))
     }
 
@@ -108,14 +108,17 @@ final class VaultFolderUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: source.count) + renamed)
-        tap("folders.save", in: app)
+        app.buttons["folders.save"].firstMatch.tapWhenStable()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
         tap("folders.menu.\(renamed)", in: app)
         tap("folders.move", in: app)
         XCTAssertFalse(app.buttons["folders.destination.\(renamed)"].exists)
         tap("folders.destination.\(parent)", in: app)
-        tap("folders.row.\(parent)", in: app)
+        tap("folders.confirmMove", in: app)
+        XCTAssertTrue(app.navigationBars[parent].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["folders.row.\(renamed)"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["folders.row.\(renamed)"].isHittable)
         tap("folders.row.\(renamed)", in: app)
-        tap("folders.done", in: app)
         tap("diary.new", in: app)
         let title = app.descendants(matching: .any)["diary.title"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -129,6 +132,7 @@ final class VaultFolderUITests: XCTestCase {
         note(entry, in: app).swipeRight()
         tap("Move to Folder", in: app)
         tap("folders.destination.root", in: app)
+        tap("folders.confirmMove", in: app)
         XCTAssertTrue(note(entry, in: app).waitForNonExistence(timeout: 5))
         tap("folders.open.note", in: app)
         tap("folders.up", in: app)
@@ -137,12 +141,15 @@ final class VaultFolderUITests: XCTestCase {
         XCTAssertTrue(note(entry, in: app).waitForExistence(timeout: 8))
 
         // Choose a nested destination directly from the root library.
-        tap("folders.moveExisting", in: app)
-        tap(parent + " / " + renamed, in: app)
+        tap("folders.open.note", in: app)
+        tap("folders.branch.\(parent)", in: app)
+        tap("folders.menu.\(renamed)", in: app)
+        tap("folders.collect", in: app)
         let choice = note(entry, in: app)
         XCTAssertTrue(choice.waitForExistence(timeout: 8))
         choice.tap()
         tap("folders.confirmItems", in: app)
+        XCTAssertTrue(app.buttons["folders.undo"].waitForExistence(timeout: 6))
         XCTAssertTrue(app.buttons["folders.open.note"].label.contains(renamed))
         XCTAssertTrue(note(entry, in: app).waitForExistence(timeout: 8))
 
@@ -152,9 +159,8 @@ final class VaultFolderUITests: XCTestCase {
         navigate("note", in: app)
         XCTAssertFalse(note(entry, in: app).exists)
         tap("folders.open.note", in: app)
-        tap("folders.row.\(parent)", in: app)
+        tap("folders.branch.\(parent)", in: app)
         tap("folders.row.\(renamed)", in: app)
-        tap("folders.done", in: app)
         XCTAssertTrue(note(entry, in: app).waitForExistence(timeout: 8))
 
         // Expiration of the entitlement must preserve access to the note itself.
@@ -169,7 +175,7 @@ final class VaultFolderUITests: XCTestCase {
         let restored = launch(vip: true)
         navigate("note", in: restored)
         tap("folders.open.note", in: restored)
-        tap("folders.row.\(parent)", in: restored)
+        tap("folders.branch.\(parent)", in: restored)
         tap("folders.menu.\(renamed)", in: restored)
         tap("folders.delete", in: restored)
         // The destructive confirmation is distinct from the folder's menu action.
@@ -246,7 +252,8 @@ final class VaultFolderUITests: XCTestCase {
         tap("folders.open.photo", in: app)
         createFolder(folder, in: app)
         tap("folders.done", in: app)
-        XCTAssertTrue(app.staticTexts["No Photos Yet"].exists)
+        let emptyFolder = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["Folder is Empty", "No items here"])).firstMatch
+        XCTAssertTrue(emptyFolder.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["library.pickFiles"].exists)
         tap("library.pickPhotos", in: app)
         let photos = app.images.matching(identifier: "PXGGridLayout-Info")
@@ -271,13 +278,15 @@ final class VaultFolderUITests: XCTestCase {
         tap("Select", in: app)
         tap("Select All", in: app)
         XCTAssertTrue(app.staticTexts["Selected 2 items"].exists, app.debugDescription)
-        tap("Move to Folder", in: app)
+        tap("folders.batchMove", in: app)
         let photoID = String(imported[0].id.dropFirst("vault.photo.".count))
         tap("folders.preview." + photoID, in: app)
         XCTAssertTrue(app.descendants(matching: .any)["folders.preview.content"].firstMatch.waitForExistence(timeout: 10))
         tap("folders.preview.close", in: app)
         tap("folders.destination.root", in: app)
-        XCTAssertTrue(app.staticTexts["No Photos Yet"].waitForExistence(timeout: 5))
+        tap("folders.confirmMove", in: app)
+        XCTAssertTrue(app.staticTexts["No items here"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["folders.emptyCollect"].exists)
         XCTAssertTrue(app.buttons["folders.open.photo"].label.contains(folder))
         XCTAssertEqual(grid.count, 0)
         XCTAssertTrue(app.buttons["library.viewMoved"].exists)
@@ -296,8 +305,9 @@ final class VaultFolderUITests: XCTestCase {
             tap("xmark", in: app)
         }
 
-        tap("folders.moveExisting", in: app)
-        tap(folder, in: app)
+        tap("folders.open.photo", in: app)
+        tap("folders.row.\(folder)", in: app)
+        tap("folders.emptyCollect", in: app)
         let row = app.buttons["folders.choice." + photoID]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         let confirm = app.buttons["folders.confirmItems"]
@@ -380,7 +390,8 @@ final class VaultFolderUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText(name)
-        tap("folders.save", in: app)
+        app.buttons["folders.save"].firstMatch.tapWhenStable()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), app.debugDescription)
     }
 
@@ -390,6 +401,16 @@ final class VaultFolderUITests: XCTestCase {
 
     private func tap(_ id: String, in app: XCUIApplication) {
         let button = app.buttons[id].firstMatch
+        // Repeated runs leave other synthetic folders in the sorted, lazily loaded list.
+        let directoryRow = ["folders.row.", "folders.menu.", "folders.branch.", "folders.destination."]
+            .contains(where: id.hasPrefix)
+        if directoryRow && !button.waitForExistence(timeout: 1.5) {
+            let list = app.collectionViews.firstMatch
+            if list.exists {
+                for _ in 0..<3 where !button.exists { list.swipeUp() }
+                for _ in 0..<4 where !button.exists { list.swipeDown() }
+            }
+        }
         XCTAssertTrue(button.waitForExistence(timeout: 6), "Missing \(id)\n\(app.debugDescription)")
         button.tap()
     }

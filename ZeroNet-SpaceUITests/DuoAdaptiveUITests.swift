@@ -25,8 +25,10 @@ final class DuoAdaptiveUITests: XCTestCase {
         if app.secureTextFields["Re-enter password"].exists {
             app.secureTextFields["Re-enter password"].tap()
             app.secureTextFields["Re-enter password"].typeText("Pocket7391\n")
-        } else { app.buttons["Unlock"].tap() }
-        XCTAssertTrue(app.buttons["Photos"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+        } else {
+            app.buttons["Unlock"].firstMatch.tapWhenStable()
+        }
+        XCTAssertTrue(app.buttons["Photos"].firstMatch.waitForExistence(timeout: 15))
         return app
     }
     @MainActor private func category(_ name: String, _ index: Int, _ app: XCUIApplication) {

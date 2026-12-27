@@ -73,7 +73,6 @@ private struct InboxReview: View {
     let owner: GuestOwnerSession
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
-    @Query(sort: \VaultFolder.name) private var folders: [VaultFolder]
     @ObservedObject private var settings = AppSettings.shared
     @State private var snapshot: InboxSnapshot?
     @State private var quota: ImportQuota?
@@ -88,13 +87,13 @@ private struct InboxReview: View {
 
     private var chosen: [InboxItem] { snapshot?.items.filter { selection.contains($0.id) } ?? [] }
     private var available: Int { settings.isVIP ? Int.max : quota?.remaining ?? 0 }
-    private var locations: [FolderLocation] {
+    private var destinationModule: FolderModule? {
         let modules = Set(chosen.compactMap { item in
             item.receipt.map { MediaType.from(fileExtension: ($0.name as NSString).pathExtension).rawValue }
         })
         guard settings.isVIP, modules.count == 1, let name = modules.first, let module = FolderModule(rawValue: name)
-        else { return [] }
-        return folderLocations(in: folders, module: module)
+        else { return nil }
+        return module
     }
 
     var body: some View {
@@ -202,14 +201,11 @@ private struct InboxReview: View {
                         }
                     }
                 } else {
-                    if !locations.isEmpty {
-                        Picker(String(localized: "folders.selectTarget.title"), selection: $destination) {
-                            Text(String(localized: "folders.root")).tag(nil as UUID?)
-                            ForEach(locations) { Text($0.path).tag(Optional($0.id)) }
-                        }
+                    if let destinationModule {
+                        ImportFolderButton(module: destinationModule, selection: $destination)
                     }
                     Button {
-                        let target = destination
+                        let target = destinationModule != nil ? destination : nil
                         perform { receiver, library in
                             saved = try await receiver.accept(items, library: library, folder: target) { completed = $0 }
                         }

@@ -10,8 +10,7 @@ struct SecretSpaceView: View {
     @Query private var folders: [VaultFolder]
     @ObservedObject private var settings = AppSettings.shared
     @State private var pendingOperation: GuestDeletion?
-    @State private var folderID: UUID?
-    @State private var assignment: GuestAssignment?
+    private var library = MediaFolderScope()
     @State private var movingNote: SecretNote?
     @State private var noteToDelete: SecretNote?
     @State private var destination: DiaryDestination?
@@ -33,7 +32,7 @@ struct SecretSpaceView: View {
     }
 
     private var visibleNotes: [SecretNote] {
-        settings.isVIP ? notes.filter { $0.folderID == folderID } : notes
+        settings.isVIP ? notes.filter { library.section.includes($0.folderID) } : notes
     }
 
     private var visibleRecoveries: [DiaryDocument] {
@@ -44,7 +43,7 @@ struct SecretSpaceView: View {
             let destination: UUID?
             if let note = saved[draft.id] { destination = note.folderID }
             else { destination = draft.initialFolderID.flatMap { liveFolders.contains($0) ? $0 : nil } }
-            return destination == folderID
+            return library.section.includes(destination)
         }
     }
 
@@ -56,9 +55,12 @@ struct SecretSpaceView: View {
         NavigationStack {
             ZStack {
                 if !canAccess || (visibleNotes.isEmpty && visibleRecoveries.isEmpty) {
-                    VaultEmptyState(icon: "book.closed", title: String(localized: "secretSpace.empty.title"),
+                    let action = canAccess ? library.emptyAction(hasOtherItems: !notes.isEmpty) : nil
+                    VaultEmptyState(icon: action != nil ? "folder" : "book.closed",
+                                    title: action?.title ?? String(localized: "secretSpace.empty.title"),
                                     hint: canAccess ? String(localized: "diary.emptyHint") : nil) {
                         if canAccess {
+                            action
                             Button(action: create) {
                                 Label(String(localized: "note.new"), systemImage: "square.and.pencil")
                                     .frame(maxWidth: .infinity, minHeight: 24)
@@ -68,7 +70,7 @@ struct SecretSpaceView: View {
                     }
                 } else {
                     List {
-                        if !visibleRecoveries.isEmpty {
+                        if !library.selecting && !visibleRecoveries.isEmpty {
                             Section(String(localized: "diary.recovered")) {
                                 ForEach(visibleRecoveries, id: \.recoveryID) { document in
                                     Button { destination = .init(document: document, editing: true,
@@ -85,54 +87,58 @@ struct SecretSpaceView: View {
                             if left.isFavorite != right.isFavorite { return left.isFavorite }
                             return left.modifiedAt > right.modifiedAt
                         }) { note in
-                            Button { open(note) } label: {
-                                DiaryNoteRow(note: note)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(Rectangle())
+                            if library.selecting {
+                                library.selectable(note.id) { DiaryNoteRow(note: note) }
+                            } else {
+                                Button { open(note) } label: {
+                                    DiaryNoteRow(note: note)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                }
+                                    .buttonStyle(.plain)
+                                    .contextMenu {
+                                        if library.isEnabled {
+                                            Button { movingNote = note } label: {
+                                                Label(String(localized: "gallery.moveToFolder"), systemImage: "folder")
+                                            }
+                                        }
+                                        library.assignAction(for: [note.id])
+                                    }
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                        Button { noteToDelete = note } label: {
+                                            Label(String(localized: "common.delete"), systemImage: "trash")
+                                        }
+                                        .tint(.red)
+                                        .accessibilityIdentifier("diary.deleteRequest")
+                                    }
+                                    .swipeActions(edge: .leading, allowsFullSwipe: !settings.isVIP) {
+                                        if settings.isVIP {
+                                            Button { movingNote = note } label: {
+                                                Label(String(localized: "gallery.moveToFolder"), systemImage: "folder")
+                                            }.tint(.vaultAccent)
+                                        }
+                                        Button { pin(note) } label: {
+                                            Label(String(localized: note.isFavorite ? "secretSpace.unpin" : "secretSpace.pin"), systemImage: "pin")
+                                        }.tint(.orange)
+                                    }
                             }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    GuestAssignmentButton(ids: [note.id], assignment: $assignment)
-                                }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button { noteToDelete = note } label: {
-                                        Label(String(localized: "common.delete"), systemImage: "trash")
-                                    }
-                                    .tint(.red)
-                                    .accessibilityIdentifier("diary.deleteRequest")
-                                }
-                                .swipeActions(edge: .leading, allowsFullSwipe: !settings.isVIP) {
-                                    if settings.isVIP {
-                                        Button { movingNote = note } label: {
-                                            Label(String(localized: "gallery.moveToFolder"), systemImage: "folder")
-                                        }.tint(.vaultAccent)
-                                    }
-                                    Button { pin(note) } label: {
-                                        Label(String(localized: note.isFavorite ? "secretSpace.unpin" : "secretSpace.pin"), systemImage: "pin")
-                                    }.tint(.orange)
-                                }
                         }
                     }.listStyle(.insetGrouped)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VaultFolderBar(module: .note, folderID: $folderID)
-            }
-            .sheet(item: $assignment) { assignment in
-                GuestAssignSheet(ids: assignment.items)
-            }
+            .mediaFolderNavigation(.note, scope: library, notes: notes, visibleNotes: visibleNotes,
+                                   disabled: loading)
             .sheet(item: $movingNote) { note in
-                VaultMoveSheet(module: .note, media: [], notes: [note])
+                VaultMoveSheet(module: .note, media: [], notes: [note]) { library.receipt = $0 }
             }
             .overlay { if loading { ProgressView().padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) } }
             .toolbar(usesSidebar ? .hidden : .visible, for: .tabBar)
             .navigationTitle(String(localized: "secretSpace.title"))
             .toolbar {
-                if canAccess {
+                if canAccess && !library.selecting {
                     ToolbarItem(placement: .topBarLeading) { VaultSearchButton() }
                 }
-                if canAccess {
+                if canAccess && !library.selecting {
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button { create() } label: { Image(systemName: "plus") }
                             .accessibilityLabel(String(localized: "note.new"))
@@ -162,7 +168,7 @@ struct SecretSpaceView: View {
         }
         .tint(.vaultAccent)
         .task(id: notes.map { "\($0.id)-\($0.modifiedAt.timeIntervalSince1970)" }.joined()) { await loadRecoveries() }
-        .onChange(of: folderID) { _, _ in
+        .onChange(of: library.section) { _, _ in
             loadTask?.cancel()
             loading = false
             movingNote = nil
@@ -170,16 +176,15 @@ struct SecretSpaceView: View {
         }
         .onChange(of: settings.isVIP) { _, enabled in
             noteToDelete = nil
-            if !enabled { folderID = nil; movingNote = nil }
+            if !enabled { library.reset(); movingNote = nil }
         }
         .onChange(of: guest.currentMode) { _, _ in
             noteToDelete = nil
-            if !guest.hasLibraryAccess { folderID = nil; movingNote = nil; loadTask?.cancel(); loading = false; destination = nil; recoveries = []; error = nil }
+            if !guest.hasLibraryAccess { library.reset(); movingNote = nil; loadTask?.cancel(); loading = false; destination = nil; recoveries = []; error = nil }
         }
         .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in
-            assignment = nil
             noteToDelete = nil
-            folderID = nil; movingNote = nil; loadTask?.cancel(); loading = false; destination = nil; recoveries = []; error = nil
+            library.reset(); movingNote = nil; loadTask?.cancel(); loading = false; destination = nil; recoveries = []; error = nil
         }
     }
 
@@ -187,7 +192,7 @@ struct SecretSpaceView: View {
         guard canAccess else { return }
         let draft = SecretNoteDraftManager.shared.loadDraft(ownerAuthenticated: guest.isOwnerMode)
         var document = DiaryDocument.legacy(id: UUID(), title: draft?.title ?? "", content: draft?.content ?? "", date: Date())
-        document.initialFolderID = settings.isVIP ? folderID : nil
+        document.initialFolderID = library.importFolderID
         destination = .init(document: document, editing: true, legacyDraft: draft != nil)
     }
 

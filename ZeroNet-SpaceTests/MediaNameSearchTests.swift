@@ -70,14 +70,24 @@ final class MediaNameSearchTests: XCTestCase {
     }
 
     func testMovedBannerUsesFullPathAndDoesNotFallbackToRootForMissingDestination() {
-        var search = MediaNameSearch()
         let folder = VaultFolder(name: "Tax", parentID: nil, module: .document)
-        search.lastMove = .init(id: folder.id)
-        let paths = search.paths(in: [folder], module: .document, enabled: true)
-        XCTAssertEqual(search.lastMove?.name(in: paths), "Tax")
-        XCTAssertNil(search.lastMove?.name(in: [:]))
-        search.lastMove = .init(id: nil)
-        XCTAssertEqual(search.lastMove?.name(in: paths), String(localized: "folders.root"))
+        let child = VaultFolder(name: "Travel", parentID: folder.id, module: .document)
+        let index = VaultFolderIndex([folder, child], module: .document)
+        XCTAssertEqual(index.path(to: child.id), "Tax / Travel")
+        XCTAssertNil(index.path(to: UUID()))
+        XCTAssertEqual(index.path(to: nil), String(localized: "folders.root"))
+    }
+
+    func testAllItemsKeepsVisiblePathsAndNeverExposesAnotherMediaType() {
+        let work = VaultFolder(name: "Work", parentID: nil, module: .document)
+        let items = [sample("Trip"), sample("Expenses", folder: work.id), sample("Trip", type: .photo)]
+        let search = MediaNameSearch()
+        let paths = search.paths(in: [work], module: .document, enabled: true, showAll: true)
+        XCTAssertEqual(search.location(for: work.id, paths: paths), work.name)
+        XCTAssertEqual(search.location(for: nil, paths: paths), String(localized: "folders.root"))
+        XCTAssertEqual(search.results(in: items, type: .document, owner: true, foldersEnabled: true,
+                                      folderID: nil, showAll: true).map(\.id), [items[0].id, items[1].id])
+        XCTAssertTrue(search.paths(in: [work], module: .document, enabled: false, showAll: true).isEmpty)
     }
 
     func testExportCapturesOnlyFilteredPhotosAndNeverIncludesAnotherLibrary() throws {

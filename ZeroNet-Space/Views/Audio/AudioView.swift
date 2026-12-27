@@ -44,12 +44,17 @@ struct AudioView: View {
     }
 
     private var canAccess: Bool { auth.isAuthenticated && guest.hasLibraryAccess && GuestWorkspace.permits(modelContext.container) }
-    private var busy: Bool { isSaving || isSharing || audio.isRequestingPermission }
+    private var busy: Bool { isSaving || isSharing || audio.isPreparingRecording }
 
     var body: some View {
         let visibleItems = canAccess ? items : []
         ZStack {
-            if visibleItems.isEmpty {
+            if visibleItems.isEmpty && canAccess,
+               let action = folders.emptyAction(hasOtherItems: candidates.contains { $0.type == .audio }) {
+                VaultEmptyState(icon: "folder", title: action.title, hint: String(localized: "audio.empty.message")) {
+                    action.disabled(busy || audio.hasRecording)
+                }
+            } else if visibleItems.isEmpty {
                 ContentUnavailableView {
                     Label(String(localized: "audio.empty.title"), systemImage: "waveform")
                 } description: {
@@ -59,12 +64,28 @@ struct AudioView: View {
                 }
             } else {
                 List(visibleItems) { item in
-                    audioRow(item)
+                    if folders.selecting {
+                        folders.selectable(item.id) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.fullFileName).font(.headline).lineLimit(2).truncationMode(.middle)
+                                    let details = [item.formattedDuration, item.formattedFileSize, item.formattedCreatedDate]
+                                    Text(details.compactMap { $0 }.joined(separator: " · "))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "waveform").foregroundStyle(Color.vaultAccent)
+                            }
+                        }
+                    } else {
+                        audioRow(item)
+                    }
                 }
                 .listStyle(.plain)
             }
         }
-        .mediaFolderNavigation(.audio, scope: folders, disabled: busy || audio.hasRecording, onScopeChange: {
+        .mediaFolderNavigation(.audio, scope: folders, media: candidates, visibleMedia: visibleItems,
+                               disabled: busy || audio.hasRecording, onScopeChange: {
             exportScope = nil
             audio.stopPlayback()
             renameItem = nil
@@ -72,7 +93,7 @@ struct AudioView: View {
         })
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if guest.canShare && !visibleItems.isEmpty {
+                if guest.canShare && !visibleItems.isEmpty && !folders.selecting {
                     Button {
                         audio.stopPlayback()
                         exportScope = MediaExportScope(visibleItems, type: .audio)
@@ -84,7 +105,7 @@ struct AudioView: View {
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                if guest.canImport {
+                if guest.canImport && !folders.selecting {
                     Button {
                         audio.stopPlayback()
                         showImportView = true
@@ -99,7 +120,7 @@ struct AudioView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if guest.hasLibraryAccess {
+            if guest.hasLibraryAccess && !folders.selecting {
                 recordingPanel.frame(maxWidth: 760).frame(maxWidth: .infinity)
             }
         }
@@ -119,7 +140,8 @@ struct AudioView: View {
             BatchExportView(visibleItemIDs: scope.ids)
         }
         .sheet(isPresented: $showImportView) {
-            ImportButtonsView(folderID: folders.importFolderID, onImportComplete: { _ in })
+            ImportButtonsView(folderID: folders.importFolderID, folderModule: .audio,
+                              onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(auth)
         }
@@ -180,6 +202,7 @@ struct AudioView: View {
                 audio.pauseForInterruption()
             }
         }
+        .onChange(of: folders.selecting) { _, selecting in if selecting { audio.stopPlayback() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .inactive {
                 if !audio.isRecording { audio.pauseForInterruption() }

@@ -17,6 +17,7 @@ struct ImportButtonsView: View {
     @Environment(\.importedLocation) private var destination
     @State private var started = false
     var folderID: UUID? = nil
+    var folderModule: FolderModule? = nil
     var initialSource: Source? = nil
     let onImportComplete: ([MediaItem]) -> Void
 
@@ -44,6 +45,17 @@ struct ImportButtonsView: View {
                 } else {
                     if !model.saved.isEmpty { receipt }
                     if !settings.isVIP { inventory }
+                    if let folderModule, settings.isVIP, guest.canImport,
+                       model.saved.isEmpty || model.batch != nil {
+                        Section {
+                            ImportFolderButton(module: folderModule,
+                                               selection: Binding(get: { model.folderID }, set: model.chooseFolder))
+                        } footer: {
+                            if model.folderID != nil {
+                                Text(String(localized: "folders.mixedTypes"))
+                            }
+                        }
+                    }
                     if let batch = model.batch {
                         review(batch)
                     } else if model.saved.isEmpty {
@@ -274,6 +286,7 @@ struct ImportButtonsView: View {
         Section {
             source("photo.on.rectangle.angled", String(localized: "import.fromPhotos.title"),
                    String(localized: "import.fromPhotos.subtitle")) { photos = true }
+                .accessibilityIdentifier("import.photos")
             source("camera", String(localized: "camera.title"),
                    String(localized: "camera.hint"), action: chooseCamera)
                 .accessibilityIdentifier("camera.open")

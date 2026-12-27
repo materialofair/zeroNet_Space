@@ -24,6 +24,13 @@ final class LocalizationCoverageTests: XCTestCase {
 
     func testNewFeaturesInEveryCompiledLanguage() throws {
         let keys = [
+            "folders.newChild", "folders.rename", "folders.all", "folders.unfiled", "folders.useName",
+            "folders.pin", "folders.unpin", "folders.pinned",
+            "folders.children", "folders.first", "folders.noChildren", "folders.howTo", "folders.search",
+            "folders.searchItems", "folders.current", "folders.moveHere", "folders.mixedTypes",
+            "folders.allFiled", "folders.emptyHere", "folders.showAll",
+            "folders.default", "folders.blue", "folders.teal", "folders.violet", "folders.orange",
+            "folders.rose", "folders.green", "folders.customize", "folders.reset", "folders.styleHint",
             "auto.advice", "auto.checked", "auto.choose", "auto.credential", "auto.deferred", "auto.failed",
             "auto.hint", "auto.history", "auto.keep", "auto.none", "auto.now", "auto.provider",
             "auto.received", "auto.start", "auto.stop", "auto.subtitle", "auto.sync", "auto.syncHint",
@@ -172,6 +179,7 @@ final class LocalizationCoverageTests: XCTestCase {
 
     func testOtherAddedLanguagePluralRendering() throws {
         let samples: [(String, String, String)] = [
+            ("en", "1 item", "2 items"),
             ("de", "1 Element", "2 Elemente"),
             ("fr", "1 élément", "2 éléments"),
             ("es", "1 elemento", "2 elementos"),

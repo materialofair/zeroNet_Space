@@ -8,12 +8,25 @@ extension OwnerConvenienceUITests {
         let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
         photos.launch()
         let proceed = photos.buttons.matching(NSPredicate(format: "label IN %@", ["Continue", "继续"])).firstMatch
-        if proceed.waitForExistence(timeout: 2) { proceed.tap() }
         let grid = photos.images.matching(identifier: "PXGGridLayout-Info")
-        XCTAssertTrue(grid.firstMatch.waitForExistence(timeout: 10), photos.debugDescription)
-        let image = grid.element(boundBy: max(0, grid.count - 1))
-        image.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
         let share = photos.buttons.matching(NSPredicate(format: "label IN %@", ["Share", "共享", "分享"])).firstMatch
+        // On first launch Photos can render the grid before presenting What's New.
+        // Only repeat the selection when that sheet actually intercepted the tap.
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            proceed.exists || grid.firstMatch.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+        for attempt in 0..<2 {
+            if proceed.exists {
+                proceed.tapWhenStable()
+                XCTAssertTrue(proceed.waitForNonExistence(timeout: 10))
+                if share.exists { break }
+            }
+            XCTAssertTrue(grid.firstMatch.waitForExistence(timeout: 15))
+            let image = grid.element(boundBy: max(0, grid.count - 1))
+            image.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+            if share.waitForExistence(timeout: 6) || attempt == 1 || !proceed.exists { break }
+        }
         XCTAssertTrue(share.waitForExistence(timeout: 6), photos.debugDescription)
         share.tap()
         return photos
@@ -91,8 +104,8 @@ extension OwnerConvenienceUITests {
         host.terminate()
     }
 
-    func acceptIncoming(_ count: Int, saved: Int) {
-        launch(true)
+    func acceptIncoming(_ count: Int, saved: Int, creatingFolder folder: String? = nil) {
+        launch(true, vip: folder != nil)
         XCTAssertTrue(app.buttons["inbox.notice"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         capture("inbox-notice")
         tap("inbox.notice")
@@ -102,6 +115,23 @@ extension OwnerConvenienceUITests {
         XCTAssertTrue(pending.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(pending.count, count)
         tap("inbox.all")
+        if let folder {
+            tap("folders.import.photo")
+            tap("folders.newDestination")
+            let field = app.textFields["folders.name"]
+            XCTAssertTrue(field.waitForExistence(timeout: 6))
+            field.tap()
+            field.typeText(folder)
+            tap("folders.save")
+            tap("folders.confirmMove")
+            let target = app.buttons["folders.import.photo"].firstMatch
+            XCTAssertTrue(target.waitForExistence(timeout: 8))
+            XCTAssertTrue(target.label.contains(folder))
+            XCTAssertEqual(pending.count, count)
+        } else {
+            XCTAssertFalse(app.buttons["folders.import.photo"].exists)
+            XCTAssertFalse(app.buttons["folders.import.document"].exists)
+        }
         capture("inbox-review")
         tap("inbox.import")
         let result = app.descendants(matching: .any)["inbox.saved"].firstMatch

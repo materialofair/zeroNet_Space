@@ -53,14 +53,14 @@ struct VideosView: View {
                 videoListView
             }
         }
-        .mediaFolderNavigation(.video, scope: folders, onScopeChange: {
+        .mediaFolderNavigation(.video, scope: folders, media: storedVideos, visibleMedia: videos, onScopeChange: {
             exportScope = nil
             selectedVideo = nil
             videoToDelete = nil
         })
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if guestModeManager.canShare && !videos.isEmpty {
+                if guestModeManager.canShare && !videos.isEmpty && !folders.selecting {
                     Button {
                         exportScope = MediaExportScope(videos, type: .video)
                     } label: {
@@ -70,7 +70,7 @@ struct VideosView: View {
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                if guestModeManager.canImport {
+                if guestModeManager.canImport && !folders.selecting {
                     Button {
                         importRequest = .init()
                     } label: {
@@ -86,7 +86,8 @@ struct VideosView: View {
             BatchExportView(visibleItemIDs: scope.ids)
         }
         .sheet(item: $importRequest) { request in
-            ImportButtonsView(folderID: folders.importFolderID, initialSource: request.source, onImportComplete: { _ in })
+            ImportButtonsView(folderID: folders.importFolderID, folderModule: .video,
+                              initialSource: request.source, onImportComplete: { _ in })
             .environment(\.modelContext, modelContext)
             .environmentObject(authViewModel)
         }
@@ -124,9 +125,12 @@ struct VideosView: View {
     // MARK: - Empty State
 
     private var emptyStateView: some View {
-        VaultEmptyState(icon: "play.rectangle", title: String(localized: "videos.empty.title"),
+        let action = canAccess ? folders.emptyAction(hasOtherItems: !storedVideos.isEmpty) : nil
+        return VaultEmptyState(icon: action != nil ? "folder" : "play.rectangle",
+                        title: action?.title ?? String(localized: "videos.empty.title"),
                         hint: guestModeManager.canImport ? String(localized: "library.emptyHint") : nil) {
-            if guestModeManager.canImport {
+            action
+            if guestModeManager.canImport && !folders.selecting {
                 MediaImportChoices(includePhotos: true, request: $importRequest)
             }
         }
@@ -138,21 +142,26 @@ struct VideosView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16)], spacing: 16) {
                 ForEach(videos) { video in
-                    Button { selectedVideo = video } label: {
-                        VideoCardView(video: video)
-                    }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(video.type.displayName)
-                        .accessibilityValue(video.fileName)
-                        .contextMenu {
-                            folders.moveAction(for: video)
-                            folders.assignAction(for: [video.id])
-                            Button(role: .destructive) {
-                                videoToDelete = video
-                            } label: {
-                                Label(String(localized: "common.delete"), systemImage: "trash")
-                            }
+                    if folders.selecting {
+                        folders.selectable(video.id) { VideoCardView(video: video) }
+                            .accessibilityLabel(video.fileName)
+                    } else {
+                        Button { selectedVideo = video } label: {
+                            VideoCardView(video: video)
                         }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(video.type.displayName)
+                            .accessibilityValue(video.fileName)
+                            .contextMenu {
+                                folders.moveAction(for: video)
+                                folders.assignAction(for: [video.id])
+                                Button(role: .destructive) {
+                                    videoToDelete = video
+                                } label: {
+                                    Label(String(localized: "common.delete"), systemImage: "trash")
+                                }
+                            }
+                    }
                 }
             }
             .padding()

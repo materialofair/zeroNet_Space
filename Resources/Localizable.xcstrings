@@ -1,6 +1,456 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "folders.default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Default"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "默认"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "預設"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "デフォルト"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Standard"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Par défaut"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Por omisión"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Padrão"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Domyślny"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Bawaan"}}
+      }
+    },
+    "folders.blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Blue"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "蓝色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "藍色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ブルー"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Blau"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Bleu"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Azul"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Azul"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Niebieski"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Biru"}}
+      }
+    },
+    "folders.teal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Teal"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "青色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "青色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ティール"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Türkis"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sarcelle"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Verde azulado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Azul-petróleo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Turkusowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hijau kebiruan"}}
+      }
+    },
+    "folders.violet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Purple"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "紫色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "紫色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "パープル"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Violett"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Violet"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Morado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Roxo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Fioletowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ungu"}}
+      }
+    },
+    "folders.orange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "橙色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "橙色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "オレンジ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Orange"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Naranja"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Laranja"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pomarańczowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Oranye"}}
+      }
+    },
+    "folders.rose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pink"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "粉色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "粉紅色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ピンク"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Rose"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Rosa"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Różowy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Merah muda"}}
+      }
+    },
+    "folders.green": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Green"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "绿色"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "綠色"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "グリーン"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Grün"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vert"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Verde"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Verde"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zielony"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Hijau"}}
+      }
+    },
+    "folders.customize": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Customize Folder"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "自定义外观"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "自訂外觀"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダをカスタマイズ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner anpassen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Personnaliser le dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Personalizar carpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Personalizar pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Dostosuj folder"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sesuaikan folder"}}
+      }
+    },
+    "folders.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Restore Default Appearance"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "恢复默认外观"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "回復預設外觀"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "デフォルトの外観に戻す"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Standarddarstellung wiederherstellen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Rétablir l’apparence par défaut"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Restablecer aspecto original"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Restaurar aparência padrão"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przywróć wygląd domyślny"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pulihkan tampilan bawaan"}}
+      }
+    },
+    "folders.styleHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Colors, icons and pins apply only to this space on this device."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "颜色、图标和置顶只在本机的当前空间生效。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "顏色、圖像與置頂設定只會套用至此裝置上的目前空間。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "色、アイコン、固定はこのデバイスの現在のスペースでのみ有効です。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Farben, Symbole und angeheftete Ordner gelten nur in diesem Bereich auf diesem Gerät."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les couleurs, les icônes et les épingles s’appliquent uniquement à cet espace sur cet appareil."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Los colores, los iconos y las carpetas fijadas solo se aplican a este espacio en este dispositivo."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Cores, ícones e pastas fixadas valem apenas para este espaço neste dispositivo."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Kolory, ikony i przypięcia dotyczą tylko tej przestrzeni na tym urządzeniu."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Warna, ikon, dan sematan hanya berlaku di ruang ini pada perangkat ini."}}
+      }
+    },
+    "folders.useName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Use “%@”"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "改用「%@」"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "改用「%@」"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "「%@」を使う"}},
+        "de": {"stringUnit": {"state": "translated", "value": "„%@“ verwenden"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Utiliser « %@ »"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Usar «%@»"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Usar “%@”"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Użyj nazwy „%@”"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Gunakan “%@”"}}
+      }
+    },
+    "folders.allFiled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Everything is filed"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "所有项目都已归档"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "所有項目都已歸檔"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "すべて整理済みです"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Alles ist einsortiert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Tout est classé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Todo está archivado"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Tudo organizado"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wszystko uporządkowane"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Semua item sudah tertata"}}
+      }
+    },
+    "folders.emptyHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No items here"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "此处暂无项目"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "這裡還沒有項目"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ここには項目がありません"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Hier sind keine Objekte"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun élément ici"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Aquí no hay elementos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nenhum item aqui"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak elementów w tym miejscu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Belum ada item di sini"}}
+      }
+    },
+    "folders.showAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show All Items"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "查看全部项目"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "查看所有項目"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "すべての項目を表示"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Alle Objekte anzeigen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Tout afficher"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ver todos los elementos"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Mostrar todos os itens"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pokaż wszystkie elementy"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tampilkan semua item"}}
+      }
+    },
+    "folders.newChild": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "New Subfolder"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "新建子文件夹"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "新增子檔案夾"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "新規サブフォルダ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Neuer Unterordner"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Nouveau sous-dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Nueva subcarpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nova subpasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nowy podfolder"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Subfolder baru"}}
+      }
+    },
+    "folders.rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Rename Folder"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "重命名文件夹"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "重新命名檔案夾"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダ名を変更"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner umbenennen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Renommer le dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Renombrar carpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Renomear pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Zmień nazwę folderu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ubah nama folder"}}
+      }
+    },
+    "folders.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "All"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "全部"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "全部"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "すべて"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Alle"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Tout"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Todo"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Tudo"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Wszystkie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Semua"}}
+      }
+    },
+    "folders.unfiled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unfiled"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "未归档"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "未歸檔"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "未整理"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Unsortiert"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Non classés"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Sin archivar"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Sem pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Bez folderu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Tanpa folder"}}
+      }
+    },
+    "folders.pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pin"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "置顶"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "置頂"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ピン留め"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Anheften"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Épingler"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Fijar"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Fixar"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przypnij"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Sematkan"}}
+      }
+    },
+    "folders.unpin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unpin"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "取消置顶"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "取消置頂"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ピン留めを解除"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Loslösen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Désépingler"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desfijar"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desafixar"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Odepnij"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Lepas sematan"}}
+      }
+    },
+    "folders.pinned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Pinned"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "已置顶"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "已置頂"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "固定済み"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Angeheftet"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Épinglé"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Fijada"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Fixada"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przypięty"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Disematkan"}}
+      }
+    },
+    "folders.children": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Subfolders"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "子文件夹"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "子檔案夾"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "サブフォルダ"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Unterordner"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Sous-dossiers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Subcarpetas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Subpastas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Podfoldery"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Subfolder"}}
+      }
+    },
+    "folders.first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Create your first folder"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "创建第一个文件夹"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "建立第一個檔案夾"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "最初のフォルダを作成"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ersten Ordner erstellen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Créez votre premier dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Crea tu primera carpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Crie sua primeira pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Utwórz pierwszy folder"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Buat folder pertama"}}
+      }
+    },
+    "folders.noChildren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No subfolders yet"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "还没有子文件夹"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "還沒有子檔案夾"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "サブフォルダはありません"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Noch keine Unterordner"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun sous-dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Aún no hay subcarpetas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Ainda não há subpastas"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Brak podfolderów"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Belum ada subfolder"}}
+      }
+    },
+    "folders.howTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Tap a folder to open it. Touch and hold to pin, rename or move it."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "轻点文件夹查看内容，长按可置顶、重命名或移动。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "點一下檔案夾即可打開，長按可置頂、重新命名或移動。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "タップで開き、長押しで固定、名前変更、移動ができます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Tippe zum Öffnen. Halte den Ordner gedrückt, um ihn anzuheften, umzubenennen oder zu verschieben."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Touchez un dossier pour l’ouvrir. Appuyez longuement pour l’épingler, le renommer ou le déplacer."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Toca una carpeta para abrirla. Mantén pulsado para fijarla, renombrarla o moverla."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Toque para abrir a pasta. Mantenha pressionado para fixar, renomear ou mover."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Stuknij folder, aby go otworzyć. Przytrzymaj, aby go przypiąć, przenieść lub zmienić jego nazwę."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Ketuk folder untuk membuka. Tekan lama untuk menyematkan, mengganti nama, atau memindahkan."}}
+      }
+    },
+    "folders.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Search folders and paths"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "搜索文件夹或路径"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "搜尋檔案夾或路徑"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "フォルダ名やパスで検索"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Ordner oder Pfad suchen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Rechercher un dossier ou un chemin"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Buscar carpetas o rutas"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Buscar pastas ou caminhos"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Szukaj folderów lub ścieżek"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Cari folder atau jalur"}}
+      }
+    },
+    "folders.searchItems": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "File or folder name"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "搜索文件或文件夹名称"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "搜尋檔案或檔案夾名稱"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ファイル名やフォルダ名"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Datei- oder Ordnername"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Nom du fichier ou du dossier"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Nombre de archivo o carpeta"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nome do arquivo ou da pasta"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Nazwa pliku lub folderu"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Nama file atau folder"}}
+      }
+    },
+    "folders.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Current location"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "当前位置"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "目前位置"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "現在の場所"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Aktueller Ort"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Emplacement actuel"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Ubicación actual"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Local atual"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Bieżące położenie"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Lokasi saat ini"}}
+      }
+    },
+    "folders.moveHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Move Here"}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "移到这里"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "移到這裡"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "ここに移動"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Hierher bewegen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déplacer ici"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Mover aquí"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Mover para cá"}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Przenieś tutaj"}},
+        "id": {"stringUnit": {"state": "translated", "value": "Pindahkan ke sini"}}
+      }
+    },
+    "folders.mixedTypes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Other types go to the root of their own library."}},
+        "zh-Hans": {"stringUnit": {"state": "translated", "value": "其他类型的内容会保存到各自分类的根目录。"}},
+        "zh-Hant": {"stringUnit": {"state": "translated", "value": "其他類型的內容會儲存到各自分類的根目錄。"}},
+        "ja": {"stringUnit": {"state": "translated", "value": "異なる種類の項目は、それぞれのカテゴリのルートに保存されます。"}},
+        "de": {"stringUnit": {"state": "translated", "value": "Andere Dateitypen werden im Stammordner ihrer Kategorie gespeichert."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les autres types de fichiers sont enregistrés à la racine de leur catégorie."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Los demás tipos se guardan en la raíz de su categoría."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Outros tipos vão para a pasta raiz da respectiva categoria."}},
+        "pl": {"stringUnit": {"state": "translated", "value": "Pozostałe typy zostaną zapisane w folderze głównym swojej kategorii."}},
+        "id": {"stringUnit": {"state": "translated", "value": "Jenis lain disimpan di folder utama kategori masing-masing."}}
+      }
+    },
     "auto.advice": {
       "extractionState": "manual",
       "localizations": {
@@ -26414,9 +26864,21 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value" : "%d items"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value" : "%d item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value" : "%d items"
+                }
+              }
+            }
           }
         },
         "zh-Hans": {

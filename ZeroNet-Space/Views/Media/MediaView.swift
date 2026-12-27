@@ -13,10 +13,14 @@ struct MediaView: View {
     // MARK: - Environment
 
     @EnvironmentObject var authViewModel: AuthenticationViewModel
+    @EnvironmentObject private var guest: GuestModeManager
+    @ObservedObject private var settings = AppSettings.shared
 
     // MARK: - State
 
     @Binding var selectedSection: Int
+    @State private var videoPosition = FolderPosition()
+    @State private var audioPosition = FolderPosition()
 
     // MARK: - Body
 
@@ -26,8 +30,10 @@ struct MediaView: View {
                 if selectedSection == 0 {
                     VideosView()
                         .environmentObject(authViewModel)
+                        .environment(\.mediaFolderPosition, $videoPosition)
                 } else {
                     AudioView()
+                        .environment(\.mediaFolderPosition, $audioPosition)
                 }
             }
             .toolbar(usesSidebar ? .hidden : .visible, for: .tabBar)
@@ -44,6 +50,14 @@ struct MediaView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .vaultWillLock)) { _ in clearPositions() }
+        .onChange(of: guest.currentMode) { _, _ in clearPositions() }
+        .onChange(of: settings.isVIP) { _, _ in clearPositions() }
+    }
+
+    private func clearPositions() {
+        videoPosition = FolderPosition()
+        audioPosition = FolderPosition()
     }
 }
 

@@ -23,12 +23,12 @@ final class AudioUITests: XCTestCase {
         app.launch()
         let password = "AudioUITest-7391"
         if app.secureTextFields["Re-enter password"].waitForExistence(timeout: 5) {
-            app.secureTextFields["Enter password"].tap()
+            app.secureTextFields["Enter password"].tapWhenStable()
             app.secureTextFields["Enter password"].typeText(password)
-            app.secureTextFields["Re-enter password"].tap()
+            app.secureTextFields["Re-enter password"].tapWhenStable()
             app.secureTextFields["Re-enter password"].typeText(password + "\n")
         } else if app.secureTextFields["Enter password"].exists {
-            app.secureTextFields["Enter password"].tap()
+            app.secureTextFields["Enter password"].tapWhenStable()
             app.secureTextFields["Enter password"].typeText(password)
             app.buttons["Unlock"].tap()
         }

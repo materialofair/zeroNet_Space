@@ -16,6 +16,161 @@ final class VaultFolderStoreTests: XCTestCase {
         MediaItem(fileName: "fixture", fileExtension: ext, fileSize: 123, type: type, encryptedPath: "cipher.bin")
     }
 
+    func testLargeMixedBatchRestoresExactMembershipAfterReopeningDiskStore() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("batch.store")
+        let expected = try autoreleasepool { () -> [UUID: UUID?] in
+            let container = try makeContainer(url: url)
+            let context = container.mainContext
+            context.autosaveEnabled = false
+            let store = VaultFolderStore(context: context, hasAccess: { true })
+            let source = try store.create(name: "2026", parentID: nil, module: .video)
+            let child = try store.create(name: "July", parentID: source.id, module: .video)
+            let target = try store.create(name: "Highlights", parentID: nil, module: .video)
+            // Many origins, a mixture of loose items and items already at the target.
+            var locations: [UUID?] = [source.id, child.id]
+            for index in 2..<1_024 {
+                let folder = VaultFolder(name: "Trip \(index)", parentID: child.id, module: .video)
+                context.insert(folder)
+                locations.append(folder.id)
+            }
+            locations += Array(repeating: nil, count: 101)
+            locations += Array(repeating: target.id, count: 375)
+            let videos = locations.map { location in
+                let item = media(.video, ext: ".mp4")
+                item.folderID = location
+                context.insert(item)
+                return item
+            }
+            try context.save()
+            let original = Dictionary(uniqueKeysWithValues: videos.map { ($0.id, $0.folderID) })
+            let receipt = try store.move(media: videos, notes: [], module: .video, to: target.id)
+            XCTAssertEqual(receipt.count, 1_125)
+            XCTAssertTrue(videos.allSatisfy { $0.folderID == target.id })
+            try store.undo(receipt)
+            return original
+        }
+        let reopened = try makeContainer(url: url)
+        let saved = try reopened.mainContext.fetch(FetchDescriptor<MediaItem>())
+        let actual = Dictionary(uniqueKeysWithValues: saved.map { ($0.id, $0.folderID) })
+        XCTAssertEqual(actual.count, 1_500)
+        XCTAssertTrue(expected == actual, "An item was restored to a different folder")
+    }
+
+    func testUndoRestoresMixedOriginsAndLeavesExistingDestinationMembersAlone() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let store = VaultFolderStore(context: context, hasAccess: { true })
+        let source = try store.create(name: "Original", parentID: nil, module: .photo)
+        let target = try store.create(name: "Selected", parentID: nil, module: .photo)
+        let a = media(.photo), b = media(.photo), unchanged = media(.photo)
+        b.folderID = source.id
+        unchanged.folderID = target.id
+        for item in [a, b, unchanged] { context.insert(item) }
+        try context.save()
+        let receipt = try store.move(media: [a, b, unchanged], notes: [], module: .photo, to: target.id)
+        XCTAssertEqual(receipt.count, 2)
+        XCTAssertTrue([a, b, unchanged].allSatisfy { $0.folderID == target.id })
+        try store.undo(receipt)
+        XCTAssertNil(a.folderID)
+        XCTAssertEqual(b.folderID, source.id)
+        XCTAssertEqual(unchanged.folderID, target.id)
+        XCTAssertThrowsError(try store.undo(receipt))
+        let reopened = try ModelContext(container).fetch(FetchDescriptor<MediaItem>())
+        XCTAssertEqual(reopened.filter { $0.folderID == nil }.map(\.id), [a.id])
+        XCTAssertEqual(reopened.filter { $0.folderID == source.id }.map(\.id), [b.id])
+    }
+
+    func testUndoNeverPartiallyWritesIfARecordMovedOrItsOriginalFolderDisappeared() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let store = VaultFolderStore(context: context, hasAccess: { true })
+        let a = media(.video), b = media(.video)
+        context.insert(a)
+        context.insert(b)
+        let first = try store.create(name: "First", parentID: nil, module: .video)
+        let second = try store.create(name: "Second", parentID: nil, module: .video)
+        a.folderID = first.id
+        let receipt = try store.move(media: [a, b], notes: [], module: .video, to: second.id)
+        try store.move(media: [a], notes: [], module: .video, to: nil)
+        XCTAssertThrowsError(try store.undo(receipt))
+        XCTAssertNil(a.folderID)
+        XCTAssertEqual(b.folderID, second.id)
+        try store.move(media: [a], notes: [], module: .video, to: second.id)
+        try store.delete(first)
+        XCTAssertThrowsError(try store.undo(receipt))
+        XCTAssertTrue([a, b].allSatisfy { $0.folderID == second.id })
+    }
+
+    func testUndoRejectsAmbiguousOriginalFoldersBeforeRestoringAnyItem() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let store = VaultFolderStore(context: context, hasAccess: { true })
+        let source = try store.create(name: "Original", parentID: nil, module: .photo)
+        let target = try store.create(name: "Target", parentID: nil, module: .photo)
+        let filed = media(.photo), loose = media(.photo)
+        filed.folderID = source.id
+        context.insert(filed)
+        context.insert(loose)
+        try context.save()
+        let receipt = try store.move(media: [filed, loose], notes: [], module: .photo, to: target.id)
+
+        // SwiftData does not impose a uniqueness constraint on these identifiers.
+        let duplicate = VaultFolder(name: "Other", parentID: nil, module: .photo)
+        duplicate.id = source.id
+        context.insert(duplicate)
+        try context.save()
+        XCTAssertThrowsError(try store.undo(receipt))
+        XCTAssertThrowsError(try store.move(media: [loose], notes: [], module: .photo, to: source.id))
+        let reopened = try ModelContext(container).fetch(FetchDescriptor<MediaItem>())
+        XCTAssertEqual(reopened.count, 2)
+        XCTAssertTrue(reopened.allSatisfy { $0.folderID == target.id })
+    }
+
+    func testMissingAndDuplicatedItemCannotCancelEachOtherOutDuringUndo() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let store = VaultFolderStore(context: context, hasAccess: { true })
+        let destination = try store.create(name: "Videos", parentID: nil, module: .video)
+        let first = media(.video), removed = media(.video)
+        context.insert(first)
+        context.insert(removed)
+        let receipt = try store.move(media: [first, removed], notes: [], module: .video, to: destination.id)
+
+        context.delete(removed)
+        let duplicate = media(.video)
+        duplicate.id = first.id
+        duplicate.folderID = destination.id
+        context.insert(duplicate)
+        try context.save()
+        XCTAssertThrowsError(try store.undo(receipt))
+        let reopened = try ModelContext(container).fetch(FetchDescriptor<MediaItem>())
+        XCTAssertEqual(reopened.count, 2)
+        XCTAssertTrue(reopened.allSatisfy { $0.folderID == destination.id })
+    }
+
+    func testDiaryUndoChecksRightsAndOriginalContainer() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let store = VaultFolderStore(context: context, hasAccess: { true })
+        let parent = try store.create(name: "Archive", parentID: nil, module: .note)
+        let note = SecretNote()
+        note.folderID = parent.id
+        let bytes = Data([2, 4, 6, 8])
+        note.encryptedDiary = bytes
+        context.insert(note)
+        let receipt = try store.move(media: [], notes: [note], module: .note, to: nil)
+        let foreign = try makeContainer()
+        XCTAssertThrowsError(try VaultFolderStore(context: foreign.mainContext, hasAccess: { true }).undo(receipt))
+        XCTAssertThrowsError(try VaultFolderStore(context: context, hasAccess: { false }).undo(receipt))
+        XCTAssertNil(note.folderID)
+        try store.undo(receipt)
+        XCTAssertEqual(note.folderID, parent.id)
+        XCTAssertEqual(note.encryptedDiary, bytes)
+    }
+
     func testNamesAndDestinationValidationLeaveHierarchyIntact() throws {
         let container = try makeContainer()
         let store = VaultFolderStore(context: container.mainContext, hasAccess: { true })

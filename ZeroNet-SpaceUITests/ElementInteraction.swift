@@ -4,18 +4,25 @@ extension XCUIElement {
     /// During keyboard and picker transitions, a button can become enabled
     /// while its center is still moving. Require two stable observations.
     @MainActor
-    func tapWhenStable(file: StaticString = #filePath, line: UInt = #line) {
+    func waitForStableHitTarget(timeout: TimeInterval = 10) -> Bool {
         var previous = CGRect.null
         let stable = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard self.exists, self.isEnabled, self.isHittable else {
+            // Read the frame and enabled state from the same accessibility snapshot.
+            // Separate queries can straddle a transition and are costly on long lists.
+            guard let snapshot = try? self.snapshot(), snapshot.isEnabled, self.isHittable else {
                 previous = .null
                 return false
             }
-            let current = self.frame
+            let current = snapshot.frame
             defer { previous = current }
             return !current.isEmpty && current == previous
         }, object: nil)
-        guard XCTWaiter.wait(for: [stable], timeout: 10) == .completed else {
+        return XCTWaiter.wait(for: [stable], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    func tapWhenStable(timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+        guard waitForStableHitTarget(timeout: timeout) else {
             XCTFail("Control did not become stable and tappable", file: file, line: line)
             return
         }

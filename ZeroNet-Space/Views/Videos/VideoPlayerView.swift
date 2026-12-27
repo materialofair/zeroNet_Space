@@ -21,6 +21,7 @@ struct VideoPlayerView: View {
     @ObservedObject private var guest = GuestModeManager.shared
     @State private var pendingOperation: GuestDeletion?
     @State private var player: AVPlayer?
+    @State private var audioSessionID = UUID()
     @State private var showControls = true
     @State private var isPlaying = false
     @State private var currentTime: Double = 0
@@ -182,7 +183,7 @@ struct VideoPlayerView: View {
         }
         .onAppear {
             // 激活音频会话，保证静音开关打开时视频仍有声音
-            AVAudioSession.activateForVideoPlayback()
+            MediaAudioSession.shared.beginVideo(audioSessionID)
             setupPlayer()
             registerInterruptionObserver()
         }
@@ -194,8 +195,10 @@ struct VideoPlayerView: View {
                 timeObserver = nil
             }
             player?.pause()
+            player?.replaceCurrentItem(with: nil)
+            player = nil
             cleanupTempFile()
-            AVAudioSession.deactivateAfterVideoPlayback()
+            MediaAudioSession.shared.endVideo(audioSessionID)
             UIApplication.shared.isIdleTimerDisabled = false
             controlsHideTask?.cancel()
             feedbackTask?.cancel()
@@ -328,7 +331,7 @@ struct VideoPlayerView: View {
         loadTask?.cancel()
         let generation = authViewModel.presentationGeneration
         let storageService = FileStorageService.shared
-        loadTask = Task {
+        loadTask = Task { @MainActor in
             do {
                 guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
                 let tempURL = try await storageService.createDecryptedTempFileAsync(
@@ -343,62 +346,55 @@ struct VideoPlayerView: View {
                     return
                 }
 
-                // 创建播放器（不立即播放，等视图出现后再播放）
-                await MainActor.run {
-                    self.tempVideoURL = tempURL
-                    let playerItem = AVPlayerItem(url: tempURL)
-                    let avPlayer = AVPlayer(playerItem: playerItem)
-                    if !guest.canShare { avPlayer.allowsExternalPlayback = false }
+                let asset = AVURLAsset(url: tempURL)
+                self.tempVideoURL = tempURL
+                let playerItem = AVPlayerItem(asset: asset)
+                let avPlayer = AVPlayer(playerItem: playerItem)
+                if !guest.canShare { avPlayer.allowsExternalPlayback = false }
 
-                    self.player = avPlayer
-                    self.isPlaying = false
+                self.player = avPlayer
+                self.isPlaying = false
 
-                    // 播放结束后回到开头并显示重播状态
-                    self.endObserver = NotificationCenter.default.addObserver(
-                        forName: .AVPlayerItemDidPlayToEndTime,
-                        object: playerItem,
-                        queue: .main
-                    ) { _ in
+                // 播放结束后回到开头并显示重播状态
+                self.endObserver = NotificationCenter.default.addObserver(
+                    forName: .AVPlayerItemDidPlayToEndTime,
+                    object: playerItem,
+                    queue: .main
+                ) { [weak avPlayer] _ in
+                    guard let finished = avPlayer else { return }
+                    Task { @MainActor in
+                        guard self.player === finished else { return }
                         self.isPlaying = false
                         self.currentTime = 0
-                        self.player?.seek(to: .zero)
+                        finished.seek(to: .zero)
                     }
-
-                    // 监听缓冲状态，卡顿时显示加载提示
-                    self.statusObservation = avPlayer.observe(
-                        \.timeControlStatus, options: [.initial, .new]
-                    ) { observedPlayer, _ in
-                        let waiting = observedPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate
-                        DispatchQueue.main.async {
-                            self.isBuffering = waiting
-                        }
-                    }
-
-                    // 同步总时长（优先使用播放器的时长，退回到元数据）
-                    let assetDuration = playerItem.asset.duration
-                    let totalSeconds = CMTimeGetSeconds(assetDuration)
-                    if totalSeconds.isFinite && totalSeconds > 0 {
-                        self.duration = totalSeconds
-                    } else if let metaDuration = video.duration {
-                        self.duration = metaDuration
-                    }
-
-                    // 添加周期性时间观察者，更新当前播放时间
-                    addTimeObserver(to: avPlayer)
                 }
 
-                await MainActor.run {
-                    isDecrypting = false
+                // 监听缓冲状态，卡顿时显示加载提示
+                self.statusObservation = avPlayer.observe(
+                    \.timeControlStatus, options: [.initial, .new]
+                ) { observedPlayer, _ in
+                    let waiting = observedPlayer.timeControlStatus == .waitingToPlayAtSpecifiedRate
+                    DispatchQueue.main.async {
+                        self.isBuffering = waiting
+                    }
                 }
 
+                self.duration = video.duration ?? 0
+                addTimeObserver(to: avPlayer)
+                isDecrypting = false
+
+                // 先显示播放器。切换文件夹或锁定后，旧视频的时长不能覆盖新界面。
+                guard let seconds = try? await asset.load(.duration).seconds,
+                      seconds.isFinite, seconds > 0, !Task.isCancelled,
+                      tempVideoURL == tempURL, authViewModel.canPresentSensitiveResult(generation) else { return }
+                duration = seconds
             } catch {
-                await MainActor.run {
-                    guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
-                    errorMessage = String(
-                        format: String(localized: "video.error.decryptFailed"),
-                        error.localizedDescription)
-                    isDecrypting = false
-                }
+                guard authViewModel.canPresentSensitiveResult(generation), !Task.isCancelled else { return }
+                errorMessage = String(
+                    format: String(localized: "video.error.decryptFailed"),
+                    error.localizedDescription)
+                isDecrypting = false
             }
         }
     }

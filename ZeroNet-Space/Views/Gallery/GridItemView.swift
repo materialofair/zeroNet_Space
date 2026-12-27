@@ -46,7 +46,7 @@ struct GridItemView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.blue, lineWidth: isSelected ? 3 : 0)
+                    .strokeBorder(Color.vaultAccent, lineWidth: isSelected ? 3 : 0)
             )
         }
         .aspectRatio(1, contentMode: .fill)
@@ -136,9 +136,19 @@ struct GridItemView: View {
         VStack {
             HStack {
                 Spacer()
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundColor(isSelected ? .blue : .white)
+                Circle()
+                    .fill(isSelected ? Color.vaultAccent : Color.black.opacity(0.28))
+                    .frame(width: 24, height: 24)
+                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.75))
+                    .overlay {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .heavy))
+                                .foregroundStyle(Color(uiColor: .systemBackground))
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
+                    .accessibilityHidden(true)
                     .padding(8)
             }
             Spacer()

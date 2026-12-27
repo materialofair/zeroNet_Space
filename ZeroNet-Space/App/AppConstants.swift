@@ -158,6 +158,8 @@ extension AppConstants {
 
         /// 网格列数
         static let gridColumns = "gridColumns"
+        static let pinnedFolders = "pinnedFolders"
+        static let folderAppearances = "folderAppearances"
 
         /// 首次启动
         static let isFirstLaunch = "isFirstLaunch"

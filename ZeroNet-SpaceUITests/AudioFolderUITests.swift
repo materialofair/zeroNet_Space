@@ -11,7 +11,7 @@ extension AudioUITests {
         let name = app.textFields["folders.name"]
         name.tap()
         name.typeText(folder)
-        app.buttons["folders.save"].tap()
+        app.buttons["folders.save"].tapWhenStable()
         XCTAssertTrue(app.navigationBars[folder].waitForExistence(timeout: 5))
         app.buttons["folders.done"].tap()
         XCTAssertTrue(app.buttons["folders.open.audio"].label.contains(folder))
@@ -34,6 +34,7 @@ extension AudioUITests {
         XCTAssertTrue(app.descendants(matching: .any)["folders.preview.content"].firstMatch.waitForExistence(timeout: 12))
         app.buttons["folders.preview.close"].tap()
         app.buttons["folders.destination.root"].tap()
+        app.buttons["folders.confirmMove"].tap()
         XCTAssertTrue(app.staticTexts[title].waitForNonExistence(timeout: 6))
 
         app.buttons["folders.open.audio"].tap()

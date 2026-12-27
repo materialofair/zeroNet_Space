@@ -1,41 +1,92 @@
-//
-//  AVAudioSession+VideoPlayback.swift
-//  ZeroNet-Space
-//
-//  视频播放音频会话配置
-//
-
 import AVFoundation
 
-extension AVAudioSession {
+/// All players share the system session. Capture ownership on the main actor,
+/// but serialize the potentially blocking hardware work away from the UI.
+@MainActor
+final class MediaAudioSession {
+    static let shared = MediaAudioSession()
+    nonisolated enum Mode: Sendable { case playback, video, recording, inactive }
 
-    /// 激活计数：内嵌预览和全屏播放器可能同时持有会话，只有最后一个释放时才真正停用。
-    /// 仅在主线程访问（所有调用点均为视图生命周期方法）。
-    private static var playbackActivationCount = 0
+    private let queue = DispatchQueue(label: "com.zeronetspace.media-session", qos: .userInitiated)
+    private let apply: @Sendable (Mode) throws -> Void
+    private var videos: Set<UUID> = []
+    private var audio: UUID?
 
-    /// 配置并激活视频播放的音频会话。
-    ///
-    /// 使用 `.playback` 类别，保证播放声音不受设备静音开关影响；
-    /// 若 App 进入后台需由调用方暂停播放，避免后台继续出声。
-    static func activateForVideoPlayback() {
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.playback, mode: .moviePlayback)
-            if playbackActivationCount == 0 {
-                try session.setActive(true)
-            }
-            playbackActivationCount += 1
-        } catch {
-            NSLog("Unable to activate audio session (%d)", (error as NSError).code)
+    init(apply: @escaping @Sendable (Mode) throws -> Void = { try AVAudioSession.configureMedia($0) }) {
+        self.apply = apply
+    }
+
+    // Inline previews and full-screen players can overlap or disappear twice.
+    func beginVideo(_ id: UUID) {
+        guard videos.insert(id).inserted, videos.count == 1, audio == nil else { return }
+        enqueue(.video)
+    }
+
+    func endVideo(_ id: UUID) {
+        guard videos.remove(id) != nil, videos.isEmpty, audio == nil else { return }
+        enqueue(.inactive)
+    }
+
+    func beginAudio(_ id: UUID, recording: Bool) async throws {
+        try Task.checkCancellation()
+        audio = id
+        try await withCheckedThrowingContinuation { completion in
+            enqueue(recording ? .recording : .playback, completion: completion)
         }
     }
 
-    /// 结束视频播放后释放音频会话；仅当没有播放器再持有时才真正停用，
-    /// 避免一个播放器关闭时把另一个正在播放的播放器静音。
-    static func deactivateAfterVideoPlayback() {
-        playbackActivationCount = max(0, playbackActivationCount - 1)
-        guard playbackActivationCount == 0 else { return }
-        try? AVAudioSession.sharedInstance().setActive(
-            false, options: .notifyOthersOnDeactivation)
+    /// Without explicit preparation, play() acquires the audio hardware on the
+    /// caller's thread. Hand off a silent player and recheck the folder before play.
+    func preparedPlayer(at url: URL, for id: UUID) async throws -> AVAudioPlayer {
+        try Task.checkCancellation()
+        guard audio == id else { throw CancellationError() }
+        return try await withCheckedThrowingContinuation { completion in
+            queue.async {
+                do {
+                    let player = try AVAudioPlayer(contentsOf: url)
+                    guard player.prepareToPlay() else { throw ImportError.loadFailed }
+                    completion.resume(returning: player)
+                } catch {
+                    completion.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    func endAudio(_ id: UUID) {
+        guard audio == id else { return }
+        audio = nil
+        enqueue(videos.isEmpty ? .inactive : .video)
+    }
+
+    private func enqueue(_ mode: Mode, completion: CheckedContinuation<Void, Error>? = nil) {
+        queue.async { [apply] in
+            do {
+                try apply(mode)
+                completion?.resume()
+            } catch {
+                if let completion {
+                    completion.resume(throwing: error)
+                } else if mode == .video {
+                    NSLog("Unable to activate audio session (%d)", (error as NSError).code)
+                }
+                // Deactivation is best effort. The player has already stopped.
+            }
+        }
+    }
+}
+
+extension AVAudioSession {
+    fileprivate nonisolated static func configureMedia(_ mode: MediaAudioSession.Mode) throws {
+        let session = AVAudioSession.sharedInstance()
+        switch mode {
+        case .playback: try session.setCategory(.playback, mode: .default)
+        case .video: try session.setCategory(.playback, mode: .moviePlayback)
+        case .recording: try session.setCategory(.record, mode: .default, options: [.allowBluetoothHFP])
+        case .inactive:
+            try session.setActive(false, options: .notifyOthersOnDeactivation)
+            return
+        }
+        try session.setActive(true)
     }
 }
